@@ -22,6 +22,9 @@ public static class RutasSoap
     public const string ServicioAgencia = "AgenciaWebService.svc";
     public const string ContratoAgencia = "IAgenciaWebService";
 
+    public const string ServicioCliente = "ClienteWebService.svc";
+    public const string ContratoCliente = "IClienteWebService";
+
     /// <summary>The client stops waiting after 15 seconds.</summary>
     public static readonly TimeSpan TiempoEspera = TimeSpan.FromSeconds(15);
 }

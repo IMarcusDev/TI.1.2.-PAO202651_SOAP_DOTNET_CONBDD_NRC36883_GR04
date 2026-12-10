@@ -56,6 +56,23 @@ public static class SoapRespuestas
                 + $"<Latitud>{a.Latitud}</Latitud><Longitud>{a.Longitud}</Longitud></AgenciaDTO>"))
             + "</Agencias>");
 
+    /// <summary>consultarClientes del servidor (RF03). Nunca trae contraseñas.</summary>
+    public static string ClientesOk(params (string Cuenta, string Usuario, string Nombre, string Apellido, string Direccion, string Dni, string Estado)[] clientes)
+        => Sobre("consultarClientes",
+            "<Estado>OK</Estado><Mensaje>Consulta de clientes exitosa</Mensaje>"
+            + "<Clientes>"
+            + string.Concat(clientes.Select(c =>
+                $"<ClienteDTO><Cuenta>{c.Cuenta}</Cuenta><Usuario>{c.Usuario}</Usuario><Nombre>{c.Nombre}</Nombre>"
+                + $"<Apellido>{c.Apellido}</Apellido><Direccion>{c.Direccion}</Direccion><Dni>{c.Dni}</Dni>"
+                + $"<Estado>{c.Estado}</Estado></ClienteDTO>"))
+            + "</Clientes>");
+
+    /// <summary>registrarCliente del servidor (RF02): devuelve el número de cuenta creado.</summary>
+    public static string RegistroClienteOk(string numeroCuenta)
+        => Sobre("registrarCliente",
+            "<Estado>OK</Estado><Mensaje>Cliente registrado</Mensaje>"
+            + $"<NumeroCuenta>{numeroCuenta}</NumeroCuenta>");
+
     public static string Falla(string mensaje)
         => "<s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\"><s:Body><s:Fault>"
          + $"<faultcode>s:Client</faultcode><faultstring>{mensaje}</faultstring></s:Fault></s:Body></s:Envelope>";

@@ -1,0 +1,60 @@
+@model ClienteNuevoVista
+@*
+  "Registrar cliente" form (RF02). Rendered by ClientesController (GET/POST /clientes/nuevo).
+  The password input is always empty: it is never sent back to the page.
+*@
+@{
+    ViewData["Title"] = "Registrar cliente";
+    ViewData["ActiveNav"] = "clientes";
+}
+@section Estilos {
+    <link rel="stylesheet" href="~/css/operacion.css">
+}
+<div class="content__title">
+    <h1 class="text-heading-xl">Registrar cliente</h1>
+    <p class="text-body">Cree la cuenta y las credenciales de un nuevo cliente</p>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.Error))
+{
+    <p class="alert alert--error" role="alert">@Model.Error</p>
+}
+
+<form class="op-card" method="post" action="~/clientes/nuevo" asp-antiforgery="true" autocomplete="off">
+    <div class="op-campo">
+        <label for="cuenta">Número de cuenta</label>
+        <input id="cuenta" name="cuenta" type="text" inputmode="numeric" value="@Model.Form.Cuenta" required>
+        @if (Model.Errores.TryGetValue("cuenta", out var errorCuenta)) { <span class="op-error">@errorCuenta</span> }
+    </div>
+    <div class="op-campo">
+        <label for="usuario">Usuario</label>
+        <input id="usuario" name="usuario" type="text" value="@Model.Form.Usuario" required>
+        @if (Model.Errores.TryGetValue("usuario", out var errorUsuario)) { <span class="op-error">@errorUsuario</span> }
+    </div>
+    <div class="op-campo">
+        <label for="clave">Clave</label>
+        <input id="clave" name="clave" type="password" minlength="6" required>
+        @if (Model.Errores.TryGetValue("clave", out var errorClave)) { <span class="op-error">@errorClave</span> }
+    </div>
+    <div class="op-campo">
+        <label for="nombre">Nombres</label>
+        <input id="nombre" name="nombre" type="text" value="@Model.Form.Nombre" required>
+        @if (Model.Errores.TryGetValue("nombre", out var errorNombre)) { <span class="op-error">@errorNombre</span> }
+    </div>
+    <div class="op-campo">
+        <label for="apellido">Apellidos</label>
+        <input id="apellido" name="apellido" type="text" value="@Model.Form.Apellido" required>
+        @if (Model.Errores.TryGetValue("apellido", out var errorApellido)) { <span class="op-error">@errorApellido</span> }
+    </div>
+    <div class="op-campo">
+        <label for="direccion">Dirección</label>
+        <input id="direccion" name="direccion" type="text" value="@Model.Form.Direccion" required>
+        @if (Model.Errores.TryGetValue("direccion", out var errorDireccion)) { <span class="op-error">@errorDireccion</span> }
+    </div>
+    <div class="op-campo">
+        <label for="dni">DNI</label>
+        <input id="dni" name="dni" type="text" inputmode="numeric" value="@Model.Form.Dni" required>
+        @if (Model.Errores.TryGetValue("dni", out var errorDni)) { <span class="op-error">@errorDni</span> }
+    </div>
+    <button type="submit" class="btn btn--primary">Registrar cliente</button>
+</form>

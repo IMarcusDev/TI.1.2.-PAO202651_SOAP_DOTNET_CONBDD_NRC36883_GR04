@@ -22,6 +22,10 @@
                 Item("cuentas", "~/cuentas", "Mis cuentas");
             }
             @{ Item("agencias", "~/agencias", "Agencias"); }
+            @if (esEmpleado)
+            {
+                Item("clientes", "~/clientes", "Clientes");
+            }
             @{ Item("movimientos", "~/movimientos", "Consultar movimientos"); }
             @if (esEmpleado)
             {

@@ -1,0 +1,69 @@
+@model ClientesVista
+@*
+  "Clientes" list (RF03). Rendered by ClientesController (GET /clientes). Only for the Empleado.
+*@
+@{
+    ViewData["Title"] = "Clientes";
+    ViewData["ActiveNav"] = "clientes";
+}
+@section Estilos {
+    <link rel="stylesheet" href="~/css/operacion.css">
+}
+<div class="content__title">
+    <h1 class="text-heading-xl">Clientes</h1>
+    <p class="text-body">Consulte los clientes registrados</p>
+</div>
+
+<div class="clientes-container">
+    @if (Model.SoloEmpleados)
+    {
+        <p class="alert" role="status">@ec.edu.monster.controladores.ClientesController.SoloEmpleados</p>
+    }
+    else
+    {
+        @if (!string.IsNullOrEmpty(Model.Mensaje))
+        {
+            <p class="alert" role="status">@Model.Mensaje</p>
+        }
+        @if (!string.IsNullOrEmpty(Model.Error))
+        {
+            <p class="alert alert--error" role="alert">@Model.Error</p>
+        }
+        else if (Model.Clientes.Count == 0)
+        {
+            <p class="alert" role="status">No hay clientes registrados.</p>
+        }
+        else
+        {
+            <div class="op-card">
+                <table class="tabla-clientes">
+                    <caption class="sr-only">Clientes registrados</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Cuenta</th>
+                            <th scope="col">Usuario</th>
+                            <th scope="col">Nombre</th>
+                            <th scope="col">DNI</th>
+                            <th scope="col">Dirección</th>
+                            <th scope="col">Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var cliente in Model.Clientes)
+                        {
+                            <tr>
+                                <td>@cliente.Cuenta</td>
+                                <td>@cliente.Usuario</td>
+                                <td>@cliente.NombreCompleto</td>
+                                <td>@cliente.Dni</td>
+                                <td>@cliente.Direccion</td>
+                                <td>@cliente.Estado</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        <p><a class="btn btn--primary" href="~/clientes/nuevo">Registrar cliente</a></p>
+    }
+</div>
