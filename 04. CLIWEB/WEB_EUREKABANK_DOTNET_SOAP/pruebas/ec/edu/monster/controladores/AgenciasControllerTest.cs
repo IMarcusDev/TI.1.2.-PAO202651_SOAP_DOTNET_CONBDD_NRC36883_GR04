@@ -1,3 +1,5 @@
+using System.Net;
+using System.Text.Json;
 using ec.edu.monster.fakes;
 
 namespace ec.edu.monster.controladores;
@@ -82,6 +84,69 @@ public class AgenciasControllerTest : IDisposable
         Assert.Contains("id=\"ruta-resultado\"", html);
         Assert.Contains("data-osrm=\"https://router.project-osrm.org\"", html);
         Assert.Contains("type=\"module\" src=\"/js/agencias.js\"", html);
+    }
+
+    [Fact]
+    public async Task TheAgenciesAreAlsoServedAsJson()
+    {
+        Navegador navegador = _app.Navegador();
+        await navegador.LoginClienteAsync();
+        _app.Transporte.Responder("consultarAgencias", SoapRespuestas.AgenciasOk(
+            (1, "Agencia Matriz", "Av. 10 de Agosto", "-0.2065", "-78.4918"),
+            (2, "Agencia Iñaquito", "Av. Amazonas", "-0.1773", "-78.4846")));
+
+        HttpResponseMessage respuesta = await navegador.GetAsync("/agencias/json");
+
+        Assert.Equal(HttpStatusCode.OK, respuesta.StatusCode);
+        Assert.Equal("application/json", respuesta.Content.Headers.ContentType?.MediaType);
+        Assert.Equal("token-123", _app.Transporte.Ultima("consultarAgencias").Parametro("token"));
+        using JsonDocument json = JsonDocument.Parse(await respuesta.Content.ReadAsStringAsync());
+        Assert.Equal(JsonValueKind.Array, json.RootElement.ValueKind);
+        Assert.Equal(2, json.RootElement.GetArrayLength());
+        JsonElement primera = json.RootElement[0];
+        Assert.Equal(1, primera.GetProperty("id").GetInt32());
+        Assert.Equal("Agencia Matriz", primera.GetProperty("nombre").GetString());
+        Assert.Equal("Av. 10 de Agosto", primera.GetProperty("direccion").GetString());
+        Assert.Equal(-0.2065, primera.GetProperty("latitud").GetDouble());
+        Assert.Equal(-78.4918, primera.GetProperty("longitud").GetDouble());
+        Assert.Equal("Agencia Iñaquito", json.RootElement[1].GetProperty("nombre").GetString());
+    }
+
+    [Fact]
+    public async Task TheJsonReportsAServerErrorWithItsMessage()
+    {
+        Navegador navegador = _app.Navegador();
+        await navegador.LoginClienteAsync();
+        _app.Transporte.Responder("consultarAgencias", SoapRespuestas.Error("consultarAgencias", "No se pudieron consultar las agencias"));
+
+        HttpResponseMessage respuesta = await navegador.GetAsync("/agencias/json");
+
+        Assert.Equal(HttpStatusCode.BadGateway, respuesta.StatusCode);
+        using JsonDocument json = JsonDocument.Parse(await respuesta.Content.ReadAsStringAsync());
+        Assert.Equal("No se pudieron consultar las agencias", json.RootElement.GetProperty("mensaje").GetString());
+    }
+
+    [Fact]
+    public async Task TheJsonAnswers401WhenTheSessionExpired()
+    {
+        Navegador navegador = _app.Navegador();
+        await navegador.LoginClienteAsync();
+        _app.Transporte.Responder("consultarAgencias", SoapRespuestas.Error("consultarAgencias", "Token inválido o sesión expirada"));
+
+        HttpResponseMessage respuesta = await navegador.GetAsync("/agencias/json");
+
+        Assert.Equal(HttpStatusCode.Unauthorized, respuesta.StatusCode);
+    }
+
+    [Fact]
+    public async Task TheJsonNeedsALoggedInUser()
+    {
+        Navegador navegador = _app.Navegador();
+
+        HttpResponseMessage respuesta = await navegador.GetAsync("/agencias/json");
+
+        Assert.Equal(HttpStatusCode.Redirect, respuesta.StatusCode);
+        Assert.Equal(0, _app.Transporte.Llamadas("consultarAgencias"));
     }
 
     [Fact]

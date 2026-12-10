@@ -27,4 +27,23 @@ public class AgenciasController(AgenciaService agenciaService) : ControladorBase
             Agencias = resultado.Agencias,
         });
     }
+
+    /// <summary>
+    /// The agencies as JSON for any HTTP client (workshop test plan, "Consultar agencias | Devuelve JSON").
+    /// 200: array of { id, nombre, direccion, latitud, longitud }. 401: session expired. 502: the SOAP server failed.
+    /// </summary>
+    [HttpGet("json")]
+    public async Task<IActionResult> ComoJson()
+    {
+        AgenciasResultado resultado = await agenciaService.ConsultarAgenciasAsync(Token);
+        if (resultado.SesionExpirada)
+        {
+            HttpContext.Session.Clear();
+            return StatusCode(StatusCodes.Status401Unauthorized, new { mensaje = resultado.Mensaje });
+        }
+        if (!resultado.Ok)
+            return StatusCode(StatusCodes.Status502BadGateway, new { mensaje = resultado.Mensaje });
+
+        return Json(resultado.Agencias.Select(a => new { a.Id, a.Nombre, a.Direccion, a.Latitud, a.Longitud }));
+    }
 }
