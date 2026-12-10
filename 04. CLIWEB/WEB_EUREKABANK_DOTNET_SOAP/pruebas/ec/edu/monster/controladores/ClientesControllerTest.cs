@@ -150,6 +150,34 @@ public class ClientesControllerTest : IDisposable
     }
 
     [Fact]
+    public async Task AnExpiredTokenOnTheListEndsTheSession()
+    {
+        Navegador navegador = _app.Navegador();
+        await navegador.LoginEmpleadoAsync();
+        _app.Transporte.Responder("consultarClientes", SoapRespuestas.Error("consultarClientes", "Token inválido o sesión expirada"));
+
+        HttpResponseMessage respuesta = await navegador.GetAsync("/clientes");
+        HttpResponseMessage menu = await navegador.GetAsync("/menu");
+
+        Assert.Equal("/login?expirada=1", respuesta.Headers.Location?.OriginalString);
+        Assert.Equal("/login", menu.Headers.Location?.OriginalString);
+    }
+
+    [Fact]
+    public async Task AnExpiredTokenWhileRegisteringEndsTheSession()
+    {
+        Navegador navegador = _app.Navegador();
+        await navegador.LoginEmpleadoAsync();
+        _app.Transporte.Responder("registrarCliente", SoapRespuestas.Error("registrarCliente", "Token inválido o sesión expirada"));
+
+        HttpResponseMessage respuesta = await navegador.PostAsync("/clientes/nuevo", CamposValidos());
+        HttpResponseMessage menu = await navegador.GetAsync("/menu");
+
+        Assert.Equal("/login?expirada=1", respuesta.Headers.Location?.OriginalString);
+        Assert.Equal("/login", menu.Headers.Location?.OriginalString);
+    }
+
+    [Fact]
     public async Task TheMenuShowsClientsOnlyToAnEmpleado()
     {
         Navegador empleado = _app.Navegador();
