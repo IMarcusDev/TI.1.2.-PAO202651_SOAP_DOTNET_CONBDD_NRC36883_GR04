@@ -1,0 +1,15 @@
+<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <s:Body>
+    <loginClienteResponse xmlns="http://tempuri.org/">
+      <loginClienteResult>
+        <Estado>ERROR</Estado>
+        <Mensaje>Credenciales incorrectas</Mensaje>
+        <Token />
+        <Nombre />
+        <EstadoUsuario />
+        <TipoUsuario />
+        <Perfil />
+      </loginClienteResult>
+    </loginClienteResponse>
+  </s:Body>
+</s:Envelope>

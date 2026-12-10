@@ -1,0 +1,99 @@
+<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <s:Body>
+    <consultarMovimientosResponse xmlns="http://tempuri.org/">
+      <consultarMovimientosResult>
+        <Estado>OK</Estado>
+        <Mensaje>Consulta de movimientos exitosa</Mensaje>
+        <Cuenta>
+          <NumeroCuenta>00100001</NumeroCuenta>
+          <Titular>Ana Torres</Titular>
+          <Moneda>USD</Moneda>
+          <Saldo>500</Saldo>
+          <EstadoCuenta>ACTIVO</EstadoCuenta>
+        </Cuenta>
+        <Movimientos>
+          <MovimientoDTO>
+            <NumeroMovimiento>3</NumeroMovimiento>
+            <Fecha>FECHA</Fecha>
+            <TipoMovimiento>Depósito</TipoMovimiento>
+            <Accion>INGRESO</Accion>
+            <Importe>600</Importe>
+            <CuentaReferencia />
+          </MovimientoDTO>
+          <MovimientoDTO>
+            <NumeroMovimiento>6</NumeroMovimiento>
+            <Fecha>FECHA</Fecha>
+            <TipoMovimiento>Retiro</TipoMovimiento>
+            <Accion>SALIDA</Accion>
+            <Importe>150</Importe>
+            <CuentaReferencia />
+          </MovimientoDTO>
+          <MovimientoDTO>
+            <NumeroMovimiento>7</NumeroMovimiento>
+            <Fecha>FECHA</Fecha>
+            <TipoMovimiento>Transferencia</TipoMovimiento>
+            <Accion>SALIDA</Accion>
+            <Importe>200</Importe>
+            <CuentaReferencia>00100002</CuentaReferencia>
+          </MovimientoDTO>
+          <MovimientoDTO>
+            <NumeroMovimiento>8</NumeroMovimiento>
+            <Fecha>FECHA</Fecha>
+            <TipoMovimiento>Depósito</TipoMovimiento>
+            <Accion>INGRESO</Accion>
+            <Importe>250</Importe>
+            <CuentaReferencia />
+          </MovimientoDTO>
+          <MovimientoDTO>
+            <NumeroMovimiento>9</NumeroMovimiento>
+            <Fecha>FECHA</Fecha>
+            <TipoMovimiento>Depósito</TipoMovimiento>
+            <Accion>INGRESO</Accion>
+            <Importe>100</Importe>
+            <CuentaReferencia />
+          </MovimientoDTO>
+          <MovimientoDTO>
+            <NumeroMovimiento>10</NumeroMovimiento>
+            <Fecha>FECHA</Fecha>
+            <TipoMovimiento>Retiro</TipoMovimiento>
+            <Accion>SALIDA</Accion>
+            <Importe>50</Importe>
+            <CuentaReferencia />
+          </MovimientoDTO>
+          <MovimientoDTO>
+            <NumeroMovimiento>11</NumeroMovimiento>
+            <Fecha>FECHA</Fecha>
+            <TipoMovimiento>Retiro</TipoMovimiento>
+            <Accion>SALIDA</Accion>
+            <Importe>10</Importe>
+            <CuentaReferencia />
+          </MovimientoDTO>
+          <MovimientoDTO>
+            <NumeroMovimiento>12</NumeroMovimiento>
+            <Fecha>FECHA</Fecha>
+            <TipoMovimiento>Transferencia</TipoMovimiento>
+            <Accion>SALIDA</Accion>
+            <Importe>25</Importe>
+            <CuentaReferencia>00100002</CuentaReferencia>
+          </MovimientoDTO>
+          <MovimientoDTO>
+            <NumeroMovimiento>13</NumeroMovimiento>
+            <Fecha>FECHA</Fecha>
+            <TipoMovimiento>Retiro</TipoMovimiento>
+            <Accion>SALIDA</Accion>
+            <Importe>10</Importe>
+            <CuentaReferencia />
+          </MovimientoDTO>
+          <MovimientoDTO>
+            <NumeroMovimiento>14</NumeroMovimiento>
+            <Fecha>FECHA</Fecha>
+            <TipoMovimiento>Transferencia</TipoMovimiento>
+            <Accion>SALIDA</Accion>
+            <Importe>5</Importe>
+            <CuentaReferencia>00100002</CuentaReferencia>
+          </MovimientoDTO>
+        </Movimientos>
+      </consultarMovimientosResult>
+    </consultarMovimientosResponse>
+  </s:Body>
+</s:Envelope>

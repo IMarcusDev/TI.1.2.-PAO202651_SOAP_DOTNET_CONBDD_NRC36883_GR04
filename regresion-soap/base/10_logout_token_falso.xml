@@ -1,0 +1,15 @@
+<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <s:Body>
+    <logoutResponse xmlns="http://tempuri.org/">
+      <logoutResult>
+        <Estado>OK</Estado>
+        <Mensaje>Sesión cerrada</Mensaje>
+        <Token />
+        <Nombre />
+        <EstadoUsuario />
+        <TipoUsuario />
+        <Perfil />
+      </logoutResult>
+    </logoutResponse>
+  </s:Body>
+</s:Envelope>
