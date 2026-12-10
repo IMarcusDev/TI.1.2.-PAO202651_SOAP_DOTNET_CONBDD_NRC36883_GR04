@@ -34,6 +34,14 @@
                 <dt>Moneda</dt><dd>@Model.Cuenta.Moneda</dd>
                 <dt>Estado</dt><dd>@Model.Cuenta.Estado</dd>
             </dl>
+            @if (!string.IsNullOrEmpty(Model.Equivalente))
+            {
+                <p class="text-body">Equivalente informativo en EUR: <strong>@Model.Equivalente</strong>. Esta conversión no modifica su saldo.</p>
+            }
+            @if (!string.IsNullOrEmpty(Model.AvisoDivisa))
+            {
+                <p class="alert" role="status">@Model.AvisoDivisa</p>
+            }
         </section>
     }
 </div>

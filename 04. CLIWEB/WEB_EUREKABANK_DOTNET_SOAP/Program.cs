@@ -18,6 +18,11 @@ builder.Services.AddTransient<LoginService>();
 builder.Services.AddTransient<MovimientoService>();
 builder.Services.AddTransient<CuentaService>();
 builder.Services.AddTransient<AgenciaService>();
+builder.Services.AddHttpClient<IProveedorDivisas, FrankfurterProveedor>(cliente =>
+{
+    cliente.BaseAddress = new Uri(FrankfurterProveedor.UrlBase);
+    cliente.Timeout = FrankfurterProveedor.TiempoEspera;
+});
 
 // Every POST must carry the antiforgery token (replaces the CsrfFilter of the Java client)
 builder.Services.AddControllersWithViews(opciones =>

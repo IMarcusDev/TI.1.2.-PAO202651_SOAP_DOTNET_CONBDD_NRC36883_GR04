@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.RegularExpressions;
+using ec.edu.monster.modelos.servicios;
 using ec.edu.monster.modelos.soap;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -17,12 +18,17 @@ public class AppPrueba : WebApplicationFactory<Program>
     public const int Puerto = 5999;
 
     public FakeTransporte Transporte { get; } = new();
+    public FakeProveedorDivisas Divisas { get; } = new();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseSetting("Servidor:Host", Host);
         builder.UseSetting("Servidor:Puerto", Puerto.ToString());
-        builder.ConfigureServices(servicios => servicios.AddSingleton<ITransporte>(Transporte));
+        builder.ConfigureServices(servicios =>
+        {
+            servicios.AddSingleton<ITransporte>(Transporte);
+            servicios.AddSingleton<IProveedorDivisas>(Divisas);
+        });
     }
 
     /// <summary>A browser with its own cookies that does not follow redirects.</summary>
