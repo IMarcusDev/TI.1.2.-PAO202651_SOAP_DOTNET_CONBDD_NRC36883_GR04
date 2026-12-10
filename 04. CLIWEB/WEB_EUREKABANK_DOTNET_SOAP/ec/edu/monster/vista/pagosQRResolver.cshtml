@@ -1,0 +1,52 @@
+@model PagosQRVistaResolver
+@*
+  Confirmación de un pago QR (Parte Práctica Dos). Solo el cliente ve el formulario de pago.
+  La clave es siempre un campo vacío: nunca se devuelve a la página.
+*@
+@{
+    ViewData["Title"] = "Pagar con QR";
+    ViewData["ActiveNav"] = "pagosqr";
+}
+@section Estilos {
+    <link rel="stylesheet" href="~/css/operacion.css">
+}
+
+<div class="content__title">
+    <h1 class="text-heading-xl">Pagar con QR</h1>
+    <p class="text-body">Revise el comercio y el importe antes de confirmar</p>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.Error))
+{
+    <p class="alert alert--error" role="alert">@Model.Error</p>
+}
+
+<section class="op-card" aria-labelledby="pago-titulo">
+    <h2 id="pago-titulo" class="text-heading-m">@Model.Comercio</h2>
+    <p class="text-body">Importe: <strong>$ @Model.Importe.ToString("0.00")</strong></p>
+    <p class="text-body">Vigente hasta: @Model.FechaExpiracion.ToString("dd/MM/yyyy HH:mm")</p>
+    <p class="text-body">Estado: @Model.EstadoSolicitud</p>
+
+    @if (Model.PuedePagar)
+    {
+        <form method="post" action="~/pagosqr/pagar" asp-antiforgery="true" autocomplete="off">
+            <input type="hidden" name="token" value="@Model.Token">
+            <p class="text-body">Se debitará de la cuenta <strong>@Model.CuentaOrigen</strong>.</p>
+            <div class="op-campo">
+                <label for="clave">Clave de la cuenta</label>
+                <input id="clave" name="clave" type="password" required>
+            </div>
+            <div class="op-actions">
+                <button type="submit" class="btn btn--primary">Confirmar pago</button>
+                <a class="btn btn--secondary" href="~/pagosqr">Cancelar</a>
+            </div>
+        </form>
+    }
+    else
+    {
+        <p class="alert alert--info" role="status">Esta solicitud no se puede pagar. @(Model.EstadoSolicitud == "PENDIENTE" ? "Venció su vigencia." : "Ya fue procesada o cancelada.")</p>
+        <div class="op-actions">
+            <a class="btn btn--secondary" href="~/pagosqr">Volver</a>
+        </div>
+    }
+</section>

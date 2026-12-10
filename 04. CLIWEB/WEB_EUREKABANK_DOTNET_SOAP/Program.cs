@@ -19,6 +19,7 @@ builder.Services.AddTransient<MovimientoService>();
 builder.Services.AddTransient<CuentaService>();
 builder.Services.AddTransient<AgenciaService>();
 builder.Services.AddTransient<ClienteService>();
+builder.Services.AddTransient<PagoQRService>();
 builder.Services.AddHttpClient<IProveedorDivisas, FrankfurterProveedor>(cliente =>
 {
     cliente.BaseAddress = new Uri(FrankfurterProveedor.UrlBase);

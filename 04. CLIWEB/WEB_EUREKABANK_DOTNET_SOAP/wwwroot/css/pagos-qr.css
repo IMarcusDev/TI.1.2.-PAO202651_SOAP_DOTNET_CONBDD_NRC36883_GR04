@@ -1,0 +1,39 @@
+/* Pagos QR (Parte Práctica Dos) */
+
+.qr-video {
+    display: block;
+    width: 100%;
+    max-width: 360px;
+    border-radius: 8px;
+    margin-top: 8px;
+}
+
+.qr-cobro {
+    text-align: center;
+}
+
+.qr-imagen {
+    display: block;
+    margin: 16px auto;
+    max-width: 260px;
+    height: auto;
+    background: #fff;
+    padding: 8px;
+    border-radius: 8px;
+}
+
+.comprobante {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 8px 16px;
+    margin: 0;
+}
+
+.comprobante dt {
+    font-weight: 600;
+}
+
+.comprobante dd {
+    margin: 0;
+    word-break: break-all;
+}

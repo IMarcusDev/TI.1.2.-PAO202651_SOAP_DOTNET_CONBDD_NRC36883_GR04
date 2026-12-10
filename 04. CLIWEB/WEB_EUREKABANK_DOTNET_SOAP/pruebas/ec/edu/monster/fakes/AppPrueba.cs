@@ -70,6 +70,22 @@ public partial class Navegador(HttpClient cliente, FakeTransporte transporte)
         return await respuesta.Content.ReadAsStringAsync();
     }
 
+    /// <summary>Posts a form whose action has no GET (like /pagosqr/crear): the token comes from the page <paramref name="origen"/> that shows it.</summary>
+    public async Task<HttpResponseMessage> PostDesdeAsync(string origen, string ruta, params (string Nombre, string Valor)[] campos)
+    {
+        string token = TokenDe(await HtmlAsync(origen));
+        var formulario = new List<KeyValuePair<string, string>> { new("__RequestVerificationToken", token) };
+        formulario.AddRange(campos.Select(c => new KeyValuePair<string, string>(c.Nombre, c.Valor)));
+        return await Cliente.PostAsync(ruta, new FormUrlEncodedContent(formulario));
+    }
+
+    public async Task<string> PostHtmlDesdeAsync(string origen, string ruta, params (string Nombre, string Valor)[] campos)
+    {
+        HttpResponseMessage respuesta = await PostDesdeAsync(origen, ruta, campos);
+        Assert.Equal(HttpStatusCode.OK, respuesta.StatusCode);
+        return await respuesta.Content.ReadAsStringAsync();
+    }
+
     public async Task LoginEmpleadoAsync(string nombre = "Monster Bank")
     {
         transporte.Responder("loginEmpleado", SoapRespuestas.LoginOk("loginEmpleado", nombre, "Empleado"));

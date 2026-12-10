@@ -19,6 +19,10 @@ public static class RutasSoap
     public const string ServicioCuenta = "CuentaWebService.svc";
     public const string ContratoCuenta = "ICuentaWebService";
 
+    // Pagos QR (Parte Práctica Dos): servicio nuevo en el servidor
+    public const string ServicioPagoQR = "PagoQRWebService.svc";
+    public const string ContratoPagoQR = "IPagoQRWebService";
+
     public const string ServicioAgencia = "AgenciaWebService.svc";
     public const string ContratoAgencia = "IAgenciaWebService";
 

@@ -1,0 +1,33 @@
+@model PagosQRVistaComprobante
+@*
+  Comprobante de un pago QR (Parte Práctica Dos): el resultado de la transacción registrada.
+*@
+@{
+    ViewData["Title"] = "Comprobante de pago QR";
+    ViewData["ActiveNav"] = "pagosqr";
+    var r = Model.Recibo;
+}
+@section Estilos {
+    <link rel="stylesheet" href="~/css/operacion.css">
+}
+
+<div class="content__title">
+    <h1 class="text-heading-xl">Comprobante de pago</h1>
+    <p class="text-body">El pago se registró en su cuenta y en su historial</p>
+</div>
+
+<section class="op-card" aria-labelledby="comprobante-titulo">
+    <h2 id="comprobante-titulo" class="text-heading-m">Pago QR confirmado</h2>
+    <dl class="comprobante">
+        <dt>Número de comprobante</dt><dd>@r["idPago"]</dd>
+        <dt>Referencia</dt><dd>@r["referencia"]</dd>
+        <dt>Comercio</dt><dd>@r["comercio"]</dd>
+        <dt>Importe</dt><dd>$ @r["importe"]</dd>
+        <dt>Cuenta debitada</dt><dd>@r["cuenta"]</dd>
+        <dt>Fecha</dt><dd>@r["fecha"]</dd>
+        <dt>Nuevo saldo</dt><dd>$ @r["saldo"]</dd>
+    </dl>
+    <div class="op-actions">
+        <a class="btn btn--primary" href="~/pagosqr">Volver a Pagos QR</a>
+    </div>
+</section>

@@ -1,0 +1,36 @@
+@model PagosQRVistaCobro
+@*
+  QR de un cobro (Parte Práctica Dos). El enlace del QR es <base>/PagosQR/Resolver/<token>.
+  La imagen la genera el servidor; el enlace también se muestra como texto por si la cámara no lee el código.
+*@
+@{
+    ViewData["Title"] = "Cobro QR";
+    ViewData["ActiveNav"] = "pagosqr";
+}
+@section Estilos {
+    <link rel="stylesheet" href="~/css/operacion.css">
+    <link rel="stylesheet" href="~/css/pagos-qr.css">
+}
+
+<div class="content__title">
+    <h1 class="text-heading-xl">Cobro QR</h1>
+    <p class="text-body">Muestre este código al cliente para que pague</p>
+</div>
+
+<section class="op-card qr-cobro" aria-labelledby="qr-titulo">
+    <h2 id="qr-titulo" class="text-heading-m">@Model.Comercio</h2>
+    <p class="text-body">Importe: <strong>$ @Model.Importe.ToString("0.00")</strong></p>
+    <img class="qr-imagen" src="@Model.QrDataUri" width="260" height="260" alt="Código QR para pagar @Model.Comercio por $ @Model.Importe.ToString("0.00")">
+    @if (Model.Vigente)
+    {
+        <p class="text-body">Vigente hasta @Model.FechaExpiracion.ToString("dd/MM/yyyy HH:mm")</p>
+    }
+    else
+    {
+        <p class="alert alert--error" role="alert">Esta solicitud ya no se puede cobrar (pagada, cancelada o vencida).</p>
+    }
+    <p class="text-body">Enlace: <a href="@Model.Enlace">@Model.Enlace</a></p>
+    <div class="op-actions">
+        <a class="btn btn--secondary" href="~/pagosqr">Crear otro cobro</a>
+    </div>
+</section>
