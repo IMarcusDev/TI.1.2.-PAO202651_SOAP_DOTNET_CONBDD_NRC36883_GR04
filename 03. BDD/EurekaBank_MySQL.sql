@@ -49,6 +49,19 @@ create table MOVIMIENTOS
 );
 
 /*==============================================================*/
+/* Table: AGENCIAS (RF09, mashup: agencias con ubicacion)       */
+/*==============================================================*/
+create table AGENCIAS
+(
+   ID_AGENCIA           int not null auto_increment,
+   NOMBRE_AGENCIA       varchar(120) not null,
+   DIRECCION_AGENCIA    varchar(255) not null,
+   LATITUD_AGENCIA      decimal(9,6) not null,
+   LONGITUD_AGENCIA     decimal(9,6) not null,
+   primary key (ID_AGENCIA)
+);
+
+/*==============================================================*/
 /* Table: MOVIMIENTO_TIPOS                                      */
 /*==============================================================*/
 create table MOVIMIENTO_TIPOS

@@ -107,3 +107,10 @@ insert into MOVIMIENTOS(ID_TIPO_MOVIMIENTO, CUENTA_ORIGEN_MOVIMIENTO, CUENTA_DES
 ((select ID_TIPO_MOVIMIENTO from MOVIMIENTO_TIPOS where NOMBRE_TIPO_MOVIMIENTO = 'TRANSFERENCIA'), '00100001', '00100002', '2026-10-28T11:20:00', 200);
 insert into MOVIMIENTOS(ID_TIPO_MOVIMIENTO, CUENTA_ORIGEN_MOVIMIENTO, CUENTA_DESTINO_MOVIMIENTO, FECHA_MOVIMIENTO, VALOR_MOVIMIENTO) values
 ((select ID_TIPO_MOVIMIENTO from MOVIMIENTO_TIPOS where NOMBRE_TIPO_MOVIMIENTO = 'DEPOSITO'), 'E0000001', '00100001', '2026-11-02T08:40:00', 250);
+
+-- Agencias de EurekaBank (RF09 del taller mashup). Datos de ejemplo en Quito;
+-- las coordenadas son aproximadas y solo sirven para probar el mapa y las rutas.
+insert into AGENCIAS(NOMBRE_AGENCIA, DIRECCION_AGENCIA, LATITUD_AGENCIA, LONGITUD_AGENCIA) values
+('Agencia Matriz', 'Av. 10 de Agosto y Colón, Quito', -0.206500, -78.491800),
+('Agencia Iñaquito', 'Av. Amazonas y Naciones Unidas, Quito', -0.177300, -78.484600),
+('Agencia Quitumbe', 'Av. Maldonado y Cóndor Ñan, Quito', -0.316700, -78.547300);
