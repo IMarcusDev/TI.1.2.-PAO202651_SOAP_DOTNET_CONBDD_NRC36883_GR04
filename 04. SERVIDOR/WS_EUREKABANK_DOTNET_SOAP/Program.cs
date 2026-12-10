@@ -17,6 +17,9 @@ builder.Services.AddSingleton<IMovimientoWebService, MovimientoWebService>();
 builder.Services.AddSingleton<AgenciaRepository, AgenciaImplRepository>();
 builder.Services.AddSingleton<IAgenciaWebService, AgenciaWebService>();
 
+// Cuentas del cliente autenticado (RF04/RF05)
+builder.Services.AddSingleton<ICuentaWebService, CuentaWebService>();
+
 // Controllers y OpenAPI
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
@@ -52,6 +55,12 @@ app.UseEndpoints(endpoints =>
 
   endpoints.UseSoapEndpoint<IAgenciaWebService>(
     "/AgenciaWebService.svc",
+    new SoapEncoderOptions(),
+    SoapSerializer.XmlSerializer
+  );
+
+  endpoints.UseSoapEndpoint<ICuentaWebService>(
+    "/CuentaWebService.svc",
     new SoapEncoderOptions(),
     SoapSerializer.XmlSerializer
   );
