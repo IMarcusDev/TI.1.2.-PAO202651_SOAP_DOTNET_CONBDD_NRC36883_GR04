@@ -46,6 +46,16 @@ public static class SoapRespuestas
             + $"<Saldo>{saldo}</Saldo><EstadoCuenta>{estado}</EstadoCuenta>"
             + "</CuentaDTO></Cuentas>");
 
+    /// <summary>consultarAgencias del servidor: lista de agencias con su ubicación (RF09).</summary>
+    public static string AgenciasOk(params (int Id, string Nombre, string Direccion, string Latitud, string Longitud)[] agencias)
+        => Sobre("consultarAgencias",
+            "<Estado>OK</Estado><Mensaje>Consulta de agencias exitosa</Mensaje>"
+            + "<Agencias>"
+            + string.Concat(agencias.Select(a =>
+                $"<AgenciaDTO><Id>{a.Id}</Id><Nombre>{a.Nombre}</Nombre><Direccion>{a.Direccion}</Direccion>"
+                + $"<Latitud>{a.Latitud}</Latitud><Longitud>{a.Longitud}</Longitud></AgenciaDTO>"))
+            + "</Agencias>");
+
     public static string Falla(string mensaje)
         => "<s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\"><s:Body><s:Fault>"
          + $"<faultcode>s:Client</faultcode><faultstring>{mensaje}</faultstring></s:Fault></s:Body></s:Envelope>";

@@ -17,6 +17,7 @@ builder.Services.AddHttpClient<ITransporte, TransporteSoap>(cliente => cliente.T
 builder.Services.AddTransient<LoginService>();
 builder.Services.AddTransient<MovimientoService>();
 builder.Services.AddTransient<CuentaService>();
+builder.Services.AddTransient<AgenciaService>();
 
 // Every POST must carry the antiforgery token (replaces the CsrfFilter of the Java client)
 builder.Services.AddControllersWithViews(opciones =>

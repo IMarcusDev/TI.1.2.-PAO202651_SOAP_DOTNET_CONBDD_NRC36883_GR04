@@ -1,0 +1,50 @@
+@model AgenciasVista
+@*
+  "Agencias" view (RF09/RF10). Rendered by AgenciasController (GET /agencias).
+  The map is drawn by wwwroot/js/agencias.js from the JSON in data-agencias (Leaflet + OpenStreetMap).
+  Leaflet is loaded with Subresource Integrity hashes; the version is pinned to 1.9.4.
+*@
+@{
+    ViewData["Title"] = "Agencias";
+    ViewData["ActiveNav"] = "agencias";
+}
+@section Estilos {
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+    <link rel="stylesheet" href="~/css/agencias.css">
+}
+<div class="content__title">
+    <h1 class="text-heading-xl">Agencias</h1>
+    <p class="text-body">Ubique las agencias de EurekaBank en el mapa</p>
+</div>
+
+<div class="agencias-container">
+    @if (!string.IsNullOrEmpty(Model.Error))
+    {
+        <p class="alert alert--error" role="alert">@Model.Error</p>
+    }
+    else if (Model.Agencias.Count == 0)
+    {
+        <p class="alert" role="status">No hay agencias registradas.</p>
+    }
+    else
+    {
+        <div id="mapa" class="mapa" role="region" aria-label="Mapa de agencias" data-agencias="@Model.Json"></div>
+
+        <ul class="agencias-lista" aria-label="Lista de agencias">
+            @foreach (var agencia in Model.Agencias)
+            {
+                <li class="agencia-item-fila">
+                    <button type="button" class="agencia-item" data-id="@agencia.Id">@agencia.Nombre</button>
+                    <span class="agencia-direccion">@agencia.Direccion</span>
+                </li>
+            }
+        </ul>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="~/js/agencias.js"></script>
+}
