@@ -37,6 +37,15 @@ public static class SoapRespuestas
                 + $"<CuentaReferencia>{m.Referencia}</CuentaReferencia></MovimientoDTO>"))
             + "</Movimientos>");
 
+    /// <summary>consultarCuentas del servidor: una cuenta con su saldo (RF04/RF05).</summary>
+    public static string CuentaOk(string numero, string titular, string saldo, string estado = "ACTIVO")
+        => Sobre("consultarCuentas",
+            "<Estado>OK</Estado><Mensaje>Consulta de cuentas exitosa</Mensaje>"
+            + "<Cuentas><CuentaDTO>"
+            + $"<NumeroCuenta>{numero}</NumeroCuenta><Titular>{titular}</Titular><Moneda>USD</Moneda>"
+            + $"<Saldo>{saldo}</Saldo><EstadoCuenta>{estado}</EstadoCuenta>"
+            + "</CuentaDTO></Cuentas>");
+
     public static string Falla(string mensaje)
         => "<s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\"><s:Body><s:Fault>"
          + $"<faultcode>s:Client</faultcode><faultstring>{mensaje}</faultstring></s:Fault></s:Body></s:Envelope>";

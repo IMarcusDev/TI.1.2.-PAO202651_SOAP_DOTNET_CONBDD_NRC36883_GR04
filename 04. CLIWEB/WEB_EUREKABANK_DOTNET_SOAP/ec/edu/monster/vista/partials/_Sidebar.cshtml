@@ -17,6 +17,10 @@
     <nav aria-label="Menú principal">
         <ul class="nav">
             @{ Item("inicio", "~/menu", "Inicio"); }
+            @if (!esEmpleado)
+            {
+                Item("cuentas", "~/cuentas", "Mis cuentas");
+            }
             @{ Item("movimientos", "~/movimientos", "Consultar movimientos"); }
             @if (esEmpleado)
             {

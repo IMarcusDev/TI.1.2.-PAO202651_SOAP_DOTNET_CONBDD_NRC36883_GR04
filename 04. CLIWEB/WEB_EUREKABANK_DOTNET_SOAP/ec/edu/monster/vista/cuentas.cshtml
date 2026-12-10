@@ -1,0 +1,39 @@
+@model CuentasVista
+@*
+  "Mis cuentas" view. Rendered by CuentasController (GET /cuentas).
+  Only for a Cliente: shows the account and its balance, the server decides which account.
+*@
+@{
+    ViewData["Title"] = "Mis cuentas";
+    ViewData["ActiveNav"] = "cuentas";
+}
+@section Estilos {
+    <link rel="stylesheet" href="~/css/operacion.css">
+}
+<div class="content__title">
+    <h1 class="text-heading-xl">Mis cuentas</h1>
+    <p class="text-body">Consulte su cuenta y su saldo disponible</p>
+</div>
+
+<div class="cuentas-container">
+    @if (Model.SoloClientes)
+    {
+        <p class="alert" role="status">Esta pantalla es solo para clientes.</p>
+    }
+    else if (!string.IsNullOrEmpty(Model.Error))
+    {
+        <p class="alert alert--error" role="alert">@Model.Error</p>
+    }
+    else if (Model.Cuenta is not null)
+    {
+        <section class="op-card" aria-labelledby="cuenta-titulo">
+            <h2 id="cuenta-titulo" class="text-heading-m">Cuenta @Model.Cuenta.Numero</h2>
+            <dl class="op-datos">
+                <dt>Titular</dt><dd>@Model.Cuenta.Titular</dd>
+                <dt>Saldo</dt><dd>@Model.Cuenta.SaldoFormateado</dd>
+                <dt>Moneda</dt><dd>@Model.Cuenta.Moneda</dd>
+                <dt>Estado</dt><dd>@Model.Cuenta.Estado</dd>
+            </dl>
+        </section>
+    }
+</div>
