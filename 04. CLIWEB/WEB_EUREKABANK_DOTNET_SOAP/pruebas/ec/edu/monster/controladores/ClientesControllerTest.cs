@@ -101,6 +101,54 @@ public class ClientesControllerTest : IDisposable
         Assert.Equal(0, _app.Transporte.Llamadas("registrarCliente"));
     }
 
+    // Non-ASCII digits match .NET's \d, but the varchar columns store them as '?'
+    [Theory]
+    [InlineData("cuenta", "٩٩٩٩٠٠٦", "La cuenta es obligatoria y solo tiene números")]
+    [InlineData("dni", "٩٩٩٩٠٠٧", "El DNI es obligatorio y solo tiene números")]
+    public async Task OnlyAsciiDigitsAreAcceptedForAccountAndDni(string campo, string valor, string mensaje)
+    {
+        Navegador navegador = _app.Navegador();
+        await navegador.LoginEmpleadoAsync();
+        var campos = CamposValidos().Select(c => c.Nombre == campo ? (c.Nombre, valor) : c).ToArray();
+
+        string html = await navegador.PostHtmlAsync("/clientes/nuevo", campos);
+
+        Assert.Contains(mensaje, html);
+        Assert.Equal(0, _app.Transporte.Llamadas("registrarCliente"));
+    }
+
+    [Theory]
+    [InlineData("nombre", 101, "El nombre puede tener hasta 100 caracteres")]
+    [InlineData("apellido", 101, "El apellido puede tener hasta 100 caracteres")]
+    [InlineData("direccion", 201, "La dirección puede tener hasta 200 caracteres")]
+    [InlineData("clave", 101, "La clave puede tener hasta 100 caracteres")]
+    public async Task OverlongTextIsRejectedWithoutCallingTheServer(string campo, int largo, string mensaje)
+    {
+        Navegador navegador = _app.Navegador();
+        await navegador.LoginEmpleadoAsync();
+        var campos = CamposValidos().Select(c => c.Nombre == campo ? (c.Nombre, new string('x', largo)) : c).ToArray();
+
+        string html = await navegador.PostHtmlAsync("/clientes/nuevo", campos);
+
+        Assert.Contains(mensaje, html);
+        Assert.Equal(0, _app.Transporte.Llamadas("registrarCliente"));
+    }
+
+    [Fact]
+    public async Task TheMaximumLengthsAreStillAccepted()
+    {
+        Navegador navegador = _app.Navegador();
+        await navegador.LoginEmpleadoAsync();
+        _app.Transporte.Responder("registrarCliente", SoapRespuestas.RegistroClienteOk("00100099"));
+        var largos = new Dictionary<string, int> { ["nombre"] = 100, ["apellido"] = 100, ["direccion"] = 200, ["clave"] = 100 };
+        var campos = CamposValidos().Select(c => largos.TryGetValue(c.Nombre, out int n) ? (c.Nombre, new string('x', n)) : c).ToArray();
+
+        HttpResponseMessage respuesta = await navegador.PostAsync("/clientes/nuevo", campos);
+
+        Assert.Equal("/clientes", respuesta.Headers.Location?.OriginalString);
+        Assert.Equal(1, _app.Transporte.Llamadas("registrarCliente"));
+    }
+
     [Fact]
     public async Task TheMenuShowsClientsOnlyToAnEmpleado()
     {

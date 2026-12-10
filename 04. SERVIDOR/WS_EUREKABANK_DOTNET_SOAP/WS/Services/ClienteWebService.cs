@@ -13,10 +13,15 @@ namespace WS_EUREKABANK_DOTNET_SOAP.WS.Services
     private const string NO_PERMITIDA = "Operación no permitida para su perfil";
     private const string TOKEN_INVALIDO = "Token inválido o sesión expirada";
     private const int CLAVE_MINIMA = 6;
+    private const int CLAVE_MAXIMA = 100;
+    private const int NOMBRE_MAXIMO = 100;
+    private const int DIRECCION_MAXIMA = 200;
+    private const string YA_EXISTE = "Ya existe una cuenta, un usuario o un DNI con esos datos";
 
-    private static readonly Regex CUENTA = new Regex(@"^\d{1,30}$");
+    // [0-9], not \d: .NET's \d also accepts non-ASCII digits, which varchar stores as '?'
+    private static readonly Regex CUENTA = new Regex(@"^[0-9]{1,30}$");
     private static readonly Regex USUARIO = new Regex(@"^[A-Za-z0-9_]{3,50}$");
-    private static readonly Regex DNI = new Regex(@"^\d{1,20}$");
+    private static readonly Regex DNI = new Regex(@"^[0-9]{1,20}$");
 
     private readonly ClienteRepository _clientes;
 
@@ -84,7 +89,8 @@ namespace WS_EUREKABANK_DOTNET_SOAP.WS.Services
       }
       catch (Exception e)
       {
-        return Error(e.Message);
+        // Only the duplicate message is meant for the user; other errors could expose the schema
+        return Error(e.Message == YA_EXISTE ? YA_EXISTE : "No se pudo registrar el cliente");
       }
     }
 
@@ -97,10 +103,16 @@ namespace WS_EUREKABANK_DOTNET_SOAP.WS.Services
         return "El usuario debe tener entre 3 y 50 letras, números o guiones bajos";
       if ((clave ?? "").Length < CLAVE_MINIMA)
         return $"La clave debe tener al menos {CLAVE_MINIMA} caracteres";
+      if (clave!.Length > CLAVE_MAXIMA)
+        return $"La clave puede tener hasta {CLAVE_MAXIMA} caracteres";
       if (string.IsNullOrWhiteSpace(nombre) || string.IsNullOrWhiteSpace(apellido))
         return "El nombre y el apellido son obligatorios";
+      if (nombre.Trim().Length > NOMBRE_MAXIMO || apellido.Trim().Length > NOMBRE_MAXIMO)
+        return $"El nombre y el apellido pueden tener hasta {NOMBRE_MAXIMO} caracteres";
       if (string.IsNullOrWhiteSpace(direccion))
         return "La dirección es obligatoria";
+      if (direccion.Trim().Length > DIRECCION_MAXIMA)
+        return $"La dirección puede tener hasta {DIRECCION_MAXIMA} caracteres";
       if (!DNI.IsMatch(dni?.Trim() ?? ""))
         return "El DNI debe tener solo dígitos";
       return null;
