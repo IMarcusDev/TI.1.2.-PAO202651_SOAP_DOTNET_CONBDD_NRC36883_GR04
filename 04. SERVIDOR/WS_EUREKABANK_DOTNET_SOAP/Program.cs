@@ -20,6 +20,10 @@ builder.Services.AddSingleton<IAgenciaWebService, AgenciaWebService>();
 // Cuentas del cliente autenticado (RF04/RF05)
 builder.Services.AddSingleton<ICuentaWebService, CuentaWebService>();
 
+// Clientes: alta y listado, solo para el empleado (RF02/RF03)
+builder.Services.AddSingleton<ClienteRepository, ClienteImplRepository>();
+builder.Services.AddSingleton<IClienteWebService, ClienteWebService>();
+
 // Controllers y OpenAPI
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
@@ -61,6 +65,12 @@ app.UseEndpoints(endpoints =>
 
   endpoints.UseSoapEndpoint<ICuentaWebService>(
     "/CuentaWebService.svc",
+    new SoapEncoderOptions(),
+    SoapSerializer.XmlSerializer
+  );
+
+  endpoints.UseSoapEndpoint<IClienteWebService>(
+    "/ClienteWebService.svc",
     new SoapEncoderOptions(),
     SoapSerializer.XmlSerializer
   );
