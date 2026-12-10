@@ -114,6 +114,25 @@ public class ClientesControllerTest : IDisposable
     }
 
     [Fact]
+    public async Task AClienteCannotPostARegistration()
+    {
+        Navegador navegador = _app.Navegador();
+        await navegador.LoginClienteAsync();
+        // A Cliente's page has a form with a valid token, so the request only fails on the role check
+        string pagina = await navegador.HtmlAsync("/retiro");
+        string token = System.Text.RegularExpressions.Regex.Match(pagina,
+            "name=\"__RequestVerificationToken\" type=\"hidden\" value=\"([^\"]+)\"").Groups[1].Value;
+        var campos = new List<KeyValuePair<string, string>> { new("__RequestVerificationToken", token) };
+        campos.AddRange(CamposValidos().Select(c => new KeyValuePair<string, string>(c.Nombre, c.Valor)));
+
+        HttpResponseMessage respuesta = await navegador.Cliente.PostAsync("/clientes/nuevo", new FormUrlEncodedContent(campos));
+
+        Assert.Equal(System.Net.HttpStatusCode.OK, respuesta.StatusCode);
+        Assert.Contains("Esta pantalla es solo para empleados", await respuesta.Content.ReadAsStringAsync());
+        Assert.Equal(0, _app.Transporte.Llamadas("registrarCliente"));
+    }
+
+    [Fact]
     public async Task AServerErrorOnTheListIsShown()
     {
         Navegador navegador = _app.Navegador();
