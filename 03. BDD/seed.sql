@@ -114,3 +114,9 @@ insert into AGENCIAS(NOMBRE_AGENCIA, DIRECCION_AGENCIA, LATITUD_AGENCIA, LONGITU
 ('Agencia Matriz', 'Av. 10 de Agosto y Colón, Quito', -0.206500, -78.491800),
 ('Agencia Iñaquito', 'Av. Amazonas y Naciones Unidas, Quito', -0.177300, -78.484600),
 ('Agencia Quitumbe', 'Av. Maldonado y Cóndor Ñan, Quito', -0.316700, -78.547300);
+
+-- Establecimientos para pagos QR (Parte Practica Dos). Datos de ejemplo: el RUC es ficticio.
+-- Cafeteria: activa, cobra en la cuenta 00100004. La segunda esta inactiva (RQ01).
+insert into ESTABLECIMIENTOS(NOMBRE_COMERCIAL, IDENTIFICACION_TRIBUTARIA, DIRECCION, ACTIVO, ID_CUENTA_RECEPTORA) values
+('Cafeteria Nandu', '1790000000001', 'Av. Republica de El Salvador y Naciones Unidas, Quito', 1, '00100004'),
+('Tienda Cerrada Demo', '1790000000002', 'Av. 6 de Diciembre y Colon, Quito', 0, '00100004');

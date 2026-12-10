@@ -151,6 +151,71 @@ create table AGENCIAS (
 go
 
 /*==============================================================*/
+/* Table: ESTABLECIMIENTOS (Parte Practica Dos, pagos QR)       */
+/* Comercios que cobran con QR. La cuenta receptora recibe el   */
+/* pago; en un sistema real debe ser una cuenta comercial       */
+/* verificada.                                                  */
+/*==============================================================*/
+create table ESTABLECIMIENTOS (
+   ID_ESTABLECIMIENTO   int                  identity,
+   NOMBRE_COMERCIAL     varchar(150)         not null,
+   IDENTIFICACION_TRIBUTARIA varchar(13)     not null,
+   DIRECCION            varchar(200)         null,
+   ACTIVO               bit                  not null default 1,
+   ID_CUENTA_RECEPTORA  varchar(30)          not null,
+   constraint PK_ESTABLECIMIENTOS primary key nonclustered (ID_ESTABLECIMIENTO),
+   constraint AK_ESTABLECIMIENTOS_IDENT unique (IDENTIFICACION_TRIBUTARIA),
+   constraint FK_ESTABLECIMIENTOS_CUENTAS foreign key (ID_CUENTA_RECEPTORA) references CUENTAS(ID_CUENTA)
+)
+go
+
+/*==============================================================*/
+/* Table: SOLICITUDES_PAGO_QR (RQ02, RQ08, RQ12)                */
+/* Estados (Tabla 26): PENDIENTE, CONFIRMADO, EXPIRADO,         */
+/* CANCELADO. Nunca se borra una solicitud.                     */
+/*==============================================================*/
+create table SOLICITUDES_PAGO_QR (
+   ID_SOLICITUD         int                  identity,
+   TOKEN                varchar(64)          not null,
+   ID_ESTABLECIMIENTO   int                  not null,
+   IMPORTE              decimal(18,2)        not null,
+   FECHA_CREACION       datetime             not null default GETDATE(),
+   FECHA_EXPIRACION     datetime             not null,
+   ESTADO               varchar(20)          not null default 'PENDIENTE',
+   constraint PK_SOLICITUDES_PAGO_QR primary key nonclustered (ID_SOLICITUD),
+   constraint AK_SOLICITUDES_PAGO_QR_TOKEN unique (TOKEN),
+   constraint FK_SOLICITUDES_PAGO_QR_ESTAB foreign key (ID_ESTABLECIMIENTO) references ESTABLECIMIENTOS(ID_ESTABLECIMIENTO),
+   constraint CK_SOLICITUDES_PAGO_QR_IMPORTE check (IMPORTE > 0),
+   constraint CK_SOLICITUDES_PAGO_QR_ESTADO check (ESTADO in ('PENDIENTE', 'CONFIRMADO', 'EXPIRADO', 'CANCELADO'))
+)
+go
+
+/*==============================================================*/
+/* Table: PAGOS_QR (RQ08, RQ10, RQ11)                           */
+/* Un pago por solicitud (la columna ID_SOLICITUD es unica).    */
+/* El movimiento del debito y credito queda en MOVIMIENTOS.     */
+/*==============================================================*/
+create table PAGOS_QR (
+   ID_PAGO              int                  identity,
+   REFERENCIA           uniqueidentifier     not null default NEWID(),
+   ID_SOLICITUD         int                  not null,
+   CUENTA_ORIGEN        varchar(30)          not null,
+   CUENTA_DESTINO       varchar(30)          not null,
+   IMPORTE              decimal(18,2)        not null,
+   FECHA_PAGO           datetime             not null default GETDATE(),
+   ESTADO               varchar(20)          not null default 'CONFIRMADO',
+   constraint PK_PAGOS_QR primary key nonclustered (ID_PAGO),
+   constraint AK_PAGOS_QR_REFERENCIA unique (REFERENCIA),
+   constraint AK_PAGOS_QR_SOLICITUD unique (ID_SOLICITUD),
+   constraint FK_PAGOS_QR_SOLICITUD foreign key (ID_SOLICITUD) references SOLICITUDES_PAGO_QR(ID_SOLICITUD),
+   constraint FK_PAGOS_QR_ORIGEN foreign key (CUENTA_ORIGEN) references CUENTAS(ID_CUENTA),
+   constraint FK_PAGOS_QR_DESTINO foreign key (CUENTA_DESTINO) references CUENTAS(ID_CUENTA),
+   constraint CK_PAGOS_QR_IMPORTE check (IMPORTE > 0),
+   constraint CK_PAGOS_QR_ESTADO check (ESTADO in ('CONFIRMADO'))
+)
+go
+
+/*==============================================================*/
 /* Table: MOVIMIENTO_TIPOS                                      */
 /*==============================================================*/
 create table MOVIMIENTO_TIPOS (
