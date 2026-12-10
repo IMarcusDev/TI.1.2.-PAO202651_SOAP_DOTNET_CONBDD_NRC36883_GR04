@@ -268,7 +268,8 @@ namespace WS_EUREKABANK_DOTNET_SOAP.Controllers
     }
 
     //revisado y aprovado por Marcos Escobar
-    private static Cuenta Bloquear(
+    // internal (antes private): lo usa PagoQRController con la misma regla de bloqueo. Sin cambio de comportamiento.
+    internal static Cuenta Bloquear(
       SqlConnection connection,
       SqlTransaction transaction,
       string? id,

@@ -17,6 +17,9 @@ builder.Services.AddSingleton<IMovimientoWebService, MovimientoWebService>();
 builder.Services.AddSingleton<AgenciaRepository, AgenciaImplRepository>();
 builder.Services.AddSingleton<IAgenciaWebService, AgenciaWebService>();
 
+// Pagos QR (Parte Práctica Dos): nuevo servicio SOAP; el controlador usa su propio repositorio
+builder.Services.AddSingleton<IPagoQRWebService, PagoQRWebService>();
+
 // Cuentas del cliente autenticado (RF04/RF05)
 builder.Services.AddSingleton<ICuentaWebService, CuentaWebService>();
 
@@ -59,6 +62,12 @@ app.UseEndpoints(endpoints =>
 
   endpoints.UseSoapEndpoint<IAgenciaWebService>(
     "/AgenciaWebService.svc",
+    new SoapEncoderOptions(),
+    SoapSerializer.XmlSerializer
+  );
+
+  endpoints.UseSoapEndpoint<IPagoQRWebService>(
+    "/PagoQRWebService.svc",
     new SoapEncoderOptions(),
     SoapSerializer.XmlSerializer
   );
