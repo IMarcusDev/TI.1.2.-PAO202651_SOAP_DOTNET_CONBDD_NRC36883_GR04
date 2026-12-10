@@ -9,6 +9,8 @@ public class PagosQRVistaInicio
     public bool SoloEmpleados { get; init; }
     public List<EstablecimientoQR> Establecimientos { get; init; } = [];
     public List<PagoQRHistorial> Pagos { get; init; } = [];
+    public string CuentaConsultada { get; init; } = "";
+    public string? ErrorHistorial { get; init; }
     public string? Error { get; init; }
     public string? ImporteIngresado { get; init; }
     public int? EstablecimientoElegido { get; init; }

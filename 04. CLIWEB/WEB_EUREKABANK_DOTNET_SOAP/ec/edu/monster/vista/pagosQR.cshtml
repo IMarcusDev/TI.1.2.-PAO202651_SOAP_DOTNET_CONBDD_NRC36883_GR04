@@ -56,6 +56,50 @@ else if (Model.EsEmpleado)
             <button type="submit" class="btn btn--primary">Crear cobro y mostrar QR</button>
         </div>
     </form>
+
+    <section class="op-card" aria-labelledby="historial-empleado-titulo">
+        <h2 id="historial-empleado-titulo" class="text-heading-m">Historial de pagos QR por cuenta</h2>
+        <form method="get" action="~/pagosqr" autocomplete="off">
+            <div class="op-campo">
+                <label for="cuenta">Número de cuenta</label>
+                <input id="cuenta" name="cuenta" type="text" value="@Model.CuentaConsultada" required>
+            </div>
+            <div class="op-actions">
+                <button type="submit" class="btn btn--secondary">Consultar</button>
+            </div>
+        </form>
+        @if (!string.IsNullOrEmpty(Model.ErrorHistorial))
+        {
+            <p class="alert alert--error" role="alert">@Model.ErrorHistorial</p>
+        }
+        else if (!string.IsNullOrEmpty(Model.CuentaConsultada))
+        {
+            @if (Model.Pagos.Count == 0)
+            {
+                <p class="text-body">La cuenta @Model.CuentaConsultada no tiene pagos QR.</p>
+            }
+            else
+            {
+                <table class="tabla-clientes">
+                    <thead>
+                        <tr><th>Fecha</th><th>Comercio</th><th>Importe</th><th>Referencia</th><th>Estado</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var p in Model.Pagos)
+                        {
+                            <tr>
+                                <td>@p.FechaPago.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>@p.Comercio</td>
+                                <td>$ @p.Importe.ToString("0.00")</td>
+                                <td>@p.Referencia</td>
+                                <td>@p.Estado</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        }
+    </section>
 }
 else
 {

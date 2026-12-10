@@ -34,7 +34,7 @@ public class PagosQRController(PagoQRService pagoQRService) : ControladorBase
     private bool EsEmpleado => SesionUsuario.EsEmpleado(HttpContext.Session);
 
     [HttpGet("")]
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(string? cuenta)
     {
         string? errorPrevio = TomarFlash(FlashError)?.GetValueOrDefault("error");
 
@@ -43,11 +43,24 @@ public class PagosQRController(PagoQRService pagoQRService) : ControladorBase
             PagoQRResultado<List<EstablecimientoQR>> establecimientos = await pagoQRService.ConsultarEstablecimientosAsync(Token);
             if (establecimientos.SesionExpirada)
                 return SesionExpirada();
+
+            // S25: el Empleado consulta el historial de cualquier cuenta; la regla de acceso la aplica el servidor
+            string cuentaBuscada = cuenta?.Trim() ?? "";
+            PagoQRResultado<List<PagoQRHistorial>>? historial = null;
+            if (cuentaBuscada.Length > 0)
+            {
+                historial = await pagoQRService.ConsultarPagosAsync(Token, cuentaBuscada);
+                if (historial.SesionExpirada)
+                    return SesionExpirada();
+            }
             return View(VistaInicio, new PagosQRVistaInicio
             {
                 EsEmpleado = true,
                 Establecimientos = establecimientos.Datos ?? [],
                 Error = errorPrevio ?? (establecimientos.Ok ? null : establecimientos.Mensaje),
+                CuentaConsultada = cuentaBuscada,
+                Pagos = historial?.Datos ?? [],
+                ErrorHistorial = historial is { Ok: false } ? historial.Mensaje : null,
             });
         }
 
@@ -102,7 +115,7 @@ public class PagosQRController(PagoQRService pagoQRService) : ControladorBase
         {
             Token = solicitud.Datos.Token,
             Enlace = enlace,
-            QrDataUri = GeneradorQr.PngDataUri(enlace),
+            QrDataUri = GeneradorQr.SvgDataUri(enlace),
             Comercio = solicitud.Datos.Comercio,
             Importe = solicitud.Datos.Importe,
             FechaExpiracion = solicitud.Datos.FechaExpiracion,

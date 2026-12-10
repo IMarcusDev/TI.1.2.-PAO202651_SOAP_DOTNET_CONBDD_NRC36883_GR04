@@ -31,7 +31,8 @@ public class PagosQRControllerTest : IDisposable
         Assert.Equal("/pagosqr/cobro/" + Token, respuesta.Headers.Location?.OriginalString);
         Assert.Equal("25.50", _app.Transporte.Ultima("crearSolicitudQR").Parametro("importe"));
         Assert.Equal("1", _app.Transporte.Ultima("crearSolicitudQR").Parametro("idEstablecimiento"));
-        Assert.Contains("data:image/png;base64,", pagina);
+        // Razor codifica el '+' de "svg+xml" como &#x2B;; el navegador lo decodifica igual
+        Assert.Contains("data:image/svg&#x2B;xml;base64,", pagina);
         Assert.Contains("/PagosQR/Resolver/" + Token, pagina);
         Assert.Contains("Cafeteria Nandu", pagina);
     }
@@ -139,6 +140,21 @@ public class PagosQRControllerTest : IDisposable
 
         Assert.Contains("Solo un cliente puede pagar un código QR", pagina);
         Assert.Equal(0, _app.Transporte.Llamadas("pagarSolicitudQR"));
+    }
+
+    [Fact]
+    public async Task AnEmpleadoSeesTheHistoryOfAnyAccountByNumber()
+    {
+        Navegador navegador = _app.Navegador();
+        await navegador.LoginEmpleadoAsync();
+        _app.Transporte.Responder("consultarEstablecimientos", EstablecimientosOk());
+        _app.Transporte.Responder("consultarPagosQR", PagosOk());
+
+        string pagina = await navegador.HtmlAsync("/pagosqr?cuenta=00100002");
+
+        Assert.Equal("00100002", _app.Transporte.Ultima("consultarPagosQR").Parametro("cuenta"));
+        Assert.Contains("Cafeteria Nandu", pagina);
+        Assert.Contains("CONFIRMADO", pagina);
     }
 
     [Fact]
