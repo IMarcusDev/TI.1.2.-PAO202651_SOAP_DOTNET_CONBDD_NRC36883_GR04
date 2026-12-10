@@ -44,9 +44,14 @@
         @* Ruta hasta la agencia elegida (RF11). OSRM público; la URL base se lee de data-osrm. *@
         <section id="ruta-panel" class="ruta-panel" data-osrm="https://router.project-osrm.org" aria-labelledby="ruta-titulo">
             <h2 id="ruta-titulo" class="text-heading-m">Cómo llegar</h2>
-            <p id="ruta-destino" class="text-body">Elija una agencia en el mapa o en la lista.</p>
-            <button type="button" id="ruta-calcular" class="btn btn--primary" disabled>Calcular ruta</button>
+            <p id="ruta-destino" class="text-body">Elija una agencia en el mapa o en la lista, o busque la más rápida desde su ubicación.</p>
+            <div class="ruta-acciones">
+                <button type="button" id="ruta-buscar" class="btn btn--secondary">Buscar la agencia más rápida</button>
+                <button type="button" id="ruta-calcular" class="btn btn--primary" disabled>Calcular ruta</button>
+            </div>
+            <p id="ruta-recomendacion" class="ruta-recomendacion" role="status" aria-live="polite"></p>
             <div id="ruta-resultado" class="ruta-resultado" role="status" aria-live="polite"></div>
+            <p class="ruta-nota">Tiempos estimados por OSRM según el perfil de conducción; no incluyen el tráfico en tiempo real.</p>
         </section>
     }
 </div>

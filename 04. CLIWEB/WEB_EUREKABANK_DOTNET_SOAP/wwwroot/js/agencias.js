@@ -3,10 +3,19 @@
 // Es un módulo: importa la lógica pura de ruta-logica.js.
 import {
   construirUrlRuta,
+  construirUrlTabla,
+  elegirAgenciaMasRapida,
+  etiquetaRuta,
   resumirRutas,
   formatearResumen,
   mensajeError,
+  urlNavegacionOsm,
 } from './ruta-logica.js';
+
+// Recomendada en verde y alternativas en azul (Parte Práctica Tres del taller)
+const COLOR_RECOMENDADA = '#15803d';
+const COLOR_ALTERNATIVA = '#1d4ed8';
+const COLOR_USUARIO = '#0f172a';
 
 const contenedor = document.getElementById('mapa');
 if (contenedor && typeof L !== 'undefined') {
@@ -53,7 +62,12 @@ function iniciarMapa(contenedor) {
     });
   });
 
-  iniciarRuta(mapa);
+  // Solo las agencias con coordenadas pueden ser destino; "enfocar" la elige como si el usuario la tocara
+  const conCoordenadas = [...marcadores.values()].map((entrada) => entrada.agencia);
+  iniciarRuta(mapa, conCoordenadas, (agencia) => {
+    marcadores.get(agencia.id)?.marcador.openPopup();
+    anunciarSeleccion(agencia);
+  });
 }
 
 // Emite la elección; el panel de ruta la escucha (ver iniciarRuta)
@@ -63,10 +77,12 @@ function anunciarSeleccion(agencia) {
 
 // ---- Ruta (RF11) ----
 
-function iniciarRuta(mapa) {
+function iniciarRuta(mapa, agencias, enfocar) {
   const panel = document.getElementById('ruta-panel');
   const boton = document.getElementById('ruta-calcular');
+  const botonBuscar = document.getElementById('ruta-buscar');
   const destinoTexto = document.getElementById('ruta-destino');
+  const recomendacion = document.getElementById('ruta-recomendacion');
   const resultado = document.getElementById('ruta-resultado');
   if (!panel || !boton) {
     return;
@@ -76,29 +92,27 @@ function iniciarRuta(mapa) {
   const capa = L.layerGroup().addTo(mapa);
   let destino = null;
 
-  boton.addEventListener('click', async () => {
+  // Ruta hacia la agencia que eligió el usuario
+  boton.addEventListener('click', () => ocupado(async () => {
     if (!destino) {
       return;
     }
-    boton.disabled = true;
-    limpiar();
     setEstado('Obteniendo su ubicación…');
-    try {
-      const origen = await ubicacionActual();
-      setEstado('Calculando la ruta…');
-      const url = construirUrlRuta(origen, destino, base);
-      const respuesta = await fetch(url);
-      if (!respuesta.ok) {
-        throw new Error('HTTP ' + respuesta.status);
-      }
-      const rutas = resumirRutas(await respuesta.json());
-      pintar(origen, rutas);
-    } catch (error) {
-      setEstado(mensajeError(error));
-    } finally {
-      boton.disabled = false;
-    }
-  });
+    await calcularRuta(await ubicacionActual());
+  }));
+
+  // Agencia más conveniente: menor tiempo estimado de conducción (OSRM table), luego su ruta
+  botonBuscar?.addEventListener('click', () => ocupado(async () => {
+    recomendacion.textContent = '';
+    setEstado('Obteniendo su ubicación…');
+    const origen = await ubicacionActual();
+    setEstado('Buscando la agencia más rápida…');
+    const mejor = elegirAgenciaMasRapida(await pedirJson(construirUrlTabla(origen, agencias, base)), agencias);
+    enfocar(mejor.agencia);
+    recomendacion.textContent = `Agencia recomendada: ${mejor.agencia.nombre} (${formatearResumen(mejor)}). `
+      + 'Puede elegir otra agencia en el mapa o en la lista.';
+    await calcularRuta(origen);
+  }));
 
   // Evento que emite el mapa al elegir una agencia (marcador o lista)
   document.addEventListener('agencia:seleccionada', (evento) => elegirDestino(evento.detail));
@@ -108,33 +122,73 @@ function iniciarRuta(mapa) {
     destinoTexto.textContent = 'Destino: ' + agencia.nombre;
     boton.disabled = false;
     limpiar();
-    setEstado('');
   }
 
+  async function calcularRuta(origen) {
+    setEstado('Calculando la ruta…');
+    pintar(origen, resumirRutas(await pedirJson(construirUrlRuta(origen, destino, base))));
+  }
+
+  // Bloquea los botones mientras dura la consulta y muestra el error, si lo hay
+  async function ocupado(tarea) {
+    boton.disabled = true;
+    if (botonBuscar) {
+      botonBuscar.disabled = true;
+    }
+    limpiar();
+    try {
+      await tarea();
+    } catch (error) {
+      setEstado(mensajeError(error));
+    } finally {
+      boton.disabled = destino === null;
+      if (botonBuscar) {
+        botonBuscar.disabled = false;
+      }
+    }
+  }
+
+  // Las rutas llegan ordenadas por tiempo: la primera es la recomendada
   function pintar(origen, rutas) {
-    const bordes = [];
-    rutas.forEach((ruta, indice) => {
-      const principal = indice === 0;
-      const linea = L.polyline(ruta.puntos, {
-        color: principal ? '#1d4ed8' : '#64748b',
-        weight: principal ? 6 : 4,
-        opacity: principal ? 0.9 : 0.7,
-        dashArray: principal ? null : '6 6',
-      }).addTo(capa);
-      bordes.push(linea.getBounds());
-    });
-    L.circleMarker([origen.latitud, origen.longitud], { radius: 7, color: '#15803d' })
+    capa.clearLayers();
+    const lineas = rutas.map((ruta, indice) =>
+      L.polyline(ruta.puntos, estiloRuta(indice === 0, false)).addTo(capa));
+    L.circleMarker([origen.latitud, origen.longitud], { radius: 7, color: COLOR_USUARIO })
       .bindTooltip('Usted')
       .addTo(capa);
-    mapa.fitBounds(bordes.reduce((a, b) => a.extend(b)), { padding: [24, 24] });
 
     const lista = document.createElement('ol');
-    rutas.forEach((ruta, indice) => {
+    lista.className = 'ruta-opciones';
+    const botones = rutas.map((ruta, indice) => {
+      const opcion = document.createElement('button');
+      opcion.type = 'button';
+      opcion.className = 'ruta-opcion';
+      opcion.textContent = etiquetaRuta(ruta, indice);
+      opcion.addEventListener('click', () => seleccionarRuta(indice));
       const item = document.createElement('li');
-      item.textContent = (indice === 0 ? 'Ruta recomendada: ' : 'Alternativa: ') + formatearResumen(ruta);
+      item.append(opcion);
       lista.append(item);
+      return opcion;
     });
-    resultado.replaceChildren(lista);
+
+    const enlace = document.createElement('a');
+    enlace.href = urlNavegacionOsm(origen, destino);
+    enlace.target = '_blank';
+    enlace.rel = 'noopener noreferrer';
+    enlace.className = 'ruta-navegar';
+    enlace.textContent = 'Abrir en OpenStreetMap';
+
+    resultado.replaceChildren(lista, enlace);
+    seleccionarRuta(0);
+
+    function seleccionarRuta(elegida) {
+      lineas.forEach((linea, indice) => {
+        linea.setStyle(estiloRuta(indice === 0, indice === elegida));
+      });
+      lineas[elegida].bringToFront();
+      botones.forEach((opcion, indice) => opcion.setAttribute('aria-pressed', String(indice === elegida)));
+      mapa.fitBounds(lineas[elegida].getBounds(), { padding: [24, 24] });
+    }
   }
 
   function limpiar() {
@@ -145,6 +199,25 @@ function iniciarRuta(mapa) {
   function setEstado(texto) {
     resultado.textContent = texto;
   }
+}
+
+// Verde la recomendada, azul las alternativas; la seleccionada se dibuja más gruesa y opaca
+function estiloRuta(recomendada, seleccionada) {
+  return {
+    color: recomendada ? COLOR_RECOMENDADA : COLOR_ALTERNATIVA,
+    weight: seleccionada ? 7 : 4,
+    opacity: seleccionada ? 0.95 : 0.55,
+    dashArray: recomendada ? null : '6 6',
+  };
+}
+
+// GET de un servicio externo; cualquier respuesta no 2xx cuenta como "el servicio no responde"
+async function pedirJson(url) {
+  const respuesta = await fetch(url);
+  if (!respuesta.ok) {
+    throw new Error('HTTP ' + respuesta.status);
+  }
+  return respuesta.json();
 }
 
 // Posición del navegador como { latitud, longitud }. Falla con un codigo que mensajeError entiende.

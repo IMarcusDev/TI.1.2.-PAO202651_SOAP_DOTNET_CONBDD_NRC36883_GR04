@@ -55,3 +55,50 @@
     margin: 0;
     padding-left: 20px;
 }
+
+.ruta-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.ruta-recomendacion:empty {
+    display: none;
+}
+
+.ruta-recomendacion {
+    margin: 0;
+    font-weight: 600;
+    color: #15803d;
+}
+
+.ruta-opciones {
+    display: grid;
+    gap: 6px;
+}
+
+.ruta-opcion {
+    font: inherit;
+    background: none;
+    border: 1px solid var(--brand-200, #d0d7e2);
+    border-radius: 8px;
+    padding: 4px 10px;
+    cursor: pointer;
+    text-align: left;
+}
+
+.ruta-opcion[aria-pressed="true"] {
+    border-color: #15803d;
+    font-weight: 600;
+}
+
+.ruta-navegar {
+    display: inline-block;
+    margin-top: 8px;
+}
+
+.ruta-nota {
+    margin: 0;
+    font-size: 0.85rem;
+    color: #5b6578;
+}

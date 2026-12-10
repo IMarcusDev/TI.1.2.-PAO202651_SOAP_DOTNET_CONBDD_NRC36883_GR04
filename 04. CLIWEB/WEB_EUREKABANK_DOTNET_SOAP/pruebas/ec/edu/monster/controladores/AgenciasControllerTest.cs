@@ -81,6 +81,8 @@ public class AgenciasControllerTest : IDisposable
         string html = await navegador.HtmlAsync("/agencias");
 
         Assert.Contains("id=\"ruta-calcular\"", html);
+        Assert.Contains("id=\"ruta-buscar\"", html);
+        Assert.Contains("id=\"ruta-recomendacion\"", html);
         Assert.Contains("id=\"ruta-resultado\"", html);
         Assert.Contains("data-osrm=\"https://router.project-osrm.org\"", html);
         Assert.Contains("type=\"module\" src=\"/js/agencias.js\"", html);
