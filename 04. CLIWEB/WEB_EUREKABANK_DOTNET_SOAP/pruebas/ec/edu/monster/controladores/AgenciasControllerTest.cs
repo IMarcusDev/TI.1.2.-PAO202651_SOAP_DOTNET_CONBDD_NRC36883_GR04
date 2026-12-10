@@ -70,6 +70,21 @@ public class AgenciasControllerTest : IDisposable
     }
 
     [Fact]
+    public async Task ThePanelToRouteToAnAgencyIsRenderedWithItsScript()
+    {
+        Navegador navegador = _app.Navegador();
+        await navegador.LoginClienteAsync();
+        _app.Transporte.Responder("consultarAgencias", SoapRespuestas.AgenciasOk((1, "Agencia Matriz", "Av. 10 de Agosto", "-0.2065", "-78.4918")));
+
+        string html = await navegador.HtmlAsync("/agencias");
+
+        Assert.Contains("id=\"ruta-calcular\"", html);
+        Assert.Contains("id=\"ruta-resultado\"", html);
+        Assert.Contains("data-osrm=\"https://router.project-osrm.org\"", html);
+        Assert.Contains("type=\"module\" src=\"/js/agencias.js\"", html);
+    }
+
+    [Fact]
     public async Task TheMenuLinksToAgencias()
     {
         Navegador navegador = _app.Navegador();

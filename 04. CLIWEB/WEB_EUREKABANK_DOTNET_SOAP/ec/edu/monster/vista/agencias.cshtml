@@ -40,11 +40,19 @@
                 </li>
             }
         </ul>
+
+        @* Ruta hasta la agencia elegida (RF11). OSRM público; la URL base se lee de data-osrm. *@
+        <section id="ruta-panel" class="ruta-panel" data-osrm="https://router.project-osrm.org" aria-labelledby="ruta-titulo">
+            <h2 id="ruta-titulo" class="text-heading-m">Cómo llegar</h2>
+            <p id="ruta-destino" class="text-body">Elija una agencia en el mapa o en la lista.</p>
+            <button type="button" id="ruta-calcular" class="btn btn--primary" disabled>Calcular ruta</button>
+            <div id="ruta-resultado" class="ruta-resultado" role="status" aria-live="polite"></div>
+        </section>
     }
 </div>
 
 @section Scripts {
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
             integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-    <script src="~/js/agencias.js"></script>
+    <script type="module" src="~/js/agencias.js"></script>
 }

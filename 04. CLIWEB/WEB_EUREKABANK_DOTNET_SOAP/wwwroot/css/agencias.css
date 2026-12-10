@@ -41,3 +41,17 @@
 .agencia-direccion {
     color: #5b6578;
 }
+
+.ruta-panel {
+    display: grid;
+    gap: 8px;
+    padding: 16px;
+    border: 1px solid var(--brand-200, #d0d7e2);
+    border-radius: 12px;
+    justify-items: start;
+}
+
+.ruta-resultado ol {
+    margin: 0;
+    padding-left: 20px;
+}
