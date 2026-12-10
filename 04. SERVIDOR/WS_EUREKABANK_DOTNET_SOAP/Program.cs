@@ -1,5 +1,7 @@
 using SoapCore;
 using WS_EUREKABANK_DOTNET_SOAP.WS.Interfaces;
+using WS_EUREKABANK_DOTNET_SOAP.Models.Interfaces;
+using WS_EUREKABANK_DOTNET_SOAP.Models.Repositories;
 using WS_EUREKABANK_DOTNET_SOAP.WS.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -10,6 +12,10 @@ builder.Services.AddSoapCore();
 // Registrar servicios SOAP
 builder.Services.AddSingleton<ILoginWebService, LoginWebService>();
 builder.Services.AddSingleton<IMovimientoWebService, MovimientoWebService>();
+
+// Agencias (RF09): nuevo servicio SOAP y su repositorio
+builder.Services.AddSingleton<AgenciaRepository, AgenciaImplRepository>();
+builder.Services.AddSingleton<IAgenciaWebService, AgenciaWebService>();
 
 // Controllers y OpenAPI
 builder.Services.AddControllers();
@@ -40,6 +46,12 @@ app.UseEndpoints(endpoints =>
 
   endpoints.UseSoapEndpoint<IMovimientoWebService>(
     "/MovimientoWebService.svc",
+    new SoapEncoderOptions(),
+    SoapSerializer.XmlSerializer
+  );
+
+  endpoints.UseSoapEndpoint<IAgenciaWebService>(
+    "/AgenciaWebService.svc",
     new SoapEncoderOptions(),
     SoapSerializer.XmlSerializer
   );
