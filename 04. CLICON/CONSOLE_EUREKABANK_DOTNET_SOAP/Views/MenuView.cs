@@ -6,7 +6,7 @@ using CONSOLE_EUREKABANK_DOTNET_SOAP.Views.Utils;
 namespace CONSOLE_EUREKABANK_DOTNET_SOAP.Views
 {
   /// <summary>ECUD1 paso 7: menú del perfil con «Consultar movimientos», «Registrar movimiento» y «Cerrar sesión».</summary>
-  //revisado y aprovado por Marcos Escobar
+  // revisado y aprobado por Marcos Escobar
   internal class MenuView
   {
     public static async Task Show()

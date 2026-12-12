@@ -7,7 +7,7 @@ using CONSOLE_EUREKABANK_DOTNET_SOAP.Views.Utils;
 namespace CONSOLE_EUREKABANK_DOTNET_SOAP.Views
 {
   /// <summary>ECUD2: cabecera de la cuenta y tabla con N.º Mov., Fecha, Tipo, Acción, Importe y Cuenta de referencia.</summary>
-  //revisado y aprovado por Marcos Escobar
+  // revisado y aprobado por Marcos Escobar
   internal class ConsultaView
   {
     private static MovimientoController controller = new MovimientoController();

@@ -11,7 +11,7 @@ namespace CONSOLE_EUREKABANK_DOTNET_SOAP.Views
   {
     private static MovimientoController controller = new MovimientoController();
 
-    //revisado y aprovado por Marcos Escobar
+    // revisado y aprobado por Marcos Escobar
     // ECUD3 paso 1: el empleado elige Depósito, Retiro o Transferencia; al cliente solo se le muestran Retiro y Transferencia.
     public static async Task Show()
     {
@@ -58,7 +58,7 @@ namespace CONSOLE_EUREKABANK_DOTNET_SOAP.Views
       }
     }
 
-    //revisado y aprovado por Marcos Escobar
+    // revisado y aprobado por Marcos Escobar
     private static async Task Deposito()
     {
       MessagesUtils.PrintTitle("DEPOSITO");
@@ -83,7 +83,7 @@ namespace CONSOLE_EUREKABANK_DOTNET_SOAP.Views
       PrintResponse(response);
     }
 
-    //revisado y aprovado por Marcos Escobar
+    // revisado y aprobado por Marcos Escobar
     private static async Task Retiro()
     {
       MessagesUtils.PrintTitle("RETIRO");
@@ -127,7 +127,7 @@ namespace CONSOLE_EUREKABANK_DOTNET_SOAP.Views
       PrintResponse(response);
     }
 
-    //revisado y aprovado por Marcos Escobar
+    // revisado y aprobado por Marcos Escobar
     private static async Task Transferencia()
     {
       MessagesUtils.PrintTitle("TRANSFERENCIA");
@@ -187,7 +187,7 @@ namespace CONSOLE_EUREKABANK_DOTNET_SOAP.Views
       PrintResponse(response);
     }
 
-    //revisado y aprovado por Marcos Escobar
+    // revisado y aprobado por Marcos Escobar
     // RNF-010: al terminar se muestra el número de movimiento y el nuevo saldo, o el mensaje del servidor.
     private static void PrintResponse(MovimientoResponseDTO response)
     {
@@ -208,7 +208,7 @@ namespace CONSOLE_EUREKABANK_DOTNET_SOAP.Views
       MessagesUtils.PrintMessage("Fecha:             " + Formato.Fecha(DateTime.Now));
     }
 
-    //revisado y aprovado por Marcos Escobar
+    // revisado y aprobado por Marcos Escobar
     // ECUD3 paso 2: el cliente ve el número y el saldo de su cuenta.
     private static async Task MostrarCuentaPropia()
     {
@@ -221,7 +221,7 @@ namespace CONSOLE_EUREKABANK_DOTNET_SOAP.Views
       MessagesUtils.PrintMessage($"Cuenta: {ConfigHTTP.Cuenta}  Saldo: {saldo}");
     }
 
-    //revisado y aprovado por Marcos Escobar
+    // revisado y aprobado por Marcos Escobar
     private static string? PedirCuenta(string etiqueta)
     {
       string cuenta = MessagesUtils.ReadText(etiqueta);
@@ -234,7 +234,7 @@ namespace CONSOLE_EUREKABANK_DOTNET_SOAP.Views
       return null;
     }
 
-    //revisado y aprovado por Marcos Escobar
+    // revisado y aprobado por Marcos Escobar
     private static decimal? PedirImporte()
     {
       string texto = MessagesUtils.ReadText("Importe");
@@ -247,7 +247,7 @@ namespace CONSOLE_EUREKABANK_DOTNET_SOAP.Views
       return null;
     }
 
-    //revisado y aprovado por Marcos Escobar
+    // revisado y aprobado por Marcos Escobar
     private static string? PedirClaveCuenta(string etiqueta)
     {
       string clave = MessagesUtils.ReadPassword(etiqueta);

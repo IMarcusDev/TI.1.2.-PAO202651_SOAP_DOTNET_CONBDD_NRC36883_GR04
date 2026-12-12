@@ -5,7 +5,7 @@ using System.Xml.Linq;
 namespace CONSOLE_EUREKABANK_DOTNET_SOAP.Models.DTO
 {
   /// <summary>Un SOAP Fault: el servidor no pudo procesar la petición.</summary>
-  //revisado y aprovado por Marcos Escobar
+  // revisado y aprobado por Marcos Escobar
   internal class SoapFallaException(string mensaje) : Exception(mensaje);
 
   internal class ResponseDTO
@@ -39,7 +39,7 @@ namespace CONSOLE_EUREKABANK_DOTNET_SOAP.Models.DTO
       this.mensaje = mensaje;
     }
 
-    //revisado y aprovado por Marcos Escobar
+    // revisado y aprobado por Marcos Escobar
     // SoapCore responde con nombres en PascalCase (Estado, Mensaje); se leen sin distinguir mayúsculas.
     public static ResponseDTO FromXML(string xml)
     {
@@ -54,14 +54,14 @@ namespace CONSOLE_EUREKABANK_DOTNET_SOAP.Models.DTO
       return new ResponseDTO(estado, LeerTexto(cuerpo, "mensaje"));
     }
 
-    //revisado y aprovado por Marcos Escobar
+    // revisado y aprobado por Marcos Escobar
     // ECUD4: el servidor responde «Token inválido o sesión expirada»; el cliente vuelve al inicio de sesión.
     public bool SesionExpirada()
     {
       return estado == EstadosEnum.ERROR && (mensaje ?? "").Contains("Token");
     }
 
-    //revisado y aprovado por Marcos Escobar
+    // revisado y aprobado por Marcos Escobar
     /// <summary>El contenido del soap:Body; un soap:Fault se convierte en SoapFallaException.</summary>
     public static XElement Cuerpo(string xml)
     {
@@ -75,7 +75,7 @@ namespace CONSOLE_EUREKABANK_DOTNET_SOAP.Models.DTO
       return body.Elements().First();
     }
 
-    //revisado y aprovado por Marcos Escobar
+    // revisado y aprobado por Marcos Escobar
     /// <summary>Primer elemento con ese nombre local, en cualquier nivel y sin distinguir mayúsculas.</summary>
     public static string LeerTexto(XElement padre, string nombre)
     {
@@ -85,7 +85,7 @@ namespace CONSOLE_EUREKABANK_DOTNET_SOAP.Models.DTO
       return e?.Value.Trim() ?? "";
     }
 
-    //revisado y aprovado por Marcos Escobar
+    // revisado y aprobado por Marcos Escobar
     public static decimal? LeerDecimal(XElement padre, string nombre)
     {
       return decimal.TryParse(
@@ -96,7 +96,7 @@ namespace CONSOLE_EUREKABANK_DOTNET_SOAP.Models.DTO
       ) ? valor : null;
     }
 
-    //revisado y aprovado por Marcos Escobar
+    // revisado y aprobado por Marcos Escobar
     public static int LeerEntero(XElement padre, string nombre)
     {
       return int.TryParse(LeerTexto(padre, nombre), out int valor) ? valor : 0;

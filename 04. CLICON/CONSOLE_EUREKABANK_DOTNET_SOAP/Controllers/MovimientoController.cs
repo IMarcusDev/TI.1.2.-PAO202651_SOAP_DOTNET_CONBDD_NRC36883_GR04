@@ -7,7 +7,7 @@ namespace CONSOLE_EUREKABANK_DOTNET_SOAP.Controllers
 {
   internal class MovimientoController
   {
-    //revisado y aprovado por Marcos Escobar
+    // revisado y aprobado por Marcos Escobar
     // ECUD2: datos de la cuenta y lista de sus movimientos.
     public async Task<ConsultaResponseDTO> ConsultarAsync(string cuenta)
     {
@@ -31,7 +31,7 @@ namespace CONSOLE_EUREKABANK_DOTNET_SOAP.Controllers
       }
     }
 
-    //revisado y aprovado por Marcos Escobar
+    // revisado y aprobado por Marcos Escobar
     // ECUD3: el depósito lo registra el empleado de la sesión; no lleva clave.
     public async Task<MovimientoResponseDTO> DepositoAsync(
         string cuenta,
@@ -45,7 +45,7 @@ namespace CONSOLE_EUREKABANK_DOTNET_SOAP.Controllers
       );
     }
 
-    //revisado y aprovado por Marcos Escobar
+    // revisado y aprobado por Marcos Escobar
     // ECUD3: el empleado envía la clave de la cuenta; el cliente opera su cuenta y la clave va vacía.
     public async Task<MovimientoResponseDTO> RetiroAsync(
         string cuenta,
@@ -61,7 +61,7 @@ namespace CONSOLE_EUREKABANK_DOTNET_SOAP.Controllers
       );
     }
 
-    //revisado y aprovado por Marcos Escobar
+    // revisado y aprobado por Marcos Escobar
     public async Task<MovimientoResponseDTO> TransferenciaAsync(
         string cuentaOrigen,
         string cuentaDestino,
@@ -78,7 +78,7 @@ namespace CONSOLE_EUREKABANK_DOTNET_SOAP.Controllers
       );
     }
 
-    //revisado y aprovado por Marcos Escobar
+    // revisado y aprobado por Marcos Escobar
     private async Task<MovimientoResponseDTO> RegistrarAsync(
         string operacion,
         params (string Nombre, string? Valor)[] parametros)

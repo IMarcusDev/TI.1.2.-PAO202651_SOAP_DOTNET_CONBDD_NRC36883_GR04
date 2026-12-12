@@ -9,7 +9,7 @@ namespace CONSOLE_EUREKABANK_DOTNET_SOAP.Models.HTTP
   /// Envía sobres SOAP 1.1 document/literal wrapped, como un cliente WCF: el elemento de la operación
   /// declara el namespace del servicio por defecto y los parámetros quedan calificados en él.
   /// </summary>
-  //revisado y aprovado por Marcos Escobar
+  // revisado y aprobado por Marcos Escobar
   internal class SOAPClient
   {
     private const string SoapEnv = "http://schemas.xmlsoap.org/soap/envelope/";

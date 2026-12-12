@@ -6,7 +6,7 @@ namespace CONSOLE_EUREKABANK_DOTNET_SOAP.Models.DTO
   internal class LoginResponseDTO : ResponseDTO
   {
     public string token;
-    //revisado y aprovado por Marcos Escobar
+    // revisado y aprobado por Marcos Escobar
     public string perfil = "";
     public string nombre = "";
 
@@ -29,7 +29,7 @@ namespace CONSOLE_EUREKABANK_DOTNET_SOAP.Models.DTO
       this.token = token;
     }
 
-    //revisado y aprovado por Marcos Escobar
+    // revisado y aprobado por Marcos Escobar
     public static new LoginResponseDTO FromXML(string xml)
     {
       ResponseDTO response = ResponseDTO.FromXML(xml);

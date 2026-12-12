@@ -1,7 +1,7 @@
 ﻿namespace CONSOLE_EUREKABANK_DOTNET_SOAP.Models.Data
 {
   /// <summary>Servicios SOAP del servidor .NET (SoapCore) y operaciones del ERS (RNF-001).</summary>
-  //revisado y aprovado por Marcos Escobar
+  // revisado y aprobado por Marcos Escobar
   public class Endpoints
   {
     // Namespace que publica SoapCore para un [ServiceContract] sin Namespace.

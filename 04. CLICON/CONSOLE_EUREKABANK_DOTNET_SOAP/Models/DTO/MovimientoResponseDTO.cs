@@ -6,7 +6,7 @@ namespace CONSOLE_EUREKABANK_DOTNET_SOAP.Models.DTO
   internal class MovimientoResponseDTO : ResponseDTO
   {
     public int IdMovimiento { get; set; }
-    //revisado y aprovado por Marcos Escobar
+    // revisado y aprobado por Marcos Escobar
     // Datos del comprobante (RNF-010): número de movimiento y nuevo saldo.
     public int NumeroMovimiento { get; set; }
     public decimal? NuevoSaldo { get; set; }
@@ -16,7 +16,7 @@ namespace CONSOLE_EUREKABANK_DOTNET_SOAP.Models.DTO
       this.IdMovimiento = idMovimiento;
     }
 
-    //revisado y aprovado por Marcos Escobar
+    // revisado y aprobado por Marcos Escobar
     public static new MovimientoResponseDTO FromXML(string xml)
     {
       ResponseDTO response = ResponseDTO.FromXML(xml);

@@ -4,7 +4,7 @@ using System.Xml.Linq;
 namespace CONSOLE_EUREKABANK_DOTNET_SOAP.Models.DTO
 {
   /// <summary>Respuesta de consultarMovimientos: los datos de la cuenta y la lista de sus movimientos.</summary>
-  //revisado y aprovado por Marcos Escobar
+  // revisado y aprobado por Marcos Escobar
   internal class ConsultaResponseDTO : ResponseDTO
   {
     public string NumeroCuenta { get; set; } = "";
@@ -14,7 +14,7 @@ namespace CONSOLE_EUREKABANK_DOTNET_SOAP.Models.DTO
     public string EstadoCuenta { get; set; } = "";
     public List<MovimientoDTO> Movimientos { get; set; } = new List<MovimientoDTO>();
 
-    //revisado y aprovado por Marcos Escobar
+    // revisado y aprobado por Marcos Escobar
     /// <summary>Movimientos del más reciente al más antiguo (mayor número de movimiento primero): es el orden de la tabla.</summary>
     public List<MovimientoDTO> MovimientosRecientes() => Movimientos.OrderByDescending(m => m.NumeroMovimiento).ToList();
 
@@ -64,7 +64,7 @@ namespace CONSOLE_EUREKABANK_DOTNET_SOAP.Models.DTO
   }
 
   /// <summary>Un movimiento de la cuenta consultada.</summary>
-  //revisado y aprovado por Marcos Escobar
+  // revisado y aprobado por Marcos Escobar
   internal class MovimientoDTO
   {
     public int NumeroMovimiento { get; set; }

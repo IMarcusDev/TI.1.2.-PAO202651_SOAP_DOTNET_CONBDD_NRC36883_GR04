@@ -7,7 +7,7 @@ namespace CONSOLE_EUREKABANK_DOTNET_SOAP.Controllers
 {
   internal class LoginController
   {
-    //revisado y aprovado por Marcos Escobar
+    // revisado y aprobado por Marcos Escobar
     // ECUD1: el empleado ingresa con su usuario y clave.
     public async Task<LoginResponseDTO> LoginEmpleadoAsync(
         string usuario,
@@ -16,7 +16,7 @@ namespace CONSOLE_EUREKABANK_DOTNET_SOAP.Controllers
       return await IniciarSesionAsync(Endpoints.LoginEmpleado, null, ("usuario", usuario), ("clave", clave));
     }
 
-    //revisado y aprovado por Marcos Escobar
+    // revisado y aprobado por Marcos Escobar
     // ECUD1: el cliente ingresa con el número de su cuenta y la clave de esa cuenta.
     public async Task<LoginResponseDTO> LoginClienteAsync(
         string cuenta,
@@ -25,7 +25,7 @@ namespace CONSOLE_EUREKABANK_DOTNET_SOAP.Controllers
       return await IniciarSesionAsync(Endpoints.LoginCliente, cuenta, ("cuenta", cuenta), ("clave", clave));
     }
 
-    //revisado y aprovado por Marcos Escobar
+    // revisado y aprobado por Marcos Escobar
     // Cierra la sesión en el servidor; los datos locales se borran aunque el servidor no responda.
     public async Task<ResponseDTO> LogoutAsync()
     {
@@ -52,7 +52,7 @@ namespace CONSOLE_EUREKABANK_DOTNET_SOAP.Controllers
       }
     }
 
-    //revisado y aprovado por Marcos Escobar
+    // revisado y aprobado por Marcos Escobar
     private async Task<LoginResponseDTO> IniciarSesionAsync(
         string operacion,
         string? cuenta,

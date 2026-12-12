@@ -83,7 +83,7 @@ namespace CONSOLE_EUREKABANK_DOTNET_SOAP.Views.Utils
       Console.WriteLine(message);
     }
 
-    //revisado y aprovado por Marcos Escobar
+    // revisado y aprobado por Marcos Escobar
     // Errores destacados (8.1.1 del ERS).
     public static void PrintError(string message)
     {
@@ -93,7 +93,7 @@ namespace CONSOLE_EUREKABANK_DOTNET_SOAP.Views.Utils
       Console.ForegroundColor = anterior;
     }
 
-    //revisado y aprovado por Marcos Escobar
+    // revisado y aprobado por Marcos Escobar
     // Si la entrada se termina (por ejemplo, un archivo redirigido), el programa se despide y sale.
     public static string ReadText(string label)
     {
@@ -110,7 +110,7 @@ namespace CONSOLE_EUREKABANK_DOTNET_SOAP.Views.Utils
       return linea.Trim();
     }
 
-    //revisado y aprovado por Marcos Escobar
+    // revisado y aprobado por Marcos Escobar
     // ECUD1 paso 2: la clave se muestra oculta.
     public static string ReadPassword(string label)
     {
@@ -143,14 +143,14 @@ namespace CONSOLE_EUREKABANK_DOTNET_SOAP.Views.Utils
       return clave.ToString();
     }
 
-    //revisado y aprovado por Marcos Escobar
+    // revisado y aprobado por Marcos Escobar
     // RNF-010: resumen de la operación antes de registrarla.
     public static bool Confirm(string question)
     {
       return ReadText(question + " (S/N)").Equals("S", StringComparison.OrdinalIgnoreCase);
     }
 
-    //revisado y aprovado por Marcos Escobar
+    // revisado y aprobado por Marcos Escobar
     // RNF-011: los movimientos se muestran como una tabla de texto ordenada.
     public static void PrintTable(string[] headers, List<string[]> rows, bool[] alignRight)
     {

@@ -4,7 +4,7 @@ using CONSOLE_EUREKABANK_DOTNET_SOAP.Models.DTO;
 namespace CONSOLE_EUREKABANK_DOTNET_SOAP.Controllers
 {
   /// <summary>Mensajes del cliente cuando no hay respuesta válida del servidor (ECUD1-ECUD4), iguales a los del cliente móvil.</summary>
-  //revisado y aprovado por Marcos Escobar
+  // revisado y aprobado por Marcos Escobar
   internal static class ErroresCliente
   {
     public const string SinServidor = "No se pudo conectar con el servidor. Verifique la red e intente nuevamente.";

@@ -7,7 +7,7 @@ namespace CONSOLE_EUREKABANK_DOTNET_SOAP.Views
 {
   internal class LoginView
   {
-    //revisado y aprovado por Marcos Escobar
+    // revisado y aprobado por Marcos Escobar
     // ECUD1: el usuario elige su perfil e ingresa sus credenciales. Devuelve false si elige salir.
     public static bool UserHasLogin()
     {
@@ -59,7 +59,7 @@ namespace CONSOLE_EUREKABANK_DOTNET_SOAP.Views
       }
     }
 
-    //revisado y aprovado por Marcos Escobar
+    // revisado y aprobado por Marcos Escobar
     private static LoginResponseDTO? LoginEmpleado(LoginController ctrl)
     {
       // Username
@@ -82,7 +82,7 @@ namespace CONSOLE_EUREKABANK_DOTNET_SOAP.Views
       return ctrl.LoginEmpleadoAsync(usuario, clave).Result;
     }
 
-    //revisado y aprovado por Marcos Escobar
+    // revisado y aprobado por Marcos Escobar
     private static LoginResponseDTO? LoginCliente(LoginController ctrl)
     {
       string cuenta = MessagesUtils.ReadText("Numero de cuenta");
