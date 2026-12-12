@@ -12,4 +12,11 @@
     <PackageReference Include="SoapCore" Version="1.2.1.18" />
   </ItemGroup>
 
+  <!-- revisado y aprobado por Marcos Escobar: las pruebas son un proyecto de consola aparte, en la carpeta pruebas. -->
+  <ItemGroup>
+    <Compile Remove="pruebas\**" />
+    <Content Remove="pruebas\**" />
+    <None Remove="pruebas\**" />
+  </ItemGroup>
+
 </Project>

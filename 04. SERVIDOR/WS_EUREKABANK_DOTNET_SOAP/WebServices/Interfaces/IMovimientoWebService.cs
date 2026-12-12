@@ -51,5 +51,17 @@ namespace WS_EUREKABANK_DOTNET_SOAP.WS.Interfaces
       decimal importe,
       string clave
     );
+
+    // revisado y aprobado por Marcos Escobar
+    // Transferencia con conversión (ECUD3, alterno 11).
+    [OperationContract(Name = "registrarTransferenciaConversion")]
+    MovimientoResponseDTO RegistrarTransferenciaConversion(
+      string token,
+      string cuentaOrigen,
+      string cuentaDestino,
+      decimal importe,
+      string clave,
+      string monedaDestino
+    );
   }
 }

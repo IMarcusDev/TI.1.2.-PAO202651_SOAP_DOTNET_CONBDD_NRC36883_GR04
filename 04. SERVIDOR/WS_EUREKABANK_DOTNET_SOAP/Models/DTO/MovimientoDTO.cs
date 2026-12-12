@@ -13,6 +13,18 @@ namespace WS_EUREKABANK_DOTNET_SOAP.Models.DTO
     public string Accion { get; set; } = "";
     public decimal Importe { get; set; }
     public string CuentaReferencia { get; set; } = "";
+    // revisado y aprobado por Marcos Escobar
+    // Solo en transferencias con conversión (ECUD2, alterno 7). Sin conversión no se envían en SOAP,
+    // para que las respuestas de siempre no cambien.
+    public string? MonedaDestino { get; set; }
+    public decimal? ImporteConvertido { get; set; }
+    public decimal? Tasa { get; set; }
+    public string? FechaTasa { get; set; }
+
+    // revisado y aprobado por Marcos Escobar
+    // XmlSerializer (SOAP) solo escribe estos campos cuando tienen valor.
+    public bool ShouldSerializeTasa() => Tasa != null;
+    public bool ShouldSerializeImporteConvertido() => ImporteConvertido != null;
 
     /// <summary>
     /// La base guarda una transferencia en una sola fila (origen → destino). Para la
@@ -40,10 +52,28 @@ namespace WS_EUREKABANK_DOTNET_SOAP.Models.DTO
           break;
         default:
           bool salida = cuenta == m.CuentaOrigen;
-          dto.TipoMovimiento = "Transferencia";
+          // revisado y aprobado por Marcos Escobar: los pagos QR y sus anulaciones también son
+          // una fila origen → destino y muestran el establecimiento como referencia.
+          dto.TipoMovimiento = m.Tipo switch
+          {
+            "PAGO QR" => "Pago QR",
+            "ANULACION QR" => "Anulación pago QR",
+            _ => "Transferencia"
+          };
           dto.Accion = salida ? "SALIDA" : "INGRESO";
           dto.CuentaReferencia = salida ? m.CuentaDestino : m.CuentaOrigen;
+          if (m.Establecimiento != null && (m.Tipo == "PAGO QR" || m.Tipo == "ANULACION QR"))
+            dto.CuentaReferencia = m.Establecimiento;
           break;
+      }
+
+      // revisado y aprobado por Marcos Escobar
+      if (m.Conversion != null)
+      {
+        dto.MonedaDestino = m.Conversion.MonedaDestino;
+        dto.ImporteConvertido = m.Conversion.ImporteConvertido;
+        dto.Tasa = m.Conversion.Tasa;
+        dto.FechaTasa = ConversionResponseDTO.FechaTasaTexto(m.Conversion.FechaTasa);
       }
 
       return dto;

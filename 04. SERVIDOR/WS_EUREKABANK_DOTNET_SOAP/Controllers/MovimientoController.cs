@@ -14,6 +14,8 @@ namespace WS_EUREKABANK_DOTNET_SOAP.Controllers
     private static readonly IMovimientoRepository repository = new MovimientoImplRepository();
     private static readonly ICuentaRepository cuentaRepo = new CuentaImplRepository();
     private static readonly ILoginRepository loginRepo = new LoginImplRepository();
+    // revisado y aprobado por Marcos Escobar
+    private static readonly IConversionRepository conversionRepo = new ConversionImplRepository();
 
     //revisado y aprovado por Marcos Escobar
     public const string TOKEN_INVALIDO = "Token inválido o sesión expirada";
@@ -91,7 +93,8 @@ namespace WS_EUREKABANK_DOTNET_SOAP.Controllers
     }
 
     //revisado y aprovado por Marcos Escobar
-    public static Movimiento RegisterTransferencia(Movimiento m)
+    // revisado y aprobado por Marcos Escobar: conversion (opcional) se guarda con el movimiento.
+    public static Movimiento RegisterTransferencia(Movimiento m, Conversion? conversion = null)
     {
       if (!m.Tipo.Equals("TRANSFERENCIA"))
         throw new Exception("El movimiento no es transferencia");
@@ -131,8 +134,52 @@ namespace WS_EUREKABANK_DOTNET_SOAP.Controllers
 
         Movimiento registrado = MovimientoController.repository.RegisterMovimiento(connection, transaction, m);
         registrado.NuevoSaldo = origen.Saldo;
+
+        // revisado y aprobado por Marcos Escobar
+        // La conversión va en la misma transacción que el movimiento (ECUD3, alterno 11).
+        if (conversion != null)
+        {
+          conversion.IdMovimiento = int.Parse(registrado.Id);
+          conversionRepo.RegistrarConversion(connection, transaction, conversion);
+          registrado.Conversion = conversion;
+        }
         return registrado;
       });
+    }
+
+    // revisado y aprobado por Marcos Escobar
+    // Transferencia con conversión (ECUD3, alterno 11): las mismas reglas que registrarTransferencia;
+    // la tasa se obtiene después de validar y antes de la transacción.
+    public static Movimiento RegistrarConConversion(
+      Sesion? sesion,
+      string? cuentaOrigen,
+      string? cuentaDestino,
+      decimal? importe,
+      string? clave,
+      string? monedaDestino
+    )
+    {
+      Autorizar(sesion, "TRANSFERENCIA", cuentaOrigen);
+      ValidarImporte(importe);
+
+      if (!sesion!.EsCliente)
+        ValidarClaveCuenta(cuentaOrigen, clave);
+      if (string.IsNullOrWhiteSpace(cuentaDestino))
+        throw new Exception(DESTINO_NO_EXISTE);
+      if (cuentaDestino == cuentaOrigen)
+        throw new Exception(CUENTAS_IGUALES);
+
+      string moneda = ConversionController.ValidarMoneda(monedaDestino);
+      Conversion conversion = ConversionController.Calcular(importe!.Value, ConversionController.ObtenerTasa(moneda));
+
+      Movimiento m = new Movimiento
+      {
+        Tipo = "TRANSFERENCIA",
+        CuentaOrigen = cuentaOrigen ?? "",
+        CuentaDestino = cuentaDestino,
+        Valor = (double)importe.Value
+      };
+      return RegisterTransferencia(m, conversion);
     }
 
     //revisado y aprovado por Marcos Escobar
@@ -268,7 +315,8 @@ namespace WS_EUREKABANK_DOTNET_SOAP.Controllers
     }
 
     //revisado y aprovado por Marcos Escobar
-    private static Cuenta Bloquear(
+    // revisado y aprobado por Marcos Escobar: internal para los pagos QR y los establecimientos.
+    internal static Cuenta Bloquear(
       SqlConnection connection,
       SqlTransaction transaction,
       string? id,

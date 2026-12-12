@@ -217,6 +217,43 @@ namespace WS_EUREKABANK_DOTNET_SOAP.WS.Services
       );
     }
 
+    // revisado y aprobado por Marcos Escobar
+    // La respuesta agrega la moneda, la tasa, el equivalente y la fecha de la tasa.
+    public MovimientoResponseDTO RegistrarTransferenciaConversion(
+      string token,
+      string cuentaOrigen,
+      string cuentaDestino,
+      decimal importe,
+      string clave,
+      string monedaDestino
+    )
+    {
+      try
+      {
+        Movimiento movimiento = MovimientoController.RegistrarConConversion(
+          TokenService.GetSesion(token), cuentaOrigen, cuentaDestino, importe, clave, monedaDestino
+        );
+        int numero = int.Parse(movimiento.Id);
+
+        return new MovimientoResponseDTO
+        {
+          Estado = EstadosEnum.OK,
+          Mensaje = "Transferencia registrada correctamente",
+          IdMovimiento = numero,
+          NumeroMovimiento = numero,
+          NuevoSaldo = MovimientoDTO.Monto(movimiento.NuevoSaldo),
+          MonedaDestino = movimiento.Conversion!.MonedaDestino,
+          Tasa = movimiento.Conversion.Tasa,
+          ImporteConvertido = movimiento.Conversion.ImporteConvertido,
+          FechaTasa = ConversionResponseDTO.FechaTasaTexto(movimiento.Conversion.FechaTasa)
+        };
+      }
+      catch (Exception e)
+      {
+        return new MovimientoResponseDTO { Estado = EstadosEnum.ERROR, Mensaje = e.Message };
+      }
+    }
+
     //revisado y aprovado por Marcos Escobar
     private static MovimientoResponseDTO Registrar(
       string token,

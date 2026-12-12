@@ -11,5 +11,9 @@
     public DateTime? Fecha { get; set; }
     //revisado y aprovado por Marcos Escobar
     public double NuevoSaldo { get; set; }
+    // revisado y aprobado por Marcos Escobar
+    // Conversión de la transferencia (si tiene) y establecimiento de un pago QR o su anulación.
+    public Conversion? Conversion { get; set; }
+    public string? Establecimiento { get; set; }
   }
 }
