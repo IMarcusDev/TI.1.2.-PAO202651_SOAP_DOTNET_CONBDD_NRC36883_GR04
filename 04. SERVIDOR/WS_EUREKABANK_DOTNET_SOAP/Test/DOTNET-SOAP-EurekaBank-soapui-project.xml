@@ -1,19 +1,63 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<con:soapui-project id="c9705f46-d4dd-4395-8f28-f3bd008b5e0e" activeEnvironment="Default" name="DOTNET_SOAP_EurekaBank" resourceRoot="" soapui-version="5.10.0" abortOnError="false" runType="SEQUENTIAL" xmlns:con="http://eviware.com/soapui/config"><con:settings/><con:interface xsi:type="con:WsdlInterface" id="ca7e51d4-2b7b-44c7-8885-f43c83cce44d" wsaVersion="NONE" name="BasicHttpBinding_ILoginWebService_soap" type="wsdl" bindingName="{http://tempuri.org/}BasicHttpBinding_ILoginWebService_soap" soapVersion="1_1" anonymous="optional" definition="https://localhost:7156/LoginWebService.svc?wsdl" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><con:settings/><con:definitionCache type="TEXT" rootPart="https://localhost:7156/LoginWebService.svc?wsdl"><con:part><con:url>https://localhost:7156/LoginWebService.svc?wsdl</con:url><con:content><![CDATA[<wsdl:definitions targetNamespace="http://tempuri.org/" name="ILoginWebService" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:tns="http://tempuri.org/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:http="http://schemas.microsoft.com/ws/06/2004/policy/http" xmlns:msc="http://schemas.microsoft.com/ws/2005/12/wsdl/contract" xmlns:wsp="http://schemas.xmlsoap.org/ws/2004/09/policy" xmlns:wsu="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-utility-1.0.xsd" xmlns:wsam="http://www.w3.org/2007/05/addressing/metadata" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
+<con:soapui-project id="c9705f46-d4dd-4395-8f28-f3bd008b5e0e" activeEnvironment="Default" name="DOTNET_SOAP_EurekaBank" resourceRoot="" soapui-version="5.10.0" abortOnError="false" runType="SEQUENTIAL" xmlns:con="http://eviware.com/soapui/config"><con:settings/><con:interface xsi:type="con:WsdlInterface" id="ca7e51d4-2b7b-44c7-8885-f43c83cce44d" wsaVersion="NONE" name="BasicHttpBinding_ILoginWebService_soap" type="wsdl" bindingName="{http://tempuri.org/}BasicHttpBinding_ILoginWebService_soap" soapVersion="1_1" anonymous="optional" definition="http://localhost:5171/LoginWebService.svc?wsdl" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><con:settings/><con:definitionCache type="TEXT" rootPart="http://localhost:5171/LoginWebService.svc?wsdl"><con:part><con:url>http://localhost:5171/LoginWebService.svc?wsdl</con:url><con:content><![CDATA[<wsdl:definitions xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:tns="http://tempuri.org/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:http="http://schemas.microsoft.com/ws/06/2004/policy/http" xmlns:msc="http://schemas.microsoft.com/ws/2005/12/wsdl/contract" xmlns:wsp="http://schemas.xmlsoap.org/ws/2004/09/policy" xmlns:wsu="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-utility-1.0.xsd" xmlns:wsam="http://www.w3.org/2007/05/addressing/metadata" targetNamespace="http://tempuri.org/" name="ILoginWebService" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
   <wsdl:types>
     <xsd:schema elementFormDefault="qualified" targetNamespace="http://tempuri.org/">
       <xsd:element name="Login">
         <xsd:complexType>
           <xsd:sequence>
-            <xsd:element minOccurs="0" maxOccurs="1" name="username" type="xsd:string"/>
-            <xsd:element minOccurs="0" maxOccurs="1" name="password" type="xsd:string"/>
+            <xsd:element minOccurs="0" maxOccurs="1" name="username" type="xsd:string" />
+            <xsd:element minOccurs="0" maxOccurs="1" name="password" type="xsd:string" />
           </xsd:sequence>
         </xsd:complexType>
       </xsd:element>
       <xsd:element name="LoginResponse">
         <xsd:complexType>
           <xsd:sequence>
-            <xsd:element minOccurs="0" maxOccurs="1" name="LoginResult" type="tns:LoginResponseDTO"/>
+            <xsd:element minOccurs="0" maxOccurs="1" name="LoginResult" type="tns:LoginResponseDTO" />
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="loginEmpleado">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element minOccurs="0" maxOccurs="1" name="usuario" type="xsd:string" />
+            <xsd:element minOccurs="0" maxOccurs="1" name="clave" type="xsd:string" />
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="loginEmpleadoResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element minOccurs="0" maxOccurs="1" name="loginEmpleadoResult" type="tns:LoginResponseDTO" />
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="loginCliente">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element minOccurs="0" maxOccurs="1" name="cuenta" type="xsd:string" />
+            <xsd:element minOccurs="0" maxOccurs="1" name="clave" type="xsd:string" />
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="loginClienteResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element minOccurs="0" maxOccurs="1" name="loginClienteResult" type="tns:LoginResponseDTO" />
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="logout">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element minOccurs="0" maxOccurs="1" name="token" type="xsd:string" />
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="logoutResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element minOccurs="0" maxOccurs="1" name="logoutResult" type="tns:LoginResponseDTO" />
           </xsd:sequence>
         </xsd:complexType>
       </xsd:element>
@@ -21,58 +65,116 @@
         <xsd:complexContent mixed="false">
           <xsd:extension base="tns:ResponseDTO">
             <xsd:sequence>
-              <xsd:element minOccurs="0" maxOccurs="1" name="Token" type="xsd:string"/>
-              <xsd:element minOccurs="0" maxOccurs="1" name="Nombre" type="xsd:string"/>
-              <xsd:element minOccurs="0" maxOccurs="1" name="EstadoUsuario" type="xsd:string"/>
-              <xsd:element minOccurs="0" maxOccurs="1" name="TipoUsuario" type="xsd:string"/>
+              <xsd:element minOccurs="0" maxOccurs="1" name="Token" type="xsd:string" />
+              <xsd:element minOccurs="0" maxOccurs="1" name="Nombre" type="xsd:string" />
+              <xsd:element minOccurs="0" maxOccurs="1" name="EstadoUsuario" type="xsd:string" />
+              <xsd:element minOccurs="0" maxOccurs="1" name="TipoUsuario" type="xsd:string" />
+              <xsd:element minOccurs="0" maxOccurs="1" name="Perfil" type="xsd:string" />
             </xsd:sequence>
           </xsd:extension>
         </xsd:complexContent>
       </xsd:complexType>
       <xsd:complexType name="ResponseDTO">
         <xsd:sequence>
-          <xsd:element minOccurs="1" maxOccurs="1" name="Estado" type="tns:EstadosEnum"/>
-          <xsd:element minOccurs="0" maxOccurs="1" name="Mensaje" type="xsd:string"/>
+          <xsd:element minOccurs="1" maxOccurs="1" name="Estado" type="tns:EstadosEnum" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="Mensaje" type="xsd:string" />
         </xsd:sequence>
       </xsd:complexType>
       <xsd:simpleType name="EstadosEnum">
         <xsd:restriction base="xsd:string">
-          <xsd:enumeration value="OK"/>
-          <xsd:enumeration value="ERROR"/>
+          <xsd:enumeration value="OK" />
+          <xsd:enumeration value="ERROR" />
         </xsd:restriction>
       </xsd:simpleType>
     </xsd:schema>
   </wsdl:types>
   <wsdl:message name="ILoginWebService_Login_InputMessage">
-    <wsdl:part name="parameters" element="tns:Login"/>
+    <wsdl:part name="parameters" element="tns:Login" />
   </wsdl:message>
   <wsdl:message name="ILoginWebService_Login_OutputMessage">
-    <wsdl:part name="parameters" element="tns:LoginResponse"/>
+    <wsdl:part name="parameters" element="tns:LoginResponse" />
+  </wsdl:message>
+  <wsdl:message name="ILoginWebService_loginEmpleado_InputMessage">
+    <wsdl:part name="parameters" element="tns:loginEmpleado" />
+  </wsdl:message>
+  <wsdl:message name="ILoginWebService_loginEmpleado_OutputMessage">
+    <wsdl:part name="parameters" element="tns:loginEmpleadoResponse" />
+  </wsdl:message>
+  <wsdl:message name="ILoginWebService_loginCliente_InputMessage">
+    <wsdl:part name="parameters" element="tns:loginCliente" />
+  </wsdl:message>
+  <wsdl:message name="ILoginWebService_loginCliente_OutputMessage">
+    <wsdl:part name="parameters" element="tns:loginClienteResponse" />
+  </wsdl:message>
+  <wsdl:message name="ILoginWebService_logout_InputMessage">
+    <wsdl:part name="parameters" element="tns:logout" />
+  </wsdl:message>
+  <wsdl:message name="ILoginWebService_logout_OutputMessage">
+    <wsdl:part name="parameters" element="tns:logoutResponse" />
   </wsdl:message>
   <wsdl:portType name="ILoginWebService">
     <wsdl:operation name="Login">
-      <wsdl:input message="tns:ILoginWebService_Login_InputMessage"/>
-      <wsdl:output message="tns:ILoginWebService_Login_OutputMessage"/>
+      <wsdl:input message="tns:ILoginWebService_Login_InputMessage" />
+      <wsdl:output message="tns:ILoginWebService_Login_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="loginEmpleado">
+      <wsdl:input message="tns:ILoginWebService_loginEmpleado_InputMessage" />
+      <wsdl:output message="tns:ILoginWebService_loginEmpleado_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="loginCliente">
+      <wsdl:input message="tns:ILoginWebService_loginCliente_InputMessage" />
+      <wsdl:output message="tns:ILoginWebService_loginCliente_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="logout">
+      <wsdl:input message="tns:ILoginWebService_logout_InputMessage" />
+      <wsdl:output message="tns:ILoginWebService_logout_OutputMessage" />
     </wsdl:operation>
   </wsdl:portType>
   <wsdl:binding name="BasicHttpBinding_ILoginWebService_soap" type="tns:ILoginWebService">
-    <soap:binding transport="http://schemas.xmlsoap.org/soap/http"/>
+    <soap:binding transport="http://schemas.xmlsoap.org/soap/http" />
     <wsdl:operation name="Login">
-      <soap:operation soapAction="http://tempuri.org/ILoginWebService/Login" style="document"/>
+      <soap:operation soapAction="http://tempuri.org/ILoginWebService/Login" style="document" />
       <wsdl:input>
-        <soap:body use="literal"/>
+        <soap:body use="literal" />
       </wsdl:input>
       <wsdl:output>
-        <soap:body use="literal"/>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="loginEmpleado">
+      <soap:operation soapAction="http://tempuri.org/ILoginWebService/loginEmpleado" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="loginCliente">
+      <soap:operation soapAction="http://tempuri.org/ILoginWebService/loginCliente" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="logout">
+      <soap:operation soapAction="http://tempuri.org/ILoginWebService/logout" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
       </wsdl:output>
     </wsdl:operation>
   </wsdl:binding>
   <wsdl:service name="ILoginWebService">
     <wsdl:port name="BasicHttpBinding_ILoginWebService_soap" binding="tns:BasicHttpBinding_ILoginWebService_soap">
-      <soap:address location="https://localhost:7156/LoginWebService.svc"/>
+      <soap:address location="http://localhost:5171/LoginWebService.svc" />
     </wsdl:port>
   </wsdl:service>
-</wsdl:definitions>]]></con:content><con:type>http://schemas.xmlsoap.org/wsdl/</con:type></con:part></con:definitionCache><con:endpoints><con:endpoint>https://localhost:7156/LoginWebService.svc</con:endpoint></con:endpoints><con:operation id="ee23f93d-a9f6-4837-8e49-4dadfbd5de50" isOneWay="false" action="http://tempuri.org/ILoginWebService/Login" name="Login" bindingOperationName="Login" type="Request-Response" inputName="" receivesAttachments="false" sendsAttachments="false" anonymous="optional"><con:settings/><con:call id="34db499c-f316-4a15-b947-1210f9aeaf97" name="Request 1"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>https://localhost:7156/LoginWebService.svc</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tem="http://tempuri.org/">\r
+</wsdl:definitions>]]></con:content><con:type>http://schemas.xmlsoap.org/wsdl/</con:type></con:part></con:definitionCache><con:endpoints><con:endpoint>http://localhost:5171/LoginWebService.svc</con:endpoint></con:endpoints><con:operation id="ee23f93d-a9f6-4837-8e49-4dadfbd5de50" isOneWay="false" action="http://tempuri.org/ILoginWebService/Login" name="Login" bindingOperationName="Login" type="Request-Response" inputName="" receivesAttachments="false" sendsAttachments="false" anonymous="optional"><con:settings/><con:call id="34db499c-f316-4a15-b947-1210f9aeaf97" name="Request 1"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:5171/LoginWebService.svc</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tem="http://tempuri.org/">\r
    <soapenv:Header/>\r
    <soapenv:Body>\r
       <tem:Login>\r
@@ -82,57 +184,158 @@
          <password>empl1234</password>
       </tem:Login>\r
    </soapenv:Body>\r
-</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="http://tempuri.org/ILoginWebService/Login"/><con:wsrmConfig version="1.2"/></con:call></con:operation></con:interface><con:interface xsi:type="con:WsdlInterface" id="b72a595a-f452-4f81-baba-4e7a64b9ccd0" wsaVersion="NONE" name="BasicHttpBinding_IMovimientoWebService_soap" type="wsdl" bindingName="{http://tempuri.org/}BasicHttpBinding_IMovimientoWebService_soap" soapVersion="1_1" anonymous="optional" definition="https://localhost:7156/MovimientoWebService.svc?wsdl" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><con:settings/><con:definitionCache type="TEXT" rootPart="https://localhost:7156/MovimientoWebService.svc?wsdl"><con:part><con:url>https://localhost:7156/MovimientoWebService.svc?wsdl</con:url><con:content><![CDATA[<wsdl:definitions targetNamespace="http://tempuri.org/" name="IMovimientoWebService" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:tns="http://tempuri.org/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:http="http://schemas.microsoft.com/ws/06/2004/policy/http" xmlns:msc="http://schemas.microsoft.com/ws/2005/12/wsdl/contract" xmlns:wsp="http://schemas.xmlsoap.org/ws/2004/09/policy" xmlns:wsu="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-utility-1.0.xsd" xmlns:wsam="http://www.w3.org/2007/05/addressing/metadata" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
+</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="http://tempuri.org/ILoginWebService/Login"/><con:wsrmConfig version="1.2"/></con:call></con:operation><con:operation id="e1cd7495-6976-49f8-85b3-d6055dba33d8" isOneWay="false" action="http://tempuri.org/ILoginWebService/loginEmpleado" name="loginEmpleado" bindingOperationName="loginEmpleado" type="Request-Response" inputName="" receivesAttachments="false" sendsAttachments="false" anonymous="optional"><con:settings/><con:call id="f91fca7e-d2c8-4a87-9241-7df8e34750d3" name="Request 1"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:5171/LoginWebService.svc</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tem="http://tempuri.org/">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <tem:loginEmpleado>
+         <tem:usuario>cajero</tem:usuario>
+         <tem:clave>cajero123</tem:clave>
+      </tem:loginEmpleado>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="http://tempuri.org/ILoginWebService/loginEmpleado"/><con:wsrmConfig version="1.2"/></con:call></con:operation><con:operation id="20ed5003-5ff1-4df6-b771-03a23d23640b" isOneWay="false" action="http://tempuri.org/ILoginWebService/loginCliente" name="loginCliente" bindingOperationName="loginCliente" type="Request-Response" inputName="" receivesAttachments="false" sendsAttachments="false" anonymous="optional"><con:settings/><con:call id="6d16352b-9fda-4167-bf2e-e767c1f3d02d" name="Request 1"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:5171/LoginWebService.svc</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tem="http://tempuri.org/">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <tem:loginCliente>
+         <tem:cuenta>00100001</tem:cuenta>
+         <tem:clave>123456</tem:clave>
+      </tem:loginCliente>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="http://tempuri.org/ILoginWebService/loginCliente"/><con:wsrmConfig version="1.2"/></con:call></con:operation></con:interface><con:interface xsi:type="con:WsdlInterface" id="b72a595a-f452-4f81-baba-4e7a64b9ccd0" wsaVersion="NONE" name="BasicHttpBinding_IMovimientoWebService_soap" type="wsdl" bindingName="{http://tempuri.org/}BasicHttpBinding_IMovimientoWebService_soap" soapVersion="1_1" anonymous="optional" definition="http://localhost:5171/MovimientoWebService.svc?wsdl" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><con:settings/><con:definitionCache type="TEXT" rootPart="http://localhost:5171/MovimientoWebService.svc?wsdl"><con:part><con:url>http://localhost:5171/MovimientoWebService.svc?wsdl</con:url><con:content><![CDATA[<wsdl:definitions xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:tns="http://tempuri.org/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:http="http://schemas.microsoft.com/ws/06/2004/policy/http" xmlns:msc="http://schemas.microsoft.com/ws/2005/12/wsdl/contract" xmlns:wsp="http://schemas.xmlsoap.org/ws/2004/09/policy" xmlns:wsu="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-utility-1.0.xsd" xmlns:wsam="http://www.w3.org/2007/05/addressing/metadata" targetNamespace="http://tempuri.org/" name="IMovimientoWebService" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
   <wsdl:types>
     <xsd:schema elementFormDefault="qualified" targetNamespace="http://tempuri.org/">
       <xsd:element name="deposito">
         <xsd:complexType>
           <xsd:sequence>
-            <xsd:element minOccurs="0" maxOccurs="1" name="token" type="xsd:string"/>
-            <xsd:element minOccurs="0" maxOccurs="1" name="cuentaOrigen" type="xsd:string"/>
-            <xsd:element minOccurs="0" maxOccurs="1" name="cuentaDestino" type="xsd:string"/>
-            <xsd:element minOccurs="1" maxOccurs="1" name="valor" type="xsd:double"/>
+            <xsd:element minOccurs="0" maxOccurs="1" name="token" type="xsd:string" />
+            <xsd:element minOccurs="0" maxOccurs="1" name="cuentaOrigen" type="xsd:string" />
+            <xsd:element minOccurs="0" maxOccurs="1" name="cuentaDestino" type="xsd:string" />
+            <xsd:element minOccurs="1" maxOccurs="1" name="valor" type="xsd:double" />
           </xsd:sequence>
         </xsd:complexType>
       </xsd:element>
       <xsd:element name="depositoResponse">
         <xsd:complexType>
           <xsd:sequence>
-            <xsd:element minOccurs="0" maxOccurs="1" name="depositoResult" type="tns:MovimientoResponseDTO"/>
+            <xsd:element minOccurs="0" maxOccurs="1" name="depositoResult" type="tns:MovimientoResponseDTO" />
           </xsd:sequence>
         </xsd:complexType>
       </xsd:element>
       <xsd:element name="retiro">
         <xsd:complexType>
           <xsd:sequence>
-            <xsd:element minOccurs="0" maxOccurs="1" name="token" type="xsd:string"/>
-            <xsd:element minOccurs="0" maxOccurs="1" name="cuentaOrigen" type="xsd:string"/>
-            <xsd:element minOccurs="0" maxOccurs="1" name="cuentaDestino" type="xsd:string"/>
-            <xsd:element minOccurs="1" maxOccurs="1" name="valor" type="xsd:double"/>
+            <xsd:element minOccurs="0" maxOccurs="1" name="token" type="xsd:string" />
+            <xsd:element minOccurs="0" maxOccurs="1" name="cuentaOrigen" type="xsd:string" />
+            <xsd:element minOccurs="0" maxOccurs="1" name="cuentaDestino" type="xsd:string" />
+            <xsd:element minOccurs="1" maxOccurs="1" name="valor" type="xsd:double" />
           </xsd:sequence>
         </xsd:complexType>
       </xsd:element>
       <xsd:element name="retiroResponse">
         <xsd:complexType>
           <xsd:sequence>
-            <xsd:element minOccurs="0" maxOccurs="1" name="retiroResult" type="tns:MovimientoResponseDTO"/>
+            <xsd:element minOccurs="0" maxOccurs="1" name="retiroResult" type="tns:MovimientoResponseDTO" />
           </xsd:sequence>
         </xsd:complexType>
       </xsd:element>
       <xsd:element name="transferencia">
         <xsd:complexType>
           <xsd:sequence>
-            <xsd:element minOccurs="0" maxOccurs="1" name="token" type="xsd:string"/>
-            <xsd:element minOccurs="0" maxOccurs="1" name="cuentaOrigen" type="xsd:string"/>
-            <xsd:element minOccurs="0" maxOccurs="1" name="cuentaDestino" type="xsd:string"/>
-            <xsd:element minOccurs="1" maxOccurs="1" name="valor" type="xsd:double"/>
+            <xsd:element minOccurs="0" maxOccurs="1" name="token" type="xsd:string" />
+            <xsd:element minOccurs="0" maxOccurs="1" name="cuentaOrigen" type="xsd:string" />
+            <xsd:element minOccurs="0" maxOccurs="1" name="cuentaDestino" type="xsd:string" />
+            <xsd:element minOccurs="1" maxOccurs="1" name="valor" type="xsd:double" />
           </xsd:sequence>
         </xsd:complexType>
       </xsd:element>
       <xsd:element name="transferenciaResponse">
         <xsd:complexType>
           <xsd:sequence>
-            <xsd:element minOccurs="0" maxOccurs="1" name="transferenciaResult" type="tns:MovimientoResponseDTO"/>
+            <xsd:element minOccurs="0" maxOccurs="1" name="transferenciaResult" type="tns:MovimientoResponseDTO" />
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="consultarMovimientos">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element minOccurs="0" maxOccurs="1" name="token" type="xsd:string" />
+            <xsd:element minOccurs="0" maxOccurs="1" name="cuenta" type="xsd:string" />
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="consultarMovimientosResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element minOccurs="0" maxOccurs="1" name="consultarMovimientosResult" type="tns:ConsultaMovimientosResponseDTO" />
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="registrarDeposito">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element minOccurs="0" maxOccurs="1" name="token" type="xsd:string" />
+            <xsd:element minOccurs="0" maxOccurs="1" name="cuenta" type="xsd:string" />
+            <xsd:element minOccurs="1" maxOccurs="1" name="importe" type="xsd:decimal" />
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="registrarDepositoResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element minOccurs="0" maxOccurs="1" name="registrarDepositoResult" type="tns:MovimientoResponseDTO" />
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="registrarRetiro">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element minOccurs="0" maxOccurs="1" name="token" type="xsd:string" />
+            <xsd:element minOccurs="0" maxOccurs="1" name="cuenta" type="xsd:string" />
+            <xsd:element minOccurs="1" maxOccurs="1" name="importe" type="xsd:decimal" />
+            <xsd:element minOccurs="0" maxOccurs="1" name="clave" type="xsd:string" />
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="registrarRetiroResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element minOccurs="0" maxOccurs="1" name="registrarRetiroResult" type="tns:MovimientoResponseDTO" />
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="registrarTransferencia">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element minOccurs="0" maxOccurs="1" name="token" type="xsd:string" />
+            <xsd:element minOccurs="0" maxOccurs="1" name="cuentaOrigen" type="xsd:string" />
+            <xsd:element minOccurs="0" maxOccurs="1" name="cuentaDestino" type="xsd:string" />
+            <xsd:element minOccurs="1" maxOccurs="1" name="importe" type="xsd:decimal" />
+            <xsd:element minOccurs="0" maxOccurs="1" name="clave" type="xsd:string" />
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="registrarTransferenciaResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element minOccurs="0" maxOccurs="1" name="registrarTransferenciaResult" type="tns:MovimientoResponseDTO" />
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="registrarTransferenciaConversion">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element minOccurs="0" maxOccurs="1" name="token" type="xsd:string" />
+            <xsd:element minOccurs="0" maxOccurs="1" name="cuentaOrigen" type="xsd:string" />
+            <xsd:element minOccurs="0" maxOccurs="1" name="cuentaDestino" type="xsd:string" />
+            <xsd:element minOccurs="1" maxOccurs="1" name="importe" type="xsd:decimal" />
+            <xsd:element minOccurs="0" maxOccurs="1" name="clave" type="xsd:string" />
+            <xsd:element minOccurs="0" maxOccurs="1" name="monedaDestino" type="xsd:string" />
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="registrarTransferenciaConversionResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element minOccurs="0" maxOccurs="1" name="registrarTransferenciaConversionResult" type="tns:MovimientoResponseDTO" />
           </xsd:sequence>
         </xsd:complexType>
       </xsd:element>
@@ -140,93 +343,233 @@
         <xsd:complexContent mixed="false">
           <xsd:extension base="tns:ResponseDTO">
             <xsd:sequence>
-              <xsd:element minOccurs="1" maxOccurs="1" name="IdMovimiento" type="xsd:int"/>
+              <xsd:element minOccurs="1" maxOccurs="1" name="IdMovimiento" type="xsd:int" />
+              <xsd:element minOccurs="1" maxOccurs="1" name="NumeroMovimiento" type="xsd:int" />
+              <xsd:element nillable="true" minOccurs="1" maxOccurs="1" name="NuevoSaldo" type="xsd:decimal" />
+              <xsd:element minOccurs="0" maxOccurs="1" name="MonedaDestino" type="xsd:string" />
+              <xsd:element nillable="true" minOccurs="0" maxOccurs="1" name="Tasa" type="xsd:decimal" />
+              <xsd:element nillable="true" minOccurs="0" maxOccurs="1" name="ImporteConvertido" type="xsd:decimal" />
+              <xsd:element minOccurs="0" maxOccurs="1" name="FechaTasa" type="xsd:string" />
+            </xsd:sequence>
+          </xsd:extension>
+        </xsd:complexContent>
+      </xsd:complexType>
+      <xsd:complexType name="ConsultaMovimientosResponseDTO">
+        <xsd:complexContent mixed="false">
+          <xsd:extension base="tns:ResponseDTO">
+            <xsd:sequence>
+              <xsd:element minOccurs="0" maxOccurs="1" name="Cuenta" type="tns:CuentaDTO" />
+              <xsd:element minOccurs="0" maxOccurs="1" name="Movimientos" nillable="true" type="tns:ArrayOfMovimientoDTO" />
             </xsd:sequence>
           </xsd:extension>
         </xsd:complexContent>
       </xsd:complexType>
       <xsd:complexType name="ResponseDTO">
         <xsd:sequence>
-          <xsd:element minOccurs="1" maxOccurs="1" name="Estado" type="tns:EstadosEnum"/>
-          <xsd:element minOccurs="0" maxOccurs="1" name="Mensaje" type="xsd:string"/>
+          <xsd:element minOccurs="1" maxOccurs="1" name="Estado" type="tns:EstadosEnum" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="Mensaje" type="xsd:string" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="CuentaDTO">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" maxOccurs="1" name="MONEDA" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="NumeroCuenta" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="Titular" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="Moneda" type="xsd:string" />
+          <xsd:element minOccurs="1" maxOccurs="1" name="Saldo" type="xsd:decimal" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="EstadoCuenta" type="xsd:string" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="ArrayOfMovimientoDTO">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" maxOccurs="unbounded" nillable="true" name="MovimientoDTO" type="tns:MovimientoDTO" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="MovimientoDTO">
+        <xsd:sequence>
+          <xsd:element minOccurs="1" maxOccurs="1" name="NumeroMovimiento" type="xsd:int" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="Fecha" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="TipoMovimiento" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="Accion" type="xsd:string" />
+          <xsd:element minOccurs="1" maxOccurs="1" name="Importe" type="xsd:decimal" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="CuentaReferencia" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="MonedaDestino" type="xsd:string" />
+          <xsd:element nillable="true" minOccurs="0" maxOccurs="1" name="ImporteConvertido" type="xsd:decimal" />
+          <xsd:element nillable="true" minOccurs="0" maxOccurs="1" name="Tasa" type="xsd:decimal" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="FechaTasa" type="xsd:string" />
         </xsd:sequence>
       </xsd:complexType>
       <xsd:simpleType name="EstadosEnum">
         <xsd:restriction base="xsd:string">
-          <xsd:enumeration value="OK"/>
-          <xsd:enumeration value="ERROR"/>
+          <xsd:enumeration value="OK" />
+          <xsd:enumeration value="ERROR" />
         </xsd:restriction>
       </xsd:simpleType>
     </xsd:schema>
   </wsdl:types>
   <wsdl:message name="IMovimientoWebService_deposito_InputMessage">
-    <wsdl:part name="parameters" element="tns:deposito"/>
+    <wsdl:part name="parameters" element="tns:deposito" />
   </wsdl:message>
   <wsdl:message name="IMovimientoWebService_deposito_OutputMessage">
-    <wsdl:part name="parameters" element="tns:depositoResponse"/>
+    <wsdl:part name="parameters" element="tns:depositoResponse" />
   </wsdl:message>
   <wsdl:message name="IMovimientoWebService_retiro_InputMessage">
-    <wsdl:part name="parameters" element="tns:retiro"/>
+    <wsdl:part name="parameters" element="tns:retiro" />
   </wsdl:message>
   <wsdl:message name="IMovimientoWebService_retiro_OutputMessage">
-    <wsdl:part name="parameters" element="tns:retiroResponse"/>
+    <wsdl:part name="parameters" element="tns:retiroResponse" />
   </wsdl:message>
   <wsdl:message name="IMovimientoWebService_transferencia_InputMessage">
-    <wsdl:part name="parameters" element="tns:transferencia"/>
+    <wsdl:part name="parameters" element="tns:transferencia" />
   </wsdl:message>
   <wsdl:message name="IMovimientoWebService_transferencia_OutputMessage">
-    <wsdl:part name="parameters" element="tns:transferenciaResponse"/>
+    <wsdl:part name="parameters" element="tns:transferenciaResponse" />
+  </wsdl:message>
+  <wsdl:message name="IMovimientoWebService_consultarMovimientos_InputMessage">
+    <wsdl:part name="parameters" element="tns:consultarMovimientos" />
+  </wsdl:message>
+  <wsdl:message name="IMovimientoWebService_consultarMovimientos_OutputMessage">
+    <wsdl:part name="parameters" element="tns:consultarMovimientosResponse" />
+  </wsdl:message>
+  <wsdl:message name="IMovimientoWebService_registrarDeposito_InputMessage">
+    <wsdl:part name="parameters" element="tns:registrarDeposito" />
+  </wsdl:message>
+  <wsdl:message name="IMovimientoWebService_registrarDeposito_OutputMessage">
+    <wsdl:part name="parameters" element="tns:registrarDepositoResponse" />
+  </wsdl:message>
+  <wsdl:message name="IMovimientoWebService_registrarRetiro_InputMessage">
+    <wsdl:part name="parameters" element="tns:registrarRetiro" />
+  </wsdl:message>
+  <wsdl:message name="IMovimientoWebService_registrarRetiro_OutputMessage">
+    <wsdl:part name="parameters" element="tns:registrarRetiroResponse" />
+  </wsdl:message>
+  <wsdl:message name="IMovimientoWebService_registrarTransferencia_InputMessage">
+    <wsdl:part name="parameters" element="tns:registrarTransferencia" />
+  </wsdl:message>
+  <wsdl:message name="IMovimientoWebService_registrarTransferencia_OutputMessage">
+    <wsdl:part name="parameters" element="tns:registrarTransferenciaResponse" />
+  </wsdl:message>
+  <wsdl:message name="IMovimientoWebService_registrarTransferenciaConversion_InputMessage">
+    <wsdl:part name="parameters" element="tns:registrarTransferenciaConversion" />
+  </wsdl:message>
+  <wsdl:message name="IMovimientoWebService_registrarTransferenciaConversion_OutputMessage">
+    <wsdl:part name="parameters" element="tns:registrarTransferenciaConversionResponse" />
   </wsdl:message>
   <wsdl:portType name="IMovimientoWebService">
     <wsdl:operation name="deposito">
-      <wsdl:input message="tns:IMovimientoWebService_deposito_InputMessage"/>
-      <wsdl:output message="tns:IMovimientoWebService_deposito_OutputMessage"/>
+      <wsdl:input message="tns:IMovimientoWebService_deposito_InputMessage" />
+      <wsdl:output message="tns:IMovimientoWebService_deposito_OutputMessage" />
     </wsdl:operation>
     <wsdl:operation name="retiro">
-      <wsdl:input message="tns:IMovimientoWebService_retiro_InputMessage"/>
-      <wsdl:output message="tns:IMovimientoWebService_retiro_OutputMessage"/>
+      <wsdl:input message="tns:IMovimientoWebService_retiro_InputMessage" />
+      <wsdl:output message="tns:IMovimientoWebService_retiro_OutputMessage" />
     </wsdl:operation>
     <wsdl:operation name="transferencia">
-      <wsdl:input message="tns:IMovimientoWebService_transferencia_InputMessage"/>
-      <wsdl:output message="tns:IMovimientoWebService_transferencia_OutputMessage"/>
+      <wsdl:input message="tns:IMovimientoWebService_transferencia_InputMessage" />
+      <wsdl:output message="tns:IMovimientoWebService_transferencia_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="consultarMovimientos">
+      <wsdl:input message="tns:IMovimientoWebService_consultarMovimientos_InputMessage" />
+      <wsdl:output message="tns:IMovimientoWebService_consultarMovimientos_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="registrarDeposito">
+      <wsdl:input message="tns:IMovimientoWebService_registrarDeposito_InputMessage" />
+      <wsdl:output message="tns:IMovimientoWebService_registrarDeposito_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="registrarRetiro">
+      <wsdl:input message="tns:IMovimientoWebService_registrarRetiro_InputMessage" />
+      <wsdl:output message="tns:IMovimientoWebService_registrarRetiro_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="registrarTransferencia">
+      <wsdl:input message="tns:IMovimientoWebService_registrarTransferencia_InputMessage" />
+      <wsdl:output message="tns:IMovimientoWebService_registrarTransferencia_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="registrarTransferenciaConversion">
+      <wsdl:input message="tns:IMovimientoWebService_registrarTransferenciaConversion_InputMessage" />
+      <wsdl:output message="tns:IMovimientoWebService_registrarTransferenciaConversion_OutputMessage" />
     </wsdl:operation>
   </wsdl:portType>
   <wsdl:binding name="BasicHttpBinding_IMovimientoWebService_soap" type="tns:IMovimientoWebService">
-    <soap:binding transport="http://schemas.xmlsoap.org/soap/http"/>
+    <soap:binding transport="http://schemas.xmlsoap.org/soap/http" />
     <wsdl:operation name="deposito">
-      <soap:operation soapAction="http://tempuri.org/IMovimientoWebService/deposito" style="document"/>
+      <soap:operation soapAction="http://tempuri.org/IMovimientoWebService/deposito" style="document" />
       <wsdl:input>
-        <soap:body use="literal"/>
+        <soap:body use="literal" />
       </wsdl:input>
       <wsdl:output>
-        <soap:body use="literal"/>
+        <soap:body use="literal" />
       </wsdl:output>
     </wsdl:operation>
     <wsdl:operation name="retiro">
-      <soap:operation soapAction="http://tempuri.org/IMovimientoWebService/retiro" style="document"/>
+      <soap:operation soapAction="http://tempuri.org/IMovimientoWebService/retiro" style="document" />
       <wsdl:input>
-        <soap:body use="literal"/>
+        <soap:body use="literal" />
       </wsdl:input>
       <wsdl:output>
-        <soap:body use="literal"/>
+        <soap:body use="literal" />
       </wsdl:output>
     </wsdl:operation>
     <wsdl:operation name="transferencia">
-      <soap:operation soapAction="http://tempuri.org/IMovimientoWebService/transferencia" style="document"/>
+      <soap:operation soapAction="http://tempuri.org/IMovimientoWebService/transferencia" style="document" />
       <wsdl:input>
-        <soap:body use="literal"/>
+        <soap:body use="literal" />
       </wsdl:input>
       <wsdl:output>
-        <soap:body use="literal"/>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="consultarMovimientos">
+      <soap:operation soapAction="http://tempuri.org/IMovimientoWebService/consultarMovimientos" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="registrarDeposito">
+      <soap:operation soapAction="http://tempuri.org/IMovimientoWebService/registrarDeposito" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="registrarRetiro">
+      <soap:operation soapAction="http://tempuri.org/IMovimientoWebService/registrarRetiro" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="registrarTransferencia">
+      <soap:operation soapAction="http://tempuri.org/IMovimientoWebService/registrarTransferencia" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="registrarTransferenciaConversion">
+      <soap:operation soapAction="http://tempuri.org/IMovimientoWebService/registrarTransferenciaConversion" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
       </wsdl:output>
     </wsdl:operation>
   </wsdl:binding>
   <wsdl:service name="IMovimientoWebService">
     <wsdl:port name="BasicHttpBinding_IMovimientoWebService_soap" binding="tns:BasicHttpBinding_IMovimientoWebService_soap">
-      <soap:address location="https://localhost:7156/MovimientoWebService.svc"/>
+      <soap:address location="http://localhost:5171/MovimientoWebService.svc" />
     </wsdl:port>
   </wsdl:service>
-</wsdl:definitions>]]></con:content><con:type>http://schemas.xmlsoap.org/wsdl/</con:type></con:part></con:definitionCache><con:endpoints><con:endpoint>https://localhost:7156/MovimientoWebService.svc</con:endpoint></con:endpoints><con:operation id="df6dd8d3-b9d2-4b12-ae54-9b49696589f6" isOneWay="false" action="http://tempuri.org/IMovimientoWebService/deposito" name="deposito" bindingOperationName="deposito" type="Request-Response" inputName="" receivesAttachments="false" sendsAttachments="false" anonymous="optional"><con:settings/><con:call id="51a14512-3601-4e84-9cac-1d3c13e9379d" name="Request 1"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>https://localhost:7156/MovimientoWebService.svc</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tem="http://tempuri.org/">\r
+</wsdl:definitions>]]></con:content><con:type>http://schemas.xmlsoap.org/wsdl/</con:type></con:part></con:definitionCache><con:endpoints><con:endpoint>http://localhost:5171/MovimientoWebService.svc</con:endpoint></con:endpoints><con:operation id="df6dd8d3-b9d2-4b12-ae54-9b49696589f6" isOneWay="false" action="http://tempuri.org/IMovimientoWebService/deposito" name="deposito" bindingOperationName="deposito" type="Request-Response" inputName="" receivesAttachments="false" sendsAttachments="false" anonymous="optional"><con:settings/><con:call id="51a14512-3601-4e84-9cac-1d3c13e9379d" name="Request 1"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:5171/MovimientoWebService.svc</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tem="http://tempuri.org/">\r
    <soapenv:Header/>\r
    <soapenv:Body>\r
       <tem:deposito>\r
@@ -239,7 +582,7 @@
          <valor>150</valor>
       </tem:deposito>\r
    </soapenv:Body>\r
-</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="http://tempuri.org/IMovimientoWebService/deposito"/><con:wsrmConfig version="1.2"/></con:call></con:operation><con:operation id="bef26d46-ac61-4440-8e99-d40736e209a3" isOneWay="false" action="http://tempuri.org/IMovimientoWebService/retiro" name="retiro" bindingOperationName="retiro" type="Request-Response" inputName="" receivesAttachments="false" sendsAttachments="false" anonymous="optional"><con:settings/><con:call id="800c6ab9-47b1-4162-b404-5373a5714702" name="Request 1"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>https://localhost:7156/MovimientoWebService.svc</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tem="http://tempuri.org/">\r
+</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="http://tempuri.org/IMovimientoWebService/deposito"/><con:wsrmConfig version="1.2"/></con:call></con:operation><con:operation id="bef26d46-ac61-4440-8e99-d40736e209a3" isOneWay="false" action="http://tempuri.org/IMovimientoWebService/retiro" name="retiro" bindingOperationName="retiro" type="Request-Response" inputName="" receivesAttachments="false" sendsAttachments="false" anonymous="optional"><con:settings/><con:call id="800c6ab9-47b1-4162-b404-5373a5714702" name="Request 1"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:5171/MovimientoWebService.svc</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tem="http://tempuri.org/">\r
    <soapenv:Header/>\r
    <soapenv:Body>\r
       <tem:retiro>\r
@@ -252,7 +595,7 @@
          <tem:valor>10</tem:valor>\r
       </tem:retiro>\r
    </soapenv:Body>\r
-</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="http://tempuri.org/IMovimientoWebService/retiro"/><con:wsrmConfig version="1.2"/></con:call></con:operation><con:operation id="983f16d5-b49f-45af-affb-3e1d7883d93f" isOneWay="false" action="http://tempuri.org/IMovimientoWebService/transferencia" name="transferencia" bindingOperationName="transferencia" type="Request-Response" inputName="" receivesAttachments="false" sendsAttachments="false" anonymous="optional"><con:settings/><con:call id="bc1528a3-b79e-451b-8d20-517d27c50e0e" name="Request 1"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>https://localhost:7156/MovimientoWebService.svc</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tem="http://tempuri.org/">\r
+</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="http://tempuri.org/IMovimientoWebService/retiro"/><con:wsrmConfig version="1.2"/></con:call></con:operation><con:operation id="983f16d5-b49f-45af-affb-3e1d7883d93f" isOneWay="false" action="http://tempuri.org/IMovimientoWebService/transferencia" name="transferencia" bindingOperationName="transferencia" type="Request-Response" inputName="" receivesAttachments="false" sendsAttachments="false" anonymous="optional"><con:settings/><con:call id="bc1528a3-b79e-451b-8d20-517d27c50e0e" name="Request 1"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:5171/MovimientoWebService.svc</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tem="http://tempuri.org/">\r
    <soapenv:Header/>\r
    <soapenv:Body>\r
       <tem:transferencia>\r
@@ -265,4 +608,877 @@
          <tem:valor>1999000</tem:valor>\r
       </tem:transferencia>\r
    </soapenv:Body>\r
-</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="http://tempuri.org/IMovimientoWebService/transferencia"/><con:wsrmConfig version="1.2"/></con:call></con:operation></con:interface><con:properties/><con:wssContainer/><con:oAuth2ProfileContainer/><con:oAuth1ProfileContainer/></con:soapui-project>
+</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="http://tempuri.org/IMovimientoWebService/transferencia"/><con:wsrmConfig version="1.2"/></con:call></con:operation><con:operation id="c54f9f45-adb2-44f0-a6c1-70a60e885458" isOneWay="false" action="http://tempuri.org/IMovimientoWebService/consultarMovimientos" name="consultarMovimientos" bindingOperationName="consultarMovimientos" type="Request-Response" inputName="" receivesAttachments="false" sendsAttachments="false" anonymous="optional"><con:settings/><con:call id="bdb12f50-a748-4c86-ae58-8bc139a61d59" name="Request 1"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:5171/MovimientoWebService.svc</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tem="http://tempuri.org/">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <tem:consultarMovimientos>
+         <tem:token>${#Project#tokenCliente}</tem:token>
+         <tem:cuenta>00100001</tem:cuenta>
+      </tem:consultarMovimientos>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="http://tempuri.org/IMovimientoWebService/consultarMovimientos"/><con:wsrmConfig version="1.2"/></con:call></con:operation><con:operation id="d650bd98-7955-46c7-a4a8-d5e1da49b7ac" isOneWay="false" action="http://tempuri.org/IMovimientoWebService/registrarTransferenciaConversion" name="registrarTransferenciaConversion" bindingOperationName="registrarTransferenciaConversion" type="Request-Response" inputName="" receivesAttachments="false" sendsAttachments="false" anonymous="optional"><con:settings/><con:call id="4777ed79-4860-4304-9b0c-0343321cae59" name="Request 1"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:5171/MovimientoWebService.svc</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tem="http://tempuri.org/">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <tem:registrarTransferenciaConversion>
+         <tem:token>${#Project#tokenCliente}</tem:token>
+         <tem:cuentaOrigen>00100001</tem:cuentaOrigen>
+         <tem:cuentaDestino>00100002</tem:cuentaDestino>
+         <tem:importe>20.00</tem:importe>
+         <tem:clave></tem:clave>
+         <tem:monedaDestino>EUR</tem:monedaDestino>
+      </tem:registrarTransferenciaConversion>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="http://tempuri.org/IMovimientoWebService/registrarTransferenciaConversion"/><con:wsrmConfig version="1.2"/></con:call></con:operation></con:interface><con:interface xsi:type="con:WsdlInterface" id="9f17dd4a-ad19-465f-a6ac-19828187f7a3" wsaVersion="NONE" name="BasicHttpBinding_IAgenciaWebService_soap" type="wsdl" bindingName="{http://tempuri.org/}BasicHttpBinding_IAgenciaWebService_soap" soapVersion="1_1" anonymous="optional" definition="http://localhost:5171/AgenciaWebService.svc?wsdl" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><con:settings/><con:definitionCache type="TEXT" rootPart="http://localhost:5171/AgenciaWebService.svc?wsdl"><con:part><con:url>http://localhost:5171/AgenciaWebService.svc?wsdl</con:url><con:content><![CDATA[<wsdl:definitions xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:tns="http://tempuri.org/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:http="http://schemas.microsoft.com/ws/06/2004/policy/http" xmlns:msc="http://schemas.microsoft.com/ws/2005/12/wsdl/contract" xmlns:wsp="http://schemas.xmlsoap.org/ws/2004/09/policy" xmlns:wsu="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-utility-1.0.xsd" xmlns:wsam="http://www.w3.org/2007/05/addressing/metadata" targetNamespace="http://tempuri.org/" name="IAgenciaWebService" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
+  <wsdl:types>
+    <xsd:schema elementFormDefault="qualified" targetNamespace="http://tempuri.org/">
+      <xsd:element name="listarAgenciasActivas">
+        <xsd:complexType />
+      </xsd:element>
+      <xsd:element name="listarAgenciasActivasResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element minOccurs="0" maxOccurs="1" name="listarAgenciasActivasResult" type="tns:ConsultaAgenciasPublicasResponseDTO" />
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="registrarAgencia">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element minOccurs="0" maxOccurs="1" name="token" type="xsd:string" />
+            <xsd:element minOccurs="0" maxOccurs="1" name="codigo" type="xsd:string" />
+            <xsd:element minOccurs="0" maxOccurs="1" name="nombre" type="xsd:string" />
+            <xsd:element minOccurs="0" maxOccurs="1" name="direccion" type="xsd:string" />
+            <xsd:element minOccurs="0" maxOccurs="1" name="ciudad" type="xsd:string" />
+            <xsd:element minOccurs="0" maxOccurs="1" name="provincia" type="xsd:string" />
+            <xsd:element minOccurs="0" maxOccurs="1" name="telefono" type="xsd:string" />
+            <xsd:element minOccurs="0" maxOccurs="1" name="correo" type="xsd:string" />
+            <xsd:element nillable="true" minOccurs="1" maxOccurs="1" name="latitud" type="xsd:decimal" />
+            <xsd:element nillable="true" minOccurs="1" maxOccurs="1" name="longitud" type="xsd:decimal" />
+            <xsd:element minOccurs="0" maxOccurs="1" name="horario" type="xsd:string" />
+            <xsd:element minOccurs="0" maxOccurs="1" name="servicios" type="xsd:string" />
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="registrarAgenciaResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element minOccurs="0" maxOccurs="1" name="registrarAgenciaResult" type="tns:AgenciaResponseDTO" />
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="listarAgencias">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element minOccurs="0" maxOccurs="1" name="token" type="xsd:string" />
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="listarAgenciasResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element minOccurs="0" maxOccurs="1" name="listarAgenciasResult" type="tns:ConsultaAgenciasResponseDTO" />
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="cambiarEstadoAgencia">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element minOccurs="0" maxOccurs="1" name="token" type="xsd:string" />
+            <xsd:element minOccurs="0" maxOccurs="1" name="codigo" type="xsd:string" />
+            <xsd:element minOccurs="0" maxOccurs="1" name="estado" type="xsd:string" />
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="cambiarEstadoAgenciaResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element minOccurs="0" maxOccurs="1" name="cambiarEstadoAgenciaResult" type="tns:AgenciaResponseDTO" />
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:complexType name="ConsultaAgenciasPublicasResponseDTO">
+        <xsd:complexContent mixed="false">
+          <xsd:extension base="tns:ResponseDTO">
+            <xsd:sequence>
+              <xsd:element minOccurs="0" maxOccurs="1" name="Agencias" nillable="true" type="tns:ArrayOfAgenciaPublicaDTO" />
+            </xsd:sequence>
+          </xsd:extension>
+        </xsd:complexContent>
+      </xsd:complexType>
+      <xsd:complexType name="AgenciaResponseDTO">
+        <xsd:complexContent mixed="false">
+          <xsd:extension base="tns:ResponseDTO">
+            <xsd:sequence>
+              <xsd:element minOccurs="0" maxOccurs="1" name="Agencia" type="tns:AgenciaDTO" />
+            </xsd:sequence>
+          </xsd:extension>
+        </xsd:complexContent>
+      </xsd:complexType>
+      <xsd:complexType name="ConsultaAgenciasResponseDTO">
+        <xsd:complexContent mixed="false">
+          <xsd:extension base="tns:ResponseDTO">
+            <xsd:sequence>
+              <xsd:element minOccurs="0" maxOccurs="1" name="Agencias" nillable="true" type="tns:ArrayOfAgenciaDTO" />
+            </xsd:sequence>
+          </xsd:extension>
+        </xsd:complexContent>
+      </xsd:complexType>
+      <xsd:complexType name="ResponseDTO">
+        <xsd:sequence>
+          <xsd:element minOccurs="1" maxOccurs="1" name="Estado" type="tns:EstadosEnum" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="Mensaje" type="xsd:string" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="ArrayOfAgenciaPublicaDTO">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" maxOccurs="unbounded" nillable="true" name="AgenciaPublicaDTO" type="tns:AgenciaPublicaDTO" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="AgenciaDTO">
+        <xsd:sequence>
+          <xsd:element minOccurs="1" maxOccurs="1" name="IdAgencia" type="xsd:int" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="Codigo" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="Nombre" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="Direccion" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="Ciudad" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="Provincia" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="Telefono" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="Correo" type="xsd:string" />
+          <xsd:element nillable="true" minOccurs="1" maxOccurs="1" name="Latitud" type="xsd:decimal" />
+          <xsd:element nillable="true" minOccurs="1" maxOccurs="1" name="Longitud" type="xsd:decimal" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="Horario" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="Servicios" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="EstadoAgencia" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="EmpleadoRegistro" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="FechaRegistro" type="xsd:string" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="ArrayOfAgenciaDTO">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" maxOccurs="unbounded" nillable="true" name="AgenciaDTO" type="tns:AgenciaDTO" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="AgenciaPublicaDTO">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" maxOccurs="1" name="Codigo" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="Nombre" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="Direccion" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="Ciudad" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="Provincia" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="Telefono" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="Correo" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="Horario" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="Servicios" type="xsd:string" />
+          <xsd:element nillable="true" minOccurs="1" maxOccurs="1" name="Latitud" type="xsd:decimal" />
+          <xsd:element nillable="true" minOccurs="1" maxOccurs="1" name="Longitud" type="xsd:decimal" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:simpleType name="EstadosEnum">
+        <xsd:restriction base="xsd:string">
+          <xsd:enumeration value="OK" />
+          <xsd:enumeration value="ERROR" />
+        </xsd:restriction>
+      </xsd:simpleType>
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="IAgenciaWebService_listarAgenciasActivas_InputMessage">
+    <wsdl:part name="parameters" element="tns:listarAgenciasActivas" />
+  </wsdl:message>
+  <wsdl:message name="IAgenciaWebService_listarAgenciasActivas_OutputMessage">
+    <wsdl:part name="parameters" element="tns:listarAgenciasActivasResponse" />
+  </wsdl:message>
+  <wsdl:message name="IAgenciaWebService_registrarAgencia_InputMessage">
+    <wsdl:part name="parameters" element="tns:registrarAgencia" />
+  </wsdl:message>
+  <wsdl:message name="IAgenciaWebService_registrarAgencia_OutputMessage">
+    <wsdl:part name="parameters" element="tns:registrarAgenciaResponse" />
+  </wsdl:message>
+  <wsdl:message name="IAgenciaWebService_listarAgencias_InputMessage">
+    <wsdl:part name="parameters" element="tns:listarAgencias" />
+  </wsdl:message>
+  <wsdl:message name="IAgenciaWebService_listarAgencias_OutputMessage">
+    <wsdl:part name="parameters" element="tns:listarAgenciasResponse" />
+  </wsdl:message>
+  <wsdl:message name="IAgenciaWebService_cambiarEstadoAgencia_InputMessage">
+    <wsdl:part name="parameters" element="tns:cambiarEstadoAgencia" />
+  </wsdl:message>
+  <wsdl:message name="IAgenciaWebService_cambiarEstadoAgencia_OutputMessage">
+    <wsdl:part name="parameters" element="tns:cambiarEstadoAgenciaResponse" />
+  </wsdl:message>
+  <wsdl:portType name="IAgenciaWebService">
+    <wsdl:operation name="listarAgenciasActivas">
+      <wsdl:input message="tns:IAgenciaWebService_listarAgenciasActivas_InputMessage" />
+      <wsdl:output message="tns:IAgenciaWebService_listarAgenciasActivas_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="registrarAgencia">
+      <wsdl:input message="tns:IAgenciaWebService_registrarAgencia_InputMessage" />
+      <wsdl:output message="tns:IAgenciaWebService_registrarAgencia_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="listarAgencias">
+      <wsdl:input message="tns:IAgenciaWebService_listarAgencias_InputMessage" />
+      <wsdl:output message="tns:IAgenciaWebService_listarAgencias_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="cambiarEstadoAgencia">
+      <wsdl:input message="tns:IAgenciaWebService_cambiarEstadoAgencia_InputMessage" />
+      <wsdl:output message="tns:IAgenciaWebService_cambiarEstadoAgencia_OutputMessage" />
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="BasicHttpBinding_IAgenciaWebService_soap" type="tns:IAgenciaWebService">
+    <soap:binding transport="http://schemas.xmlsoap.org/soap/http" />
+    <wsdl:operation name="listarAgenciasActivas">
+      <soap:operation soapAction="http://tempuri.org/IAgenciaWebService/listarAgenciasActivas" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="registrarAgencia">
+      <soap:operation soapAction="http://tempuri.org/IAgenciaWebService/registrarAgencia" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="listarAgencias">
+      <soap:operation soapAction="http://tempuri.org/IAgenciaWebService/listarAgencias" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="cambiarEstadoAgencia">
+      <soap:operation soapAction="http://tempuri.org/IAgenciaWebService/cambiarEstadoAgencia" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="IAgenciaWebService">
+    <wsdl:port name="BasicHttpBinding_IAgenciaWebService_soap" binding="tns:BasicHttpBinding_IAgenciaWebService_soap">
+      <soap:address location="http://localhost:5171/AgenciaWebService.svc" />
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>]]></con:content><con:type>http://schemas.xmlsoap.org/wsdl/</con:type></con:part></con:definitionCache><con:endpoints><con:endpoint>http://localhost:5171/AgenciaWebService.svc</con:endpoint></con:endpoints><con:operation id="58293218-6d91-4288-9452-dc07e7a75f84" isOneWay="false" action="http://tempuri.org/IAgenciaWebService/listarAgenciasActivas" name="listarAgenciasActivas" bindingOperationName="listarAgenciasActivas" type="Request-Response" inputName="" receivesAttachments="false" sendsAttachments="false" anonymous="optional"><con:settings/><con:call id="1edd4ae5-b7ea-4fc9-96ad-a255e673c8a2" name="Request 1"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:5171/AgenciaWebService.svc</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tem="http://tempuri.org/">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <tem:listarAgenciasActivas>
+      </tem:listarAgenciasActivas>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="http://tempuri.org/IAgenciaWebService/listarAgenciasActivas"/><con:wsrmConfig version="1.2"/></con:call></con:operation><con:operation id="00998ab9-a836-4bf3-993e-8b1c27cc36db" isOneWay="false" action="http://tempuri.org/IAgenciaWebService/registrarAgencia" name="registrarAgencia" bindingOperationName="registrarAgencia" type="Request-Response" inputName="" receivesAttachments="false" sendsAttachments="false" anonymous="optional"><con:settings/><con:call id="fa83b8da-0e4a-425b-b69b-28b89a7e0dd1" name="Request 1"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:5171/AgenciaWebService.svc</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tem="http://tempuri.org/">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <tem:registrarAgencia>
+         <tem:token>${#Project#tokenEmpleado}</tem:token>
+         <tem:codigo>AGE099</tem:codigo>
+         <tem:nombre>Agencia Monstruo</tem:nombre>
+         <tem:direccion>Av. Sulley 1</tem:direccion>
+         <tem:ciudad>Quito</tem:ciudad>
+         <tem:provincia>Pichincha</tem:provincia>
+         <tem:telefono></tem:telefono>
+         <tem:correo></tem:correo>
+         <tem:latitud>-0.1807123</tem:latitud>
+         <tem:longitud>-78.4678</tem:longitud>
+         <tem:horario></tem:horario>
+         <tem:servicios></tem:servicios>
+      </tem:registrarAgencia>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="http://tempuri.org/IAgenciaWebService/registrarAgencia"/><con:wsrmConfig version="1.2"/></con:call></con:operation><con:operation id="d863035e-f70c-4126-9baf-e4a7b72bece8" isOneWay="false" action="http://tempuri.org/IAgenciaWebService/listarAgencias" name="listarAgencias" bindingOperationName="listarAgencias" type="Request-Response" inputName="" receivesAttachments="false" sendsAttachments="false" anonymous="optional"><con:settings/><con:call id="e9373340-bc44-4155-b58c-8f46ea5a70e3" name="Request 1"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:5171/AgenciaWebService.svc</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tem="http://tempuri.org/">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <tem:listarAgencias>
+         <tem:token>${#Project#tokenEmpleado}</tem:token>
+      </tem:listarAgencias>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="http://tempuri.org/IAgenciaWebService/listarAgencias"/><con:wsrmConfig version="1.2"/></con:call></con:operation><con:operation id="939fed30-6d52-4b2f-a4d3-603c0e056614" isOneWay="false" action="http://tempuri.org/IAgenciaWebService/cambiarEstadoAgencia" name="cambiarEstadoAgencia" bindingOperationName="cambiarEstadoAgencia" type="Request-Response" inputName="" receivesAttachments="false" sendsAttachments="false" anonymous="optional"><con:settings/><con:call id="8e3dc0d1-9515-40ff-b933-ed381d852766" name="Request 1"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:5171/AgenciaWebService.svc</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tem="http://tempuri.org/">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <tem:cambiarEstadoAgencia>
+         <tem:token>${#Project#tokenEmpleado}</tem:token>
+         <tem:codigo>AGE099</tem:codigo>
+         <tem:estado>INACTIVA</tem:estado>
+      </tem:cambiarEstadoAgencia>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="http://tempuri.org/IAgenciaWebService/cambiarEstadoAgencia"/><con:wsrmConfig version="1.2"/></con:call></con:operation></con:interface><con:interface xsi:type="con:WsdlInterface" id="c3e44e78-570a-4439-ab5c-c5719ffb8ebd" wsaVersion="NONE" name="BasicHttpBinding_IConversionWebService_soap" type="wsdl" bindingName="{http://tempuri.org/}BasicHttpBinding_IConversionWebService_soap" soapVersion="1_1" anonymous="optional" definition="http://localhost:5171/ConversionWebService.svc?wsdl" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><con:settings/><con:definitionCache type="TEXT" rootPart="http://localhost:5171/ConversionWebService.svc?wsdl"><con:part><con:url>http://localhost:5171/ConversionWebService.svc?wsdl</con:url><con:content><![CDATA[<wsdl:definitions xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:tns="http://tempuri.org/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:http="http://schemas.microsoft.com/ws/06/2004/policy/http" xmlns:msc="http://schemas.microsoft.com/ws/2005/12/wsdl/contract" xmlns:wsp="http://schemas.xmlsoap.org/ws/2004/09/policy" xmlns:wsu="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-utility-1.0.xsd" xmlns:wsam="http://www.w3.org/2007/05/addressing/metadata" targetNamespace="http://tempuri.org/" name="IConversionWebService" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
+  <wsdl:types>
+    <xsd:schema elementFormDefault="qualified" targetNamespace="http://tempuri.org/">
+      <xsd:element name="listarMonedas">
+        <xsd:complexType />
+      </xsd:element>
+      <xsd:element name="listarMonedasResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element minOccurs="0" maxOccurs="1" name="listarMonedasResult" type="tns:ConsultaMonedasResponseDTO" />
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="convertirMonto">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element minOccurs="0" maxOccurs="1" name="token" type="xsd:string" />
+            <xsd:element minOccurs="0" maxOccurs="1" name="cuenta" type="xsd:string" />
+            <xsd:element minOccurs="1" maxOccurs="1" name="importe" type="xsd:decimal" />
+            <xsd:element minOccurs="0" maxOccurs="1" name="monedaDestino" type="xsd:string" />
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="convertirMontoResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element minOccurs="0" maxOccurs="1" name="convertirMontoResult" type="tns:ConversionResponseDTO" />
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:complexType name="ConsultaMonedasResponseDTO">
+        <xsd:complexContent mixed="false">
+          <xsd:extension base="tns:ResponseDTO">
+            <xsd:sequence>
+              <xsd:element minOccurs="0" maxOccurs="1" name="Monedas" nillable="true" type="tns:ArrayOfMonedaDTO" />
+            </xsd:sequence>
+          </xsd:extension>
+        </xsd:complexContent>
+      </xsd:complexType>
+      <xsd:complexType name="ConversionResponseDTO">
+        <xsd:complexContent mixed="false">
+          <xsd:extension base="tns:ResponseDTO">
+            <xsd:sequence>
+              <xsd:element nillable="true" minOccurs="1" maxOccurs="1" name="Importe" type="xsd:decimal" />
+              <xsd:element minOccurs="0" maxOccurs="1" name="MonedaOrigen" type="xsd:string" />
+              <xsd:element minOccurs="0" maxOccurs="1" name="MonedaDestino" type="xsd:string" />
+              <xsd:element nillable="true" minOccurs="1" maxOccurs="1" name="Tasa" type="xsd:decimal" />
+              <xsd:element nillable="true" minOccurs="1" maxOccurs="1" name="ImporteConvertido" type="xsd:decimal" />
+              <xsd:element minOccurs="0" maxOccurs="1" name="FechaTasa" type="xsd:string" />
+              <xsd:element nillable="true" minOccurs="1" maxOccurs="1" name="SaldoRestante" type="xsd:decimal" />
+              <xsd:element minOccurs="0" maxOccurs="1" name="Proveedor" type="xsd:string" />
+            </xsd:sequence>
+          </xsd:extension>
+        </xsd:complexContent>
+      </xsd:complexType>
+      <xsd:complexType name="ResponseDTO">
+        <xsd:sequence>
+          <xsd:element minOccurs="1" maxOccurs="1" name="Estado" type="tns:EstadosEnum" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="Mensaje" type="xsd:string" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="ArrayOfMonedaDTO">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" maxOccurs="unbounded" nillable="true" name="MonedaDTO" type="tns:MonedaDTO" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="MonedaDTO">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" maxOccurs="1" name="Codigo" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="Nombre" type="xsd:string" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:simpleType name="EstadosEnum">
+        <xsd:restriction base="xsd:string">
+          <xsd:enumeration value="OK" />
+          <xsd:enumeration value="ERROR" />
+        </xsd:restriction>
+      </xsd:simpleType>
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="IConversionWebService_listarMonedas_InputMessage">
+    <wsdl:part name="parameters" element="tns:listarMonedas" />
+  </wsdl:message>
+  <wsdl:message name="IConversionWebService_listarMonedas_OutputMessage">
+    <wsdl:part name="parameters" element="tns:listarMonedasResponse" />
+  </wsdl:message>
+  <wsdl:message name="IConversionWebService_convertirMonto_InputMessage">
+    <wsdl:part name="parameters" element="tns:convertirMonto" />
+  </wsdl:message>
+  <wsdl:message name="IConversionWebService_convertirMonto_OutputMessage">
+    <wsdl:part name="parameters" element="tns:convertirMontoResponse" />
+  </wsdl:message>
+  <wsdl:portType name="IConversionWebService">
+    <wsdl:operation name="listarMonedas">
+      <wsdl:input message="tns:IConversionWebService_listarMonedas_InputMessage" />
+      <wsdl:output message="tns:IConversionWebService_listarMonedas_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="convertirMonto">
+      <wsdl:input message="tns:IConversionWebService_convertirMonto_InputMessage" />
+      <wsdl:output message="tns:IConversionWebService_convertirMonto_OutputMessage" />
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="BasicHttpBinding_IConversionWebService_soap" type="tns:IConversionWebService">
+    <soap:binding transport="http://schemas.xmlsoap.org/soap/http" />
+    <wsdl:operation name="listarMonedas">
+      <soap:operation soapAction="http://tempuri.org/IConversionWebService/listarMonedas" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="convertirMonto">
+      <soap:operation soapAction="http://tempuri.org/IConversionWebService/convertirMonto" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="IConversionWebService">
+    <wsdl:port name="BasicHttpBinding_IConversionWebService_soap" binding="tns:BasicHttpBinding_IConversionWebService_soap">
+      <soap:address location="http://localhost:5171/ConversionWebService.svc" />
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>]]></con:content><con:type>http://schemas.xmlsoap.org/wsdl/</con:type></con:part></con:definitionCache><con:endpoints><con:endpoint>http://localhost:5171/ConversionWebService.svc</con:endpoint></con:endpoints><con:operation id="8a58191c-2444-4669-861d-ec8472b3563d" isOneWay="false" action="http://tempuri.org/IConversionWebService/listarMonedas" name="listarMonedas" bindingOperationName="listarMonedas" type="Request-Response" inputName="" receivesAttachments="false" sendsAttachments="false" anonymous="optional"><con:settings/><con:call id="3cb6a1ad-9793-43fd-81dd-8abdfb9d3f05" name="Request 1"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:5171/ConversionWebService.svc</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tem="http://tempuri.org/">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <tem:listarMonedas>
+      </tem:listarMonedas>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="http://tempuri.org/IConversionWebService/listarMonedas"/><con:wsrmConfig version="1.2"/></con:call></con:operation><con:operation id="aa47cd4f-be07-4e09-bb01-ebe5a9f63aa5" isOneWay="false" action="http://tempuri.org/IConversionWebService/convertirMonto" name="convertirMonto" bindingOperationName="convertirMonto" type="Request-Response" inputName="" receivesAttachments="false" sendsAttachments="false" anonymous="optional"><con:settings/><con:call id="3977b2d9-1dea-4f96-bcc4-e9ffc863b1c6" name="Request 1"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:5171/ConversionWebService.svc</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tem="http://tempuri.org/">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <tem:convertirMonto>
+         <tem:token>${#Project#tokenCliente}</tem:token>
+         <tem:cuenta>00100001</tem:cuenta>
+         <tem:importe>20.00</tem:importe>
+         <tem:monedaDestino>EUR</tem:monedaDestino>
+      </tem:convertirMonto>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="http://tempuri.org/IConversionWebService/convertirMonto"/><con:wsrmConfig version="1.2"/></con:call></con:operation></con:interface><con:interface xsi:type="con:WsdlInterface" id="a7a8fa65-0da8-4a8c-8ab1-218568393536" wsaVersion="NONE" name="BasicHttpBinding_IPagoQrWebService_soap" type="wsdl" bindingName="{http://tempuri.org/}BasicHttpBinding_IPagoQrWebService_soap" soapVersion="1_1" anonymous="optional" definition="http://localhost:5171/PagoQrWebService.svc?wsdl" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><con:settings/><con:definitionCache type="TEXT" rootPart="http://localhost:5171/PagoQrWebService.svc?wsdl"><con:part><con:url>http://localhost:5171/PagoQrWebService.svc?wsdl</con:url><con:content><![CDATA[<wsdl:definitions xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:tns="http://tempuri.org/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:http="http://schemas.microsoft.com/ws/06/2004/policy/http" xmlns:msc="http://schemas.microsoft.com/ws/2005/12/wsdl/contract" xmlns:wsp="http://schemas.xmlsoap.org/ws/2004/09/policy" xmlns:wsu="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-utility-1.0.xsd" xmlns:wsam="http://www.w3.org/2007/05/addressing/metadata" targetNamespace="http://tempuri.org/" name="IPagoQrWebService" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
+  <wsdl:types>
+    <xsd:schema elementFormDefault="qualified" targetNamespace="http://tempuri.org/">
+      <xsd:element name="registrarEstablecimiento">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element minOccurs="0" maxOccurs="1" name="token" type="xsd:string" />
+            <xsd:element minOccurs="0" maxOccurs="1" name="nombre" type="xsd:string" />
+            <xsd:element minOccurs="0" maxOccurs="1" name="ruc" type="xsd:string" />
+            <xsd:element minOccurs="0" maxOccurs="1" name="direccion" type="xsd:string" />
+            <xsd:element minOccurs="0" maxOccurs="1" name="telefono" type="xsd:string" />
+            <xsd:element minOccurs="0" maxOccurs="1" name="correo" type="xsd:string" />
+            <xsd:element minOccurs="0" maxOccurs="1" name="cuentaReceptora" type="xsd:string" />
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="registrarEstablecimientoResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element minOccurs="0" maxOccurs="1" name="registrarEstablecimientoResult" type="tns:EstablecimientoResponseDTO" />
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="listarEstablecimientos">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element minOccurs="0" maxOccurs="1" name="token" type="xsd:string" />
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="listarEstablecimientosResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element minOccurs="0" maxOccurs="1" name="listarEstablecimientosResult" type="tns:ConsultaEstablecimientosResponseDTO" />
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="consultarQr">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element minOccurs="0" maxOccurs="1" name="token" type="xsd:string" />
+            <xsd:element minOccurs="0" maxOccurs="1" name="contenidoQr" type="xsd:string" />
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="consultarQrResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element minOccurs="0" maxOccurs="1" name="consultarQrResult" type="tns:ConsultaQrResponseDTO" />
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="pagarQr">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element minOccurs="0" maxOccurs="1" name="token" type="xsd:string" />
+            <xsd:element minOccurs="0" maxOccurs="1" name="contenidoQr" type="xsd:string" />
+            <xsd:element minOccurs="1" maxOccurs="1" name="importe" type="xsd:decimal" />
+            <xsd:element minOccurs="0" maxOccurs="1" name="claveIdempotencia" type="xsd:string" />
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="pagarQrResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element minOccurs="0" maxOccurs="1" name="pagarQrResult" type="tns:PagoResponseDTO" />
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="consultarPago">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element minOccurs="0" maxOccurs="1" name="token" type="xsd:string" />
+            <xsd:element minOccurs="0" maxOccurs="1" name="referencia" type="xsd:string" />
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="consultarPagoResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element minOccurs="0" maxOccurs="1" name="consultarPagoResult" type="tns:PagoResponseDTO" />
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="historialPagos">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element minOccurs="0" maxOccurs="1" name="token" type="xsd:string" />
+            <xsd:element minOccurs="0" maxOccurs="1" name="cuenta" type="xsd:string" />
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="historialPagosResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element minOccurs="0" maxOccurs="1" name="historialPagosResult" type="tns:HistorialPagosResponseDTO" />
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="anularPago">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element minOccurs="0" maxOccurs="1" name="token" type="xsd:string" />
+            <xsd:element minOccurs="0" maxOccurs="1" name="referencia" type="xsd:string" />
+            <xsd:element minOccurs="0" maxOccurs="1" name="motivo" type="xsd:string" />
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="anularPagoResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element minOccurs="0" maxOccurs="1" name="anularPagoResult" type="tns:PagoResponseDTO" />
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:complexType name="EstablecimientoResponseDTO">
+        <xsd:complexContent mixed="false">
+          <xsd:extension base="tns:ResponseDTO">
+            <xsd:sequence>
+              <xsd:element minOccurs="0" maxOccurs="1" name="Establecimiento" type="tns:EstablecimientoDTO" />
+            </xsd:sequence>
+          </xsd:extension>
+        </xsd:complexContent>
+      </xsd:complexType>
+      <xsd:complexType name="ConsultaEstablecimientosResponseDTO">
+        <xsd:complexContent mixed="false">
+          <xsd:extension base="tns:ResponseDTO">
+            <xsd:sequence>
+              <xsd:element minOccurs="0" maxOccurs="1" name="Establecimientos" nillable="true" type="tns:ArrayOfEstablecimientoDTO" />
+            </xsd:sequence>
+          </xsd:extension>
+        </xsd:complexContent>
+      </xsd:complexType>
+      <xsd:complexType name="ConsultaQrResponseDTO">
+        <xsd:complexContent mixed="false">
+          <xsd:extension base="tns:ResponseDTO">
+            <xsd:sequence>
+              <xsd:element minOccurs="0" maxOccurs="1" name="Comercio" type="tns:ComercioDTO" />
+            </xsd:sequence>
+          </xsd:extension>
+        </xsd:complexContent>
+      </xsd:complexType>
+      <xsd:complexType name="PagoResponseDTO">
+        <xsd:complexContent mixed="false">
+          <xsd:extension base="tns:ResponseDTO">
+            <xsd:sequence>
+              <xsd:element minOccurs="0" maxOccurs="1" name="Pago" type="tns:PagoDTO" />
+            </xsd:sequence>
+          </xsd:extension>
+        </xsd:complexContent>
+      </xsd:complexType>
+      <xsd:complexType name="HistorialPagosResponseDTO">
+        <xsd:complexContent mixed="false">
+          <xsd:extension base="tns:ResponseDTO">
+            <xsd:sequence>
+              <xsd:element minOccurs="0" maxOccurs="1" name="Pagos" nillable="true" type="tns:ArrayOfPagoDTO" />
+            </xsd:sequence>
+          </xsd:extension>
+        </xsd:complexContent>
+      </xsd:complexType>
+      <xsd:complexType name="ResponseDTO">
+        <xsd:sequence>
+          <xsd:element minOccurs="1" maxOccurs="1" name="Estado" type="tns:EstadosEnum" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="Mensaje" type="xsd:string" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="EstablecimientoDTO">
+        <xsd:sequence>
+          <xsd:element minOccurs="1" maxOccurs="1" name="IdEstablecimiento" type="xsd:int" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="Nombre" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="Ruc" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="Direccion" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="Telefono" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="Correo" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="CuentaReceptora" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="EstadoEstablecimiento" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="EmpleadoRegistro" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="FechaRegistro" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="ContenidoQr" type="xsd:string" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="ArrayOfEstablecimientoDTO">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" maxOccurs="unbounded" nillable="true" name="EstablecimientoDTO" type="tns:EstablecimientoDTO" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="ComercioDTO">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" maxOccurs="1" name="Nombre" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="Ruc" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="Direccion" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="ContenidoQr" type="xsd:string" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="PagoDTO">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" maxOccurs="1" name="Referencia" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="Fecha" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="Comercio" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="Ruc" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="CuentaOrigen" type="xsd:string" />
+          <xsd:element minOccurs="1" maxOccurs="1" name="Importe" type="xsd:decimal" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="Moneda" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="EstadoPago" type="xsd:string" />
+          <xsd:element minOccurs="1" maxOccurs="1" name="NumeroMovimiento" type="xsd:int" />
+          <xsd:element nillable="true" minOccurs="1" maxOccurs="1" name="NuevoSaldo" type="xsd:decimal" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="AnuladoPor" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="MotivoAnulacion" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="FechaAnulacion" type="xsd:string" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:complexType name="ArrayOfPagoDTO">
+        <xsd:sequence>
+          <xsd:element minOccurs="0" maxOccurs="unbounded" nillable="true" name="PagoDTO" type="tns:PagoDTO" />
+        </xsd:sequence>
+      </xsd:complexType>
+      <xsd:simpleType name="EstadosEnum">
+        <xsd:restriction base="xsd:string">
+          <xsd:enumeration value="OK" />
+          <xsd:enumeration value="ERROR" />
+        </xsd:restriction>
+      </xsd:simpleType>
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="IPagoQrWebService_registrarEstablecimiento_InputMessage">
+    <wsdl:part name="parameters" element="tns:registrarEstablecimiento" />
+  </wsdl:message>
+  <wsdl:message name="IPagoQrWebService_registrarEstablecimiento_OutputMessage">
+    <wsdl:part name="parameters" element="tns:registrarEstablecimientoResponse" />
+  </wsdl:message>
+  <wsdl:message name="IPagoQrWebService_listarEstablecimientos_InputMessage">
+    <wsdl:part name="parameters" element="tns:listarEstablecimientos" />
+  </wsdl:message>
+  <wsdl:message name="IPagoQrWebService_listarEstablecimientos_OutputMessage">
+    <wsdl:part name="parameters" element="tns:listarEstablecimientosResponse" />
+  </wsdl:message>
+  <wsdl:message name="IPagoQrWebService_consultarQr_InputMessage">
+    <wsdl:part name="parameters" element="tns:consultarQr" />
+  </wsdl:message>
+  <wsdl:message name="IPagoQrWebService_consultarQr_OutputMessage">
+    <wsdl:part name="parameters" element="tns:consultarQrResponse" />
+  </wsdl:message>
+  <wsdl:message name="IPagoQrWebService_pagarQr_InputMessage">
+    <wsdl:part name="parameters" element="tns:pagarQr" />
+  </wsdl:message>
+  <wsdl:message name="IPagoQrWebService_pagarQr_OutputMessage">
+    <wsdl:part name="parameters" element="tns:pagarQrResponse" />
+  </wsdl:message>
+  <wsdl:message name="IPagoQrWebService_consultarPago_InputMessage">
+    <wsdl:part name="parameters" element="tns:consultarPago" />
+  </wsdl:message>
+  <wsdl:message name="IPagoQrWebService_consultarPago_OutputMessage">
+    <wsdl:part name="parameters" element="tns:consultarPagoResponse" />
+  </wsdl:message>
+  <wsdl:message name="IPagoQrWebService_historialPagos_InputMessage">
+    <wsdl:part name="parameters" element="tns:historialPagos" />
+  </wsdl:message>
+  <wsdl:message name="IPagoQrWebService_historialPagos_OutputMessage">
+    <wsdl:part name="parameters" element="tns:historialPagosResponse" />
+  </wsdl:message>
+  <wsdl:message name="IPagoQrWebService_anularPago_InputMessage">
+    <wsdl:part name="parameters" element="tns:anularPago" />
+  </wsdl:message>
+  <wsdl:message name="IPagoQrWebService_anularPago_OutputMessage">
+    <wsdl:part name="parameters" element="tns:anularPagoResponse" />
+  </wsdl:message>
+  <wsdl:portType name="IPagoQrWebService">
+    <wsdl:operation name="registrarEstablecimiento">
+      <wsdl:input message="tns:IPagoQrWebService_registrarEstablecimiento_InputMessage" />
+      <wsdl:output message="tns:IPagoQrWebService_registrarEstablecimiento_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="listarEstablecimientos">
+      <wsdl:input message="tns:IPagoQrWebService_listarEstablecimientos_InputMessage" />
+      <wsdl:output message="tns:IPagoQrWebService_listarEstablecimientos_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="consultarQr">
+      <wsdl:input message="tns:IPagoQrWebService_consultarQr_InputMessage" />
+      <wsdl:output message="tns:IPagoQrWebService_consultarQr_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="pagarQr">
+      <wsdl:input message="tns:IPagoQrWebService_pagarQr_InputMessage" />
+      <wsdl:output message="tns:IPagoQrWebService_pagarQr_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="consultarPago">
+      <wsdl:input message="tns:IPagoQrWebService_consultarPago_InputMessage" />
+      <wsdl:output message="tns:IPagoQrWebService_consultarPago_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="historialPagos">
+      <wsdl:input message="tns:IPagoQrWebService_historialPagos_InputMessage" />
+      <wsdl:output message="tns:IPagoQrWebService_historialPagos_OutputMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="anularPago">
+      <wsdl:input message="tns:IPagoQrWebService_anularPago_InputMessage" />
+      <wsdl:output message="tns:IPagoQrWebService_anularPago_OutputMessage" />
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="BasicHttpBinding_IPagoQrWebService_soap" type="tns:IPagoQrWebService">
+    <soap:binding transport="http://schemas.xmlsoap.org/soap/http" />
+    <wsdl:operation name="registrarEstablecimiento">
+      <soap:operation soapAction="http://tempuri.org/IPagoQrWebService/registrarEstablecimiento" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="listarEstablecimientos">
+      <soap:operation soapAction="http://tempuri.org/IPagoQrWebService/listarEstablecimientos" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="consultarQr">
+      <soap:operation soapAction="http://tempuri.org/IPagoQrWebService/consultarQr" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="pagarQr">
+      <soap:operation soapAction="http://tempuri.org/IPagoQrWebService/pagarQr" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="consultarPago">
+      <soap:operation soapAction="http://tempuri.org/IPagoQrWebService/consultarPago" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="historialPagos">
+      <soap:operation soapAction="http://tempuri.org/IPagoQrWebService/historialPagos" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="anularPago">
+      <soap:operation soapAction="http://tempuri.org/IPagoQrWebService/anularPago" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="IPagoQrWebService">
+    <wsdl:port name="BasicHttpBinding_IPagoQrWebService_soap" binding="tns:BasicHttpBinding_IPagoQrWebService_soap">
+      <soap:address location="http://localhost:5171/PagoQrWebService.svc" />
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>]]></con:content><con:type>http://schemas.xmlsoap.org/wsdl/</con:type></con:part></con:definitionCache><con:endpoints><con:endpoint>http://localhost:5171/PagoQrWebService.svc</con:endpoint></con:endpoints><con:operation id="b2482644-97b0-4209-bd34-8d1a845969d5" isOneWay="false" action="http://tempuri.org/IPagoQrWebService/registrarEstablecimiento" name="registrarEstablecimiento" bindingOperationName="registrarEstablecimiento" type="Request-Response" inputName="" receivesAttachments="false" sendsAttachments="false" anonymous="optional"><con:settings/><con:call id="91f47fa5-5077-4307-80a8-7b26d137fbf5" name="Request 1"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:5171/PagoQrWebService.svc</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tem="http://tempuri.org/">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <tem:registrarEstablecimiento>
+         <tem:token>${#Project#tokenEmpleado}</tem:token>
+         <tem:nombre>Monstruos SA</tem:nombre>
+         <tem:ruc>1799999999001</tem:ruc>
+         <tem:direccion>Av. 2</tem:direccion>
+         <tem:telefono></tem:telefono>
+         <tem:correo></tem:correo>
+         <tem:cuentaReceptora>00100004</tem:cuentaReceptora>
+      </tem:registrarEstablecimiento>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="http://tempuri.org/IPagoQrWebService/registrarEstablecimiento"/><con:wsrmConfig version="1.2"/></con:call></con:operation><con:operation id="5bb17402-72ec-464b-90a2-e2bfe6c4af28" isOneWay="false" action="http://tempuri.org/IPagoQrWebService/listarEstablecimientos" name="listarEstablecimientos" bindingOperationName="listarEstablecimientos" type="Request-Response" inputName="" receivesAttachments="false" sendsAttachments="false" anonymous="optional"><con:settings/><con:call id="5f0250ca-22d6-4d06-a0c0-95cf37943859" name="Request 1"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:5171/PagoQrWebService.svc</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tem="http://tempuri.org/">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <tem:listarEstablecimientos>
+         <tem:token>${#Project#tokenEmpleado}</tem:token>
+      </tem:listarEstablecimientos>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="http://tempuri.org/IPagoQrWebService/listarEstablecimientos"/><con:wsrmConfig version="1.2"/></con:call></con:operation><con:operation id="e5927073-c0a8-469c-a47b-00d1265fd1bc" isOneWay="false" action="http://tempuri.org/IPagoQrWebService/consultarQr" name="consultarQr" bindingOperationName="consultarQr" type="Request-Response" inputName="" receivesAttachments="false" sendsAttachments="false" anonymous="optional"><con:settings/><con:call id="e4aa7033-500b-49fc-bad6-c747c7698338" name="Request 1"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:5171/PagoQrWebService.svc</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tem="http://tempuri.org/">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <tem:consultarQr>
+         <tem:token>${#Project#tokenCliente}</tem:token>
+         <tem:contenidoQr>EUREKABANK|PAY|a3f15d8e-9a21-4e72-8d51-3c7f6b2a91d0</tem:contenidoQr>
+      </tem:consultarQr>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="http://tempuri.org/IPagoQrWebService/consultarQr"/><con:wsrmConfig version="1.2"/></con:call></con:operation><con:operation id="2f928868-45f3-49d0-accc-9a8a4a0f8282" isOneWay="false" action="http://tempuri.org/IPagoQrWebService/pagarQr" name="pagarQr" bindingOperationName="pagarQr" type="Request-Response" inputName="" receivesAttachments="false" sendsAttachments="false" anonymous="optional"><con:settings/><con:call id="72c39cc2-6042-47e2-87a3-38ff2cd0f81b" name="Request 1"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:5171/PagoQrWebService.svc</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tem="http://tempuri.org/">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <tem:pagarQr>
+         <tem:token>${#Project#tokenCliente}</tem:token>
+         <tem:contenidoQr>EUREKABANK|PAY|a3f15d8e-9a21-4e72-8d51-3c7f6b2a91d0</tem:contenidoQr>
+         <tem:importe>3.15</tem:importe>
+         <tem:claveIdempotencia>soapui-1</tem:claveIdempotencia>
+      </tem:pagarQr>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="http://tempuri.org/IPagoQrWebService/pagarQr"/><con:wsrmConfig version="1.2"/></con:call></con:operation><con:operation id="baf38840-e100-45cb-a1ba-8f892d46f488" isOneWay="false" action="http://tempuri.org/IPagoQrWebService/consultarPago" name="consultarPago" bindingOperationName="consultarPago" type="Request-Response" inputName="" receivesAttachments="false" sendsAttachments="false" anonymous="optional"><con:settings/><con:call id="d14242b0-22a9-4654-9443-c71ac29ce108" name="Request 1"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:5171/PagoQrWebService.svc</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tem="http://tempuri.org/">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <tem:consultarPago>
+         <tem:token>${#Project#tokenCliente}</tem:token>
+         <tem:referencia>${#Project#referencia}</tem:referencia>
+      </tem:consultarPago>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="http://tempuri.org/IPagoQrWebService/consultarPago"/><con:wsrmConfig version="1.2"/></con:call></con:operation><con:operation id="f61181d4-423d-4f71-847a-601d4a18a804" isOneWay="false" action="http://tempuri.org/IPagoQrWebService/historialPagos" name="historialPagos" bindingOperationName="historialPagos" type="Request-Response" inputName="" receivesAttachments="false" sendsAttachments="false" anonymous="optional"><con:settings/><con:call id="325f67e7-111d-4818-a786-8c185e632800" name="Request 1"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:5171/PagoQrWebService.svc</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tem="http://tempuri.org/">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <tem:historialPagos>
+         <tem:token>${#Project#tokenCliente}</tem:token>
+         <tem:cuenta></tem:cuenta>
+      </tem:historialPagos>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="http://tempuri.org/IPagoQrWebService/historialPagos"/><con:wsrmConfig version="1.2"/></con:call></con:operation><con:operation id="404dfae3-9f19-49ec-aa48-492ee47f6ad9" isOneWay="false" action="http://tempuri.org/IPagoQrWebService/anularPago" name="anularPago" bindingOperationName="anularPago" type="Request-Response" inputName="" receivesAttachments="false" sendsAttachments="false" anonymous="optional"><con:settings/><con:call id="f5612f28-050f-403b-90bb-12e7ad4c2a08" name="Request 1"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:5171/PagoQrWebService.svc</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tem="http://tempuri.org/">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <tem:anularPago>
+         <tem:token>${#Project#tokenEmpleado}</tem:token>
+         <tem:referencia>${#Project#referencia}</tem:referencia>
+         <tem:motivo>Prueba SoapUI</tem:motivo>
+      </tem:anularPago>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="http://tempuri.org/IPagoQrWebService/anularPago"/><con:wsrmConfig version="1.2"/></con:call></con:operation></con:interface><con:properties><con:property><con:name>tokenEmpleado</con:name><con:value/></con:property><con:property><con:name>tokenCliente</con:name><con:value/></con:property><con:property><con:name>referencia</con:name><con:value/></con:property></con:properties><con:wssContainer/><con:oAuth2ProfileContainer/><con:oAuth1ProfileContainer/></con:soapui-project>

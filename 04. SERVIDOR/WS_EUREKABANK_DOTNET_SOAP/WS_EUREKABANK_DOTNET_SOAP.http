@@ -1,6 +1,130 @@
-@WS_EUREKABANK_DOTNET_SOAP_HostAddress = http://localhost:5171
+# revisado y aprobado por Marcos Escobar
+# Peticiones SOAP de prueba (Visual Studio o la extensión REST Client de VS Code). Usuarios de
+# 03. BDD/seed.sql. Ejecutar primero los dos login; los tokens y la referencia del pago se toman
+# de sus respuestas con XPath.
+@host = http://localhost:5171
+@qr = EUREKABANK|PAY|a3f15d8e-9a21-4e72-8d51-3c7f6b2a91d0
+@tokenEmpleado = {{empleado.response.body.//*[local-name()='Token']}}
+@tokenCliente = {{cliente.response.body.//*[local-name()='Token']}}
+@referencia = {{pago.response.body.//*[local-name()='Referencia']}}
 
-GET {{WS_EUREKABANK_DOTNET_SOAP_HostAddress}}/weatherforecast/
-Accept: application/json
+# @name empleado
+POST {{host}}/LoginWebService.svc
+Content-Type: text/xml; charset=utf-8
+SOAPAction: "http://tempuri.org/ILoginWebService/loginEmpleado"
+
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><loginEmpleado xmlns="http://tempuri.org/"><usuario>cajero</usuario><clave>cajero123</clave></loginEmpleado></soap:Body></soap:Envelope>
 
 ###
+# @name cliente
+POST {{host}}/LoginWebService.svc
+Content-Type: text/xml; charset=utf-8
+SOAPAction: "http://tempuri.org/ILoginWebService/loginCliente"
+
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><loginCliente xmlns="http://tempuri.org/"><cuenta>00100001</cuenta><clave>123456</clave></loginCliente></soap:Body></soap:Envelope>
+
+###
+POST {{host}}/AgenciaWebService.svc
+Content-Type: text/xml; charset=utf-8
+SOAPAction: "http://tempuri.org/IAgenciaWebService/listarAgenciasActivas"
+
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><listarAgenciasActivas xmlns="http://tempuri.org/"></listarAgenciasActivas></soap:Body></soap:Envelope>
+
+###
+POST {{host}}/ConversionWebService.svc
+Content-Type: text/xml; charset=utf-8
+SOAPAction: "http://tempuri.org/IConversionWebService/listarMonedas"
+
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><listarMonedas xmlns="http://tempuri.org/"></listarMonedas></soap:Body></soap:Envelope>
+
+###
+POST {{host}}/ConversionWebService.svc
+Content-Type: text/xml; charset=utf-8
+SOAPAction: "http://tempuri.org/IConversionWebService/convertirMonto"
+
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><convertirMonto xmlns="http://tempuri.org/"><token>{{tokenCliente}}</token><cuenta>00100001</cuenta><importe>20.00</importe><monedaDestino>EUR</monedaDestino></convertirMonto></soap:Body></soap:Envelope>
+
+###
+POST {{host}}/MovimientoWebService.svc
+Content-Type: text/xml; charset=utf-8
+SOAPAction: "http://tempuri.org/IMovimientoWebService/registrarTransferenciaConversion"
+
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><registrarTransferenciaConversion xmlns="http://tempuri.org/"><token>{{tokenCliente}}</token><cuentaOrigen>00100001</cuentaOrigen><cuentaDestino>00100002</cuentaDestino><importe>20.00</importe><clave></clave><monedaDestino>EUR</monedaDestino></registrarTransferenciaConversion></soap:Body></soap:Envelope>
+
+###
+POST {{host}}/MovimientoWebService.svc
+Content-Type: text/xml; charset=utf-8
+SOAPAction: "http://tempuri.org/IMovimientoWebService/consultarMovimientos"
+
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><consultarMovimientos xmlns="http://tempuri.org/"><token>{{tokenCliente}}</token><cuenta>00100001</cuenta></consultarMovimientos></soap:Body></soap:Envelope>
+
+###
+POST {{host}}/PagoQrWebService.svc
+Content-Type: text/xml; charset=utf-8
+SOAPAction: "http://tempuri.org/IPagoQrWebService/consultarQr"
+
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><consultarQr xmlns="http://tempuri.org/"><token>{{tokenCliente}}</token><contenidoQr>{{qr}}</contenidoQr></consultarQr></soap:Body></soap:Envelope>
+
+###
+# @name pago
+POST {{host}}/PagoQrWebService.svc
+Content-Type: text/xml; charset=utf-8
+SOAPAction: "http://tempuri.org/IPagoQrWebService/pagarQr"
+
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><pagarQr xmlns="http://tempuri.org/"><token>{{tokenCliente}}</token><contenidoQr>{{qr}}</contenidoQr><importe>3.15</importe><claveIdempotencia>{{$guid}}</claveIdempotencia></pagarQr></soap:Body></soap:Envelope>
+
+###
+POST {{host}}/PagoQrWebService.svc
+Content-Type: text/xml; charset=utf-8
+SOAPAction: "http://tempuri.org/IPagoQrWebService/consultarPago"
+
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><consultarPago xmlns="http://tempuri.org/"><token>{{tokenCliente}}</token><referencia>{{referencia}}</referencia></consultarPago></soap:Body></soap:Envelope>
+
+###
+POST {{host}}/PagoQrWebService.svc
+Content-Type: text/xml; charset=utf-8
+SOAPAction: "http://tempuri.org/IPagoQrWebService/historialPagos"
+
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><historialPagos xmlns="http://tempuri.org/"><token>{{tokenCliente}}</token></historialPagos></soap:Body></soap:Envelope>
+
+###
+POST {{host}}/PagoQrWebService.svc
+Content-Type: text/xml; charset=utf-8
+SOAPAction: "http://tempuri.org/IPagoQrWebService/anularPago"
+
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><anularPago xmlns="http://tempuri.org/"><token>{{tokenEmpleado}}</token><referencia>{{referencia}}</referencia><motivo>Prueba</motivo></anularPago></soap:Body></soap:Envelope>
+
+###
+POST {{host}}/AgenciaWebService.svc
+Content-Type: text/xml; charset=utf-8
+SOAPAction: "http://tempuri.org/IAgenciaWebService/listarAgencias"
+
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><listarAgencias xmlns="http://tempuri.org/"><token>{{tokenEmpleado}}</token></listarAgencias></soap:Body></soap:Envelope>
+
+###
+POST {{host}}/AgenciaWebService.svc
+Content-Type: text/xml; charset=utf-8
+SOAPAction: "http://tempuri.org/IAgenciaWebService/registrarAgencia"
+
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><registrarAgencia xmlns="http://tempuri.org/"><token>{{tokenEmpleado}}</token><codigo>AGE099</codigo><nombre>Agencia Monstruo</nombre><direccion>Av. Sulley 1</direccion><ciudad>Quito</ciudad><provincia>Pichincha</provincia><latitud>-0.1807123</latitud><longitud>-78.4678</longitud></registrarAgencia></soap:Body></soap:Envelope>
+
+###
+POST {{host}}/AgenciaWebService.svc
+Content-Type: text/xml; charset=utf-8
+SOAPAction: "http://tempuri.org/IAgenciaWebService/cambiarEstadoAgencia"
+
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><cambiarEstadoAgencia xmlns="http://tempuri.org/"><token>{{tokenEmpleado}}</token><codigo>AGE099</codigo><estado>INACTIVA</estado></cambiarEstadoAgencia></soap:Body></soap:Envelope>
+
+###
+POST {{host}}/PagoQrWebService.svc
+Content-Type: text/xml; charset=utf-8
+SOAPAction: "http://tempuri.org/IPagoQrWebService/registrarEstablecimiento"
+
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><registrarEstablecimiento xmlns="http://tempuri.org/"><token>{{tokenEmpleado}}</token><nombre>Monstruos SA</nombre><ruc>1799999999001</ruc><direccion>Av. 2</direccion><cuentaReceptora>00100004</cuentaReceptora></registrarEstablecimiento></soap:Body></soap:Envelope>
+
+###
+POST {{host}}/PagoQrWebService.svc
+Content-Type: text/xml; charset=utf-8
+SOAPAction: "http://tempuri.org/IPagoQrWebService/listarEstablecimientos"
+
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><listarEstablecimientos xmlns="http://tempuri.org/"><token>{{tokenEmpleado}}</token></listarEstablecimientos></soap:Body></soap:Envelope>
