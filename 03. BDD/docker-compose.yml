@@ -58,7 +58,7 @@ services:
           exit 0
         fi
         sqlcmd -Q "CREATE DATABASE EurekaBank" || exit 1
-        if sqlcmd -d EurekaBank -i /scripts/01-schema.sql -i /scripts/02-seed.sql; then
+        if sqlcmd -d EurekaBank -f 65001 -i /scripts/01-schema.sql -i /scripts/02-seed.sql; then
           echo "Base EurekaBank creada con los datos de seed.sql."
         else
           echo "Error al ejecutar los scripts; se elimina la base para reintentar en el próximo arranque."
