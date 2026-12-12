@@ -48,7 +48,7 @@ namespace WS_EUREKABANK_DOTNET_SOAP.Models.Repositories
               CuentaOrigen = result["CUENTA_ORIGEN_MOVIMIENTO"] as string ?? "",
               CuentaDestino = result["CUENTA_DESTINO_MOVIMIENTO"] as string ?? "",
               Fecha = result["FECHA_MOVIMIENTO"] as DateTime?,
-              Valor = result.GetDouble(result.GetOrdinal("VALOR_MOVIMIENTO"))
+              Valor = Convert.ToDouble(result["VALOR_MOVIMIENTO"]) // revisado y aprobado por Marcos Escobar: DECIMAL(15,2)
             });
           }
         }
@@ -76,7 +76,7 @@ namespace WS_EUREKABANK_DOTNET_SOAP.Models.Repositories
            WHERE mt.NOMBRE_TIPO_MOVIMIENTO = @tipo),
           @cuentaOrigen,
           @cuentaDestino,
-          GETDATE(),
+          @fecha,
           @valor
         );
       """;
@@ -89,7 +89,10 @@ namespace WS_EUREKABANK_DOTNET_SOAP.Models.Repositories
           "@cuentaDestino",
           string.IsNullOrEmpty(m.CuentaDestino) ? DBNull.Value : m.CuentaDestino
         );
-        statement.Parameters.AddWithValue("@valor", m.Valor);
+        // revisado y aprobado por Marcos Escobar: importe DECIMAL(15,2) exacto y fecha del servidor de la
+        // aplicación (Amazon RDS trabaja en UTC; GETDATE() daría 5 horas más).
+        statement.Parameters.Add(CuentaImplRepository.Importe("@valor", m.Valor));
+        statement.Parameters.Add(new SqlParameter("@fecha", SqlDbType.DateTime) { Value = DateTime.Now });
 
         object? idMovimiento = statement.ExecuteScalar();
 

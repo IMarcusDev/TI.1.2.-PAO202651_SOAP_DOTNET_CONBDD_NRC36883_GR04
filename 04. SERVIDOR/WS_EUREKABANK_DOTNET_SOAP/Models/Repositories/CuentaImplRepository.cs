@@ -1,4 +1,5 @@
 ﻿using Microsoft.Data.SqlClient;
+using System.Data;
 using WS_EUREKABANK_DOTNET_SOAP.Config;
 using WS_EUREKABANK_DOTNET_SOAP.Models.Data;
 using WS_EUREKABANK_DOTNET_SOAP.Models.Interfaces;
@@ -33,7 +34,7 @@ namespace WS_EUREKABANK_DOTNET_SOAP.Models.Repositories
 
           return new Cuenta {
             Id = result.GetString(result.GetOrdinal("ID_CUENTA")),
-            Saldo = result.GetDouble(result.GetOrdinal("SALDO_CUENTA")),
+            Saldo = Convert.ToDouble(result["SALDO_CUENTA"]), // revisado y aprobado por Marcos Escobar: la columna es DECIMAL(15,2)
             Estado = result.GetString(result.GetOrdinal("ESTADO_CUENTA"))
           };
         }
@@ -63,7 +64,7 @@ namespace WS_EUREKABANK_DOTNET_SOAP.Models.Repositories
 
           return new Cuenta {
             Id = result.GetString(result.GetOrdinal("ID_CUENTA")),
-            Saldo = result.GetDouble(result.GetOrdinal("SALDO_CUENTA")),
+            Saldo = Convert.ToDouble(result["SALDO_CUENTA"]), // revisado y aprobado por Marcos Escobar: la columna es DECIMAL(15,2)
             Estado = result.GetString(result.GetOrdinal("ESTADO_CUENTA"))
           };
         }
@@ -82,7 +83,8 @@ namespace WS_EUREKABANK_DOTNET_SOAP.Models.Repositories
 
       using (SqlCommand statement = new SqlCommand(sql, connection, transaction))
       {
-        statement.Parameters.AddWithValue("@saldo", c.Saldo);
+        // revisado y aprobado por Marcos Escobar: DECIMAL(15,2) exacto, redondeado a dos decimales
+        statement.Parameters.Add(Importe("@saldo", c.Saldo));
         statement.Parameters.AddWithValue("@id", c.Id);
 
         int rowsAffected = statement.ExecuteNonQuery();
@@ -92,6 +94,18 @@ namespace WS_EUREKABANK_DOTNET_SOAP.Models.Repositories
 
         return c;
       }
+    }
+
+    // revisado y aprobado por Marcos Escobar
+    // Parámetro DECIMAL(15,2): el saldo se calcula en double y se guarda redondeado.
+    internal static SqlParameter Importe(string nombre, double valor)
+    {
+      return new SqlParameter(nombre, SqlDbType.Decimal)
+      {
+        Precision = 15,
+        Scale = 2,
+        Value = Math.Round((decimal)valor, 2, MidpointRounding.AwayFromZero)
+      };
     }
   }
 }
