@@ -1,0 +1,13 @@
+<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <s:Body>
+    <registrarRetiroResponse xmlns="http://tempuri.org/">
+      <registrarRetiroResult>
+        <Estado>OK</Estado>
+        <Mensaje>Retiro registrado correctamente</Mensaje>
+        <IdMovimiento>11</IdMovimiento>
+        <NumeroMovimiento>11</NumeroMovimiento>
+        <NuevoSaldo>540</NuevoSaldo>
+      </registrarRetiroResult>
+    </registrarRetiroResponse>
+  </s:Body>
+</s:Envelope>

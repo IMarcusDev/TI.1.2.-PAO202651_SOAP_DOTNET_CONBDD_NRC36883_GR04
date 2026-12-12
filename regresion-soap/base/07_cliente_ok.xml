@@ -1,0 +1,15 @@
+<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <s:Body>
+    <loginClienteResponse xmlns="http://tempuri.org/">
+      <loginClienteResult>
+        <Estado>OK</Estado>
+        <Mensaje>Ingreso de sesión exitoso</Mensaje>
+        <Token>TOKEN</Token>
+        <Nombre>Ana Torres</Nombre>
+        <EstadoUsuario>ACTIVO</EstadoUsuario>
+        <TipoUsuario>Cliente</TipoUsuario>
+        <Perfil>CLIENTE</Perfil>
+      </loginClienteResult>
+    </loginClienteResponse>
+  </s:Body>
+</s:Envelope>

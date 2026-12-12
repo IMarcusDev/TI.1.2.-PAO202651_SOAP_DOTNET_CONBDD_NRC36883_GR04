@@ -1,0 +1,13 @@
+<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <s:Body>
+    <registrarTransferenciaResponse xmlns="http://tempuri.org/">
+      <registrarTransferenciaResult>
+        <Estado>ERROR</Estado>
+        <Mensaje>La cuenta de origen y la de destino deben ser diferentes</Mensaje>
+        <IdMovimiento>0</IdMovimiento>
+        <NumeroMovimiento>0</NumeroMovimiento>
+        <NuevoSaldo xsi:nil="true" />
+      </registrarTransferenciaResult>
+    </registrarTransferenciaResponse>
+  </s:Body>
+</s:Envelope>

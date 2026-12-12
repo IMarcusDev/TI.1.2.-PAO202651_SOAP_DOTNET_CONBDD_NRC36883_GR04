@@ -1,0 +1,13 @@
+<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <s:Body>
+    <registrarTransferenciaResponse xmlns="http://tempuri.org/">
+      <registrarTransferenciaResult>
+        <Estado>OK</Estado>
+        <Mensaje>Transferencia registrada correctamente</Mensaje>
+        <IdMovimiento>12</IdMovimiento>
+        <NumeroMovimiento>12</NumeroMovimiento>
+        <NuevoSaldo>515</NuevoSaldo>
+      </registrarTransferenciaResult>
+    </registrarTransferenciaResponse>
+  </s:Body>
+</s:Envelope>
