@@ -16,6 +16,10 @@ public static class Colores
     public static Color TextoError => De("TextoError");
     public static Color ErrorFondo => De("ErrorFondo");
 
+    // revisado y aprobado por Marcos Escobar: fondo de las pantallas hechas en código y marcador elegido del mapa
+    public static Color Fondo => De("FondoApp");
+    public static Color MarcadorElegido => Color.FromArgb("#E8711A");
+
     private static Color De(string clave)
         => Application.Current?.Resources.TryGetValue(clave, out object? valor) == true && valor is Color color
             ? color

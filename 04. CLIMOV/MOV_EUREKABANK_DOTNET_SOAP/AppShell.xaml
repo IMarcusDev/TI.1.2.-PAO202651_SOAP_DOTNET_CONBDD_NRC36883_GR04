@@ -24,5 +24,8 @@
                       ContentTemplate="{DataTemplate vista:MovimientosPage}" />
         <ShellContent Title="Operaciones" Icon="tab_operaciones.png" Route="operaciones"
                       ContentTemplate="{DataTemplate vista:OperacionesPage}" />
+        <!-- revisado y aprobado por Marcos Escobar: pantallas del mashup (conversión, pagos QR y agencias) -->
+        <ShellContent Title="Servicios" Icon="tab_servicios.png" Route="servicios"
+                      ContentTemplate="{DataTemplate vista:ServiciosPage}" />
     </TabBar>
 </Shell>

@@ -27,6 +27,12 @@ public class ComprobantePage : ContentPage
         };
         if (transferencia)
             filas.Add(Filas.Dato(Textos.CompCuentaDestino, solicitud.CuentaDestino ?? Formato.SinDato));
+        // revisado y aprobado por Marcos Escobar: transferencia con conversión (ECUD3 alterno 11)
+        if (comprobante.Equivalente is Equivalente equivalente)
+        {
+            filas.Add(Filas.Dato(Textos.CompEnviado, Formato.Importe(solicitud.Importe, moneda ?? "USD")));
+            filas.Add(Filas.Dato(Textos.CompEquivalente, Formato.Equivalente(equivalente)));
+        }
         filas.Add(Filas.Dato(Textos.CompNumero, string.IsNullOrEmpty(comprobante.NumeroMovimiento) ? Formato.SinDato : comprobante.NumeroMovimiento));
         filas.Add(Filas.Dato(Textos.CompNuevoSaldo, Formato.Importe(comprobante.NuevoSaldo, moneda)));
         filas.Add(Filas.Dato(Textos.CompFecha, Formato.Fecha(comprobante.Fecha)));

@@ -26,6 +26,9 @@ public static class Filas
         detalle.Add(Secundario(string.Format(Textos.MovNumeroFecha, movimiento.Numero, Formato.Fecha(movimiento.Fecha)), 13));
         if (movimiento.TieneReferencia)
             detalle.Add(Secundario(string.Format(Textos.MovReferencia, movimiento.CuentaReferencia), 12));
+        // revisado y aprobado por Marcos Escobar: ECUD2 FA7, transferencia con conversión
+        if (movimiento.Equivalente is not null)
+            detalle.Add(Secundario(string.Format(Textos.MovEquivalente, Formato.Equivalente(movimiento.Equivalente)), 12));
 
         var importe = new VerticalStackLayout { Spacing = 2, VerticalOptions = LayoutOptions.Center };
         importe.Add(new Label

@@ -4,7 +4,7 @@ using MOV_EUREKABANK_DOTNET_SOAP.Vista.Componentes;
 namespace MOV_EUREKABANK_DOTNET_SOAP.Vista;
 
 /// <summary>Textos de la interfaz (strings.xml del cliente Android).</summary>
-public static class Textos
+public static partial class Textos
 {
     public const string AppNombre = "EurekaBank";
 

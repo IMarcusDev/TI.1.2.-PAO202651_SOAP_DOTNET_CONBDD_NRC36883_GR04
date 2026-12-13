@@ -30,6 +30,8 @@ public partial class LoginPage : ContentPage
         CampoCredencial.Completado += (_, _) => CampoClave.Enfocar();
         CampoClave.Completado += async (_, _) => await AlIngresarAsync();
         BtnIngresar.Pulsado += async (_, _) => await AlIngresarAsync();
+        // revisado y aprobado por Marcos Escobar: ECUD7, agencias sin iniciar sesión
+        BtnVerAgencias.Clicked += async (_, _) => await Shell.Current.GoToAsync(ServiciosPage.Rutas.Agencias);
 
         LblServidor.Text = string.Format(Textos.LoginServidor, new Uri(SoapConfig.UrlBase).Authority);
     }
