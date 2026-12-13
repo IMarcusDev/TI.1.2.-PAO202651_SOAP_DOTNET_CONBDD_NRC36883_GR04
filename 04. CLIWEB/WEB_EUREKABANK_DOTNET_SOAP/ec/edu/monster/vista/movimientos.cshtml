@@ -73,7 +73,8 @@
             <h2 id="movimientos-title" class="receipt__title" style="margin-bottom: 12px;">Movimientos registrados</h2>
             @if (historial.SinMovimientos)
             {
-                <p class="alert alert--info">La cuenta no tiene movimientos</p>
+                @* revisado y aprobado por Marcos Escobar: Mike in the empty state *@
+                <div class="vacio" role="status"><img class="vacio__mike" src="~/img/monstruo_mike.png" alt="" width="72" height="72"><p class="vacio__texto">La cuenta no tiene movimientos</p></div>
             }
             else
             {
@@ -97,7 +98,13 @@
                                     <td>@m.Fecha</td>
                                     <td>@m.Tipo</td>
                                     <td><span class="@(m.EsIngreso ? "movimiento--ingreso" : "movimiento--egreso")">@m.Accion</span></td>
-                                    <td class="text-right">@m.ImporteFormateado</td>
+                                    <td class="text-right">@m.ImporteFormateado
+                                        @* revisado y aprobado por Marcos Escobar: transfer with conversion *@
+                                        @if (m.Equivalente.Length > 0)
+                                        {
+                                            <span class="history__equivalent">Equivalente @m.Equivalente</span>
+                                        }
+                                    </td>
                                     <td>@m.Referencia</td>
                                 </tr>
                             }

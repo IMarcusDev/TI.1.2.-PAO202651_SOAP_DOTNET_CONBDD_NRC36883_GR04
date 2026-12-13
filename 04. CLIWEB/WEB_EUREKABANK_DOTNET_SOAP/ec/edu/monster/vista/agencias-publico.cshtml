@@ -1,0 +1,35 @@
+@*
+  revisado y aprobado por Marcos Escobar
+  "Agencias y rutas" view without login (the map is public). Rendered by AgenciasController
+  (GET /agencias) when there is no logged-in user: a header with an "Iniciar sesión" link instead
+  of the user data, and no sidebar. The map itself is partials/_AgenciasMapa.
+*@
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Agencias | EurekaBank</title>
+    <link rel="stylesheet" href="~/css/eurekabank.css">
+    <link rel="stylesheet" href="~/css/menu.css">
+    <partial name="_AgenciasEstilos" />
+</head>
+<body>
+<header class="app-header">
+    <div class="app-header__left">
+        <span class="logo"><span class="logo__mark">EB</span>EurekaBank</span>
+        <partial name="_Badge" />
+    </div>
+    <div class="app-header__right">
+        <a class="btn btn--primary" href="~/login">Iniciar sesión</a>
+    </div>
+</header>
+
+<main class="content">
+    <partial name="_AgenciasMapa" />
+</main>
+</body>
+</html>

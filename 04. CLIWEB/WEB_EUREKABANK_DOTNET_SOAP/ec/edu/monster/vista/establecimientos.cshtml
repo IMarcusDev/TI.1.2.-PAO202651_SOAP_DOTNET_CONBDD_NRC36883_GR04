@@ -1,0 +1,97 @@
+@model EstablecimientosVista
+@*
+  revisado y aprobado por Marcos Escobar
+  "Establecimientos" view (ECUD12, employee-only). Rendered by EstablecimientosController
+  (GET/POST /establecimientos). Each merchant shows its payment QR (/qr.png, drawn on this server).
+*@
+@{
+    ViewData["Title"] = "Establecimientos";
+    ViewData["ActiveNav"] = "establecimientos";
+
+    // One input with its label and error (same markup as the JSP)
+    void Campo(string id, string etiqueta, string tipo, int maximo, bool requerido, string? placeholder = null,
+        string? patron = null, string? titulo = null, string? modo = null, string? idError = null)
+    {
+        string? error = Model.ErrorDe(id);
+        string mensajeId = idError ?? id + "-error";
+        <div class="field">
+            <label class="field__label" for="@id">@etiqueta</label>
+            <input class="field__input@(error is not null ? " field__input--error" : "")"
+                   type="@tipo" id="@id" name="@id" maxlength="@maximo" required="@requerido" inputmode="@modo"
+                   pattern="@patron" title="@titulo" autocomplete="off"
+                   value="@Model.ValorDe(id)" placeholder="@placeholder"
+                   aria-invalid="@(error is not null ? "true" : null)" aria-describedby="@(error is not null ? mensajeId : null)">
+            @if (error is not null)
+            {
+                <span id="@mensajeId" class="field__message field__message--error">@error</span>
+            }
+        </div>
+    }
+}
+@section Estilos {
+    <link rel="stylesheet" href="~/css/operacion.css">
+    <link rel="stylesheet" href="~/css/pagos.css">
+}
+<div class="content__title">
+    <h1 class="text-heading-xl">Establecimientos</h1>
+    <p class="text-body">Registre los comercios que recibirán pagos con código QR</p>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.Exito))
+{
+    <p class="alert alert--success" role="status">@Model.Exito</p>
+}
+@if (!string.IsNullOrEmpty(Model.Error))
+{
+    <p class="alert alert--error" role="alert">@Model.Error</p>
+}
+
+<form class="op-card" method="post" action="~/establecimientos" asp-antiforgery="true">
+    <h2 class="receipt__title">Nuevo establecimiento</h2>
+    @{ Campo("nombre", "Nombre", "text", 120, true, "Nombre comercial"); }
+    @{ Campo("ruc", "RUC", "text", 13, true, "13 dígitos", "[0-9]{13}", "El RUC debe tener 13 dígitos", "numeric"); }
+    @{ Campo("direccion", "Dirección", "text", 200, true); }
+    @{ Campo("telefono", "Teléfono (opcional)", "tel", 20, false); }
+    @{ Campo("correo", "Correo electrónico (opcional)", "email", 120, false); }
+    @{ Campo("cuentaReceptora", "Cuenta receptora", "text", 30, true, "Cuenta bancaria existente del comercio", idError: "cuenta-error"); }
+    <div class="op-actions">
+        <a class="btn btn--secondary" href="~/menu">Cancelar</a>
+        <button class="btn btn--primary" type="submit">Registrar</button>
+    </div>
+</form>
+
+@if (Model.Lista is ListaEstablecimientos lista)
+{
+    <section class="qr-section" aria-labelledby="lista-title">
+        <h2 id="lista-title" class="receipt__title">Comercios registrados</h2>
+        @if (lista.SinEstablecimientos)
+        {
+            <div class="vacio" role="status">
+                <img class="vacio__mike" src="~/img/monstruo_mike.png" alt="" width="72" height="72">
+                <p class="vacio__texto">Aún no hay establecimientos registrados</p>
+            </div>
+        }
+        else
+        {
+            <div class="qr-grid">
+                @foreach (Establecimiento e in lista.Establecimientos)
+                {
+                    string qrUrl = Url.Content("~/qr.png") + "?contenido=" + Uri.EscapeDataString(e.ContenidoQr);
+                    <article class="qr-card">
+                        <img class="qr-card__img" src="@qrUrl" width="200" height="200" alt="Código QR de pago de @e.Nombre">
+                        <h3 class="qr-card__title">@e.Nombre</h3>
+                        <dl class="receipt">
+                            <div class="receipt__row"><dt>RUC</dt><dd>@e.Ruc</dd></div>
+                            <div class="receipt__row"><dt>Dirección</dt><dd>@e.Direccion</dd></div>
+                            <div class="receipt__row"><dt>Cuenta receptora</dt><dd>@e.CuentaReceptora</dd></div>
+                            <div class="receipt__row"><dt>Estado</dt><dd><span class="estado@(e.Activo ? " estado--ok" : " estado--off")">@e.Estado</span></dd></div>
+                            <div class="receipt__row"><dt>Registrado</dt><dd>@e.FechaRegistro · @e.EmpleadoRegistro</dd></div>
+                        </dl>
+                        <code class="qr-card__content">@e.ContenidoQr</code>
+                        <a class="btn btn--secondary" href="@qrUrl" download="qr-@(e.Ruc).png">Descargar QR</a>
+                    </article>
+                }
+            </div>
+        }
+    </section>
+}

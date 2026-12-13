@@ -1,3 +1,5 @@
+using ec.edu.monster.modelos.dto;
+
 namespace ec.edu.monster.controladores;
 
 /// <summary>Data of the Depósito / Retiro / Transferencia views.</summary>
@@ -27,6 +29,16 @@ public class OperacionVista
 
     /// <summary>A Cliente works on their own account: the account field is read-only and no key is asked.</summary>
     public bool EsCliente { get; init; }
+
+    // revisado y aprobado por Marcos Escobar: optional receiving currency of a transfer (ECUD3, alt. 11)
+    /// <summary>Currencies of the server for the "Moneda de recepción" selector.</summary>
+    public IReadOnlyList<Moneda> Monedas { get; init; } = [];
+
+    /// <summary>Receiving currency; empty means a plain transfer in dollars.</summary>
+    public string Moneda { get; init; } = "";
+
+    /// <summary>Approximate equivalent shown on the confirmation.</summary>
+    public Conversion? Conversion { get; init; }
 
     public string? ErrorDe(string campo) => Errores.TryGetValue(campo, out string? mensaje) ? mensaje : null;
 

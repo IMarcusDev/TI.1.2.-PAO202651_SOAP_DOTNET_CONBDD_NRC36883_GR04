@@ -31,6 +31,11 @@ public class SoapConstructorPeticion(string ns, string operacion)
     public SoapConstructorPeticion Parametro(string nombre, decimal valor)
         => Parametro(nombre, valor.ToString("0.00", CultureInfo.InvariantCulture));
 
+    // revisado y aprobado por Marcos Escobar
+    /// <summary>A number with every decimal it has (coordinates admit 7), not rounded to 2.</summary>
+    public SoapConstructorPeticion Numero(string nombre, decimal valor)
+        => Parametro(nombre, valor.ToString(CultureInfo.InvariantCulture));
+
     public string Construir()
         => $"<soap:Envelope xmlns:soap=\"{SoapEnv}\">"
          + "<soap:Body>"

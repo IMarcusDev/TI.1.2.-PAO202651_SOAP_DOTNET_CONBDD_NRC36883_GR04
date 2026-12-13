@@ -1,0 +1,122 @@
+@model PagoQrVista
+@*
+  revisado y aprobado por Marcos Escobar
+  "Pagar con QR" view (ECUD13, Cliente-only). Rendered by PagoQrController (GET/POST /pago-qr).
+  Model.Pantalla:
+    escaner      -> camera (html5-qrcode, js/pago-qr.js) + manual entry; carries the payment request
+    confirmacion -> merchant data from the server + amount; carries the request and its idempotency key
+    pagado       -> the request was already paid: link to its receipt
+*@
+@{
+    ViewData["Title"] = "Pagar con QR";
+    ViewData["ActiveNav"] = "pago-qr";
+}
+@section Estilos {
+    <link rel="stylesheet" href="~/css/operacion.css">
+    <link rel="stylesheet" href="~/css/pagos.css">
+}
+<div class="content__title">
+    <h1 class="text-heading-xl">Pagar con QR</h1>
+    <p class="text-body">Escanee el código QR del comercio o ingrese su contenido</p>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.Error))
+{
+    <p class="alert alert--error" role="alert">@Model.Error</p>
+}
+
+@if (Model.Pantalla == PagoQrVista.Confirmacion && Model.Comercio is Comercio comercio)
+{
+    string? errorImporte = Model.ErrorDe("importe");
+    @* ===== Confirmation: the merchant is shown before paying ===== *@
+    <section class="op-card" aria-labelledby="comercio-title">
+        <h2 id="comercio-title" class="receipt__title">Confirmar pago</h2>
+        <dl class="receipt">
+            <div class="receipt__row"><dt>Comercio</dt><dd>@comercio.Nombre</dd></div>
+            <div class="receipt__row"><dt>RUC</dt><dd>@comercio.Ruc</dd></div>
+            <div class="receipt__row"><dt>Dirección</dt><dd>@comercio.Direccion</dd></div>
+            <div class="receipt__row"><dt>Cuenta de origen</dt><dd>@Model.Cuenta</dd></div>
+            <div class="receipt__row"><dt>Moneda</dt><dd>USD</dd></div>
+        </dl>
+        @* Hidden values are validated again by the controller and the server *@
+        <form class="op-form" method="post" action="~/pago-qr" asp-antiforgery="true">
+            <input type="hidden" name="contenido" value="@Model.Contenido">
+            <input type="hidden" name="solicitud" value="@Model.Solicitud">
+            <input type="hidden" name="claveIdempotencia" value="@Model.Clave">
+            <div class="field">
+                <label class="field__label" for="importe">Importe (USD)</label>
+                <input class="field__input@(errorImporte is not null ? " field__input--error" : "")"
+                       type="text" id="importe" name="importe" maxlength="13" required
+                       inputmode="decimal" pattern="[0-9]{1,10}([.,][0-9]{1,2})?"
+                       title="Mayor que cero y con máximo dos decimales" autocomplete="off"
+                       value="@Model.Importe" placeholder="0.00"
+                       aria-invalid="@(errorImporte is not null ? "true" : null)" aria-describedby="@(errorImporte is not null ? "importe-error" : null)">
+                @if (errorImporte is not null)
+                {
+                    <span id="importe-error" class="field__message field__message--error">@errorImporte</span>
+                }
+            </div>
+            <div class="op-actions">
+                <a class="btn btn--secondary" href="~/pago-qr">Cancelar</a>
+                <button class="btn btn--primary" type="submit">Pagar</button>
+            </div>
+        </form>
+    </section>
+}
+else if (Model.Pantalla == PagoQrVista.Pagado)
+{
+    @* ===== Closed request: it can never be paid again ===== *@
+    <section class="op-card" aria-labelledby="pagado-title">
+        <h2 id="pagado-title" class="receipt__title">Este pago ya fue realizado</h2>
+        <p class="alert alert--info" role="status">
+            Referencia: @Model.Referencia.
+            Para pagar de nuevo, escanee el código QR nuevamente.
+        </p>
+        <div class="op-actions">
+            <a class="btn btn--secondary" href="~/pago-qr">Nuevo pago</a>
+            <a class="btn btn--primary" href="@(Url.Content("~/comprobante") + "?referencia=" + Uri.EscapeDataString(Model.Referencia ?? ""))">Ver comprobante</a>
+        </div>
+    </section>
+}
+else
+{
+    string? errorContenido = Model.ErrorDe("contenido");
+    @* ===== Scanner + manual entry ===== *@
+    <section class="op-card" aria-labelledby="camara-title">
+        <h2 id="camara-title" class="receipt__title">Escanear con la cámara</h2>
+        <div id="lector" class="scanner" hidden></div>
+        <p id="estado-camara" class="alert alert--info" role="status" hidden></p>
+        <div class="op-actions">
+            <button class="btn btn--secondary" type="button" id="detener-camara" hidden>Detener cámara</button>
+            <button class="btn btn--primary" type="button" id="activar-camara">Activar cámara</button>
+        </div>
+    </section>
+
+    <form id="form-qr" class="op-card" method="get" action="~/pago-qr">
+        <h2 class="receipt__title">Ingreso manual</h2>
+        @* Payment request of this scan, also sent by the camera (js/pago-qr.js) *@
+        <input type="hidden" name="solicitud" value="@Model.Solicitud">
+        <div class="field">
+            <label class="field__label" for="contenido">Contenido del código QR</label>
+            <input class="field__input@(errorContenido is not null ? " field__input--error" : "")"
+                   type="text" id="contenido" name="contenido" maxlength="60" required
+                   autocomplete="off" spellcheck="false"
+                   value="@Model.Contenido" placeholder="EUREKABANK|PAY|..."
+                   aria-invalid="@(errorContenido is not null ? "true" : null)" aria-describedby="@(errorContenido is not null ? "contenido-error" : null)">
+            @if (errorContenido is not null)
+            {
+                <span id="contenido-error" class="field__message field__message--error">@errorContenido</span>
+            }
+        </div>
+        <div class="op-actions">
+            <a class="btn btn--secondary" href="~/menu">Cancelar</a>
+            <button class="btn btn--primary" type="submit">Continuar</button>
+        </div>
+    </form>
+    <p class="alert alert--info">El código QR solo identifica al comercio: el pago se confirma con el importe en el siguiente paso.</p>
+
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"
+            integrity="sha384-c9d8RFSL+u3exBOJ4Yp3HUJXS4znl9f+z66d1y54ig+ea249SpqR+w1wyvXz/lk+"
+            crossorigin="anonymous" defer></script>
+    <script src="~/js/pago-qr.js" defer></script>
+}

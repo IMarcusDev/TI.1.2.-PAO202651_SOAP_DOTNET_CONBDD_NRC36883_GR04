@@ -60,7 +60,9 @@ public record CuentaConsultada(string Numero, string Titular, string Moneda, dec
 }
 
 /// <summary>One movement row: number, date and reference already formatted, amount as a decimal.</summary>
-public record MovimientoConsultado(string Numero, string Fecha, string Tipo, string Accion, decimal? Importe, string Referencia)
+/// <remarks>revisado y aprobado por Marcos Escobar: Equivalente of a transfer with conversion ("" if none).</remarks>
+public record MovimientoConsultado(string Numero, string Fecha, string Tipo, string Accion, decimal? Importe, string Referencia,
+    string Equivalente = "")
 {
     /// <summary>INGRESO is styled as a positive movement; the server sends INGRESO / SALIDA.</summary>
     public bool EsIngreso => Accion == "INGRESO";

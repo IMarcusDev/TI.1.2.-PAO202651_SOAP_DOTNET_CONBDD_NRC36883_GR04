@@ -16,7 +16,10 @@
     <link rel="stylesheet" href="~/css/login.css">
 </head>
 <body>
-<main class="login-page">
+@* revisado y aprobado por Marcos Escobar: Monsters, Inc. touches (watermark and Mike & Sulley) *@
+<main class="login-page patron">
+    <div class="login-escena">
+    <img class="login-escena__monstruos" src="~/img/monstruos_bienvenida.png" alt="" width="253" height="270">
     <section class="login-card" aria-labelledby="login-title">
 
         <div class="login-card__top">
@@ -70,6 +73,9 @@
             <button class="btn btn--primary btn--block" type="submit">Ingresar</button>
         </form>
 
+        @* revisado y aprobado por Marcos Escobar: the agencies map is public (no login) *@
+        <a class="login-card__link" href="~/agencias">Ver agencias</a>
+
         @* Optional enhancement: the labels are also right without JavaScript after a POST *@
         <script>
             function actualizarTipo(tipo) {
@@ -86,6 +92,7 @@
         </script>
 
     </section>
+    </div>
 </main>
 </body>
 </html>

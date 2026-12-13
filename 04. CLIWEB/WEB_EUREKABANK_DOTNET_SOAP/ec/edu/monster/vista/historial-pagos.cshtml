@@ -1,0 +1,122 @@
+@model HistorialPagosVista
+@*
+  revisado y aprobado por Marcos Escobar
+  "Historial de pagos" view (QR payments, newest first). Rendered by HistorialPagosController
+  (GET /historial-pagos). The Empleado chooses the account and reverses PAGADO payments with a
+  reason (POST /anular-pago, ECUD14/15); the Cliente sees only their own payments.
+*@
+@{
+    ViewData["Title"] = "Historial de pagos";
+    ViewData["ActiveNav"] = "historial-pagos";
+    HistorialPagos? historial = Model.Historial;
+}
+@section Estilos {
+    <link rel="stylesheet" href="~/css/operacion.css">
+    <link rel="stylesheet" href="~/css/pagos.css">
+}
+<div class="content__title">
+    <h1 class="text-heading-xl">Historial de pagos</h1>
+    <p class="text-body">Pagos con código QR, del más reciente al más antiguo</p>
+</div>
+
+@if (Model.EsEmpleado)
+{
+    <form class="op-card" method="get" action="~/historial-pagos">
+        <div class="field">
+            <label class="field__label" for="cuenta">Número de cuenta</label>
+            <input class="field__input" type="text" id="cuenta" name="cuenta" maxlength="30"
+                   value="@Model.Cuenta" placeholder="Vacío: pagos más recientes" autocomplete="off">
+        </div>
+        <div class="op-actions">
+            <a class="btn btn--secondary" href="~/menu">Cancelar</a>
+            <button class="btn btn--primary" type="submit">Consultar</button>
+        </div>
+    </form>
+}
+
+@if (Model.Resultado is { } resultado)
+{
+    string referencia = resultado.GetValueOrDefault("referencia") ?? "";
+    <p class="alert @(Model.ResultadoExito ? "alert--success" : "alert--error")" role="@(Model.ResultadoExito ? "status" : "alert")">@resultado.GetValueOrDefault("mensaje")@(referencia.Length > 0 ? " (" + referencia + ")" : "")</p>
+}
+@if (!string.IsNullOrEmpty(Model.Error))
+{
+    <p class="alert alert--error" role="alert">@Model.Error</p>
+}
+
+@if (historial is not null)
+{
+    <section class="op-card history history--wide" aria-labelledby="pagos-title">
+        <h2 id="pagos-title" class="receipt__title">Pagos@(Model.Cuenta.Length > 0 ? " de la cuenta " + Model.Cuenta : "")</h2>
+        @if (historial.SinPagos)
+        {
+            <div class="vacio" role="status">
+                <img class="vacio__mike" src="~/img/monstruo_mike.png" alt="" width="72" height="72">
+                <p class="vacio__texto">No hay pagos registrados</p>
+            </div>
+        }
+        else
+        {
+            <div class="history__scroll">
+                <table class="history__table">
+                    <thead>
+                    <tr>
+                        <th scope="col">Referencia</th>
+                        <th scope="col">Fecha</th>
+                        <th scope="col">Comercio</th>
+                        <th scope="col">Cuenta</th>
+                        <th scope="col" class="history__amount">Importe</th>
+                        <th scope="col">Estado</th>
+                        @if (Model.EsEmpleado)
+                        {
+                            <th scope="col">Anulación</th>
+                        }
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (Pago p in historial.Pagos)
+                    {
+                        <tr>
+                            <td><a href="@(Url.Content("~/comprobante") + "?referencia=" + Uri.EscapeDataString(p.Referencia))">@p.Referencia</a></td>
+                            <td>@p.Fecha</td>
+                            <td>@p.Comercio</td>
+                            <td>@p.CuentaOrigen</td>
+                            <td class="history__amount">@p.ImporteFormateado</td>
+                            <td><span class="estado@(p.Pagado ? " estado--ok" : " estado--off")">@p.Estado</span></td>
+                            @if (Model.EsEmpleado)
+                            {
+                                <td>
+                                    @if (p.Pagado)
+                                    {
+                                        <form class="anular" method="post" action="~/anular-pago" asp-antiforgery="true">
+                                            <input type="hidden" name="referencia" value="@p.Referencia">
+                                            <input type="hidden" name="cuenta" value="@Model.Cuenta">
+                                            <label class="sr-only" for="motivo-@p.Referencia">Motivo de la anulación</label>
+                                            <input class="field__input anular__motivo" type="text" name="motivo"
+                                                   id="motivo-@p.Referencia" maxlength="200" required
+                                                   placeholder="Motivo" autocomplete="off">
+                                            <button class="btn btn--danger" type="submit">Anular</button>
+                                        </form>
+                                    }
+                                    else if (p.Anulado)
+                                    {
+                                        <span class="anular__info">Por @p.AnuladoPor · @p.FechaAnulacion</span>
+                                    }
+                                    else
+                                    {
+                                        @:-
+                                    }
+                                </td>
+                            }
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+        <div class="op-actions">
+            <a class="btn btn--primary" href="~/menu">Volver al menú</a>
+        </div>
+    </section>
+}

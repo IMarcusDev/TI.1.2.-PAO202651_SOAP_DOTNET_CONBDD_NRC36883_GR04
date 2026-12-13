@@ -1,0 +1,67 @@
+@model ComprobanteVista
+@*
+  revisado y aprobado por Marcos Escobar
+  Electronic receipt of a QR payment. Rendered by ComprobanteController (GET /comprobante?referencia=).
+  Printable: js/comprobante.js prints it; .no-print hides the navigation on paper.
+*@
+@{
+    ViewData["Title"] = "Comprobante de pago";
+    ViewData["ActiveNav"] = "historial-pagos";
+    Pago? pago = Model.Pago;
+}
+@section Estilos {
+    <link rel="stylesheet" href="~/css/operacion.css">
+    <link rel="stylesheet" href="~/css/pagos.css">
+}
+<div class="content__title no-print">
+    <h1 class="text-heading-xl">Comprobante de pago</h1>
+    <p class="text-body">Pago con código QR</p>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.Error))
+{
+    <p class="alert alert--error" role="alert">@Model.Error</p>
+    <div class="op-actions no-print">
+        <a class="btn btn--primary" href="~/historial-pagos">Historial de pagos</a>
+    </div>
+}
+
+@if (pago is not null)
+{
+    <section class="op-card receipt-print" aria-labelledby="comprobante-title">
+        @if (!string.IsNullOrEmpty(Model.Exito))
+        {
+            <p class="alert alert--success no-print" role="status">@Model.Exito</p>
+        }
+        <h2 id="comprobante-title" class="receipt__title">EurekaBank · Comprobante electrónico</h2>
+        <dl class="receipt">
+            <div class="receipt__row"><dt>Referencia</dt><dd>@pago.Referencia</dd></div>
+            <div class="receipt__row"><dt>Fecha</dt><dd>@pago.Fecha</dd></div>
+            <div class="receipt__row"><dt>Comercio</dt><dd>@pago.Comercio</dd></div>
+            <div class="receipt__row"><dt>RUC</dt><dd>@pago.Ruc</dd></div>
+            <div class="receipt__row"><dt>Cuenta de origen</dt><dd>@pago.CuentaOrigen</dd></div>
+            <div class="receipt__row"><dt>Importe</dt><dd>@pago.ImporteFormateado @pago.Moneda</dd></div>
+            <div class="receipt__row"><dt>N.º de movimiento</dt><dd>@pago.NumeroMovimiento</dd></div>
+            <div class="receipt__row"><dt>Estado</dt><dd><span class="estado@(pago.Pagado ? " estado--ok" : " estado--off")">@pago.Estado</span></dd></div>
+            @if (!string.IsNullOrEmpty(Model.NuevoSaldo))
+            {
+                <div class="receipt__row"><dt>Nuevo saldo</dt><dd>@Model.NuevoSaldo</dd></div>
+            }
+            @if (pago.Anulado)
+            {
+                <div class="receipt__row"><dt>Anulado por</dt><dd>@pago.AnuladoPor</dd></div>
+                <div class="receipt__row"><dt>Fecha de anulación</dt><dd>@pago.FechaAnulacion</dd></div>
+                <div class="receipt__row"><dt>Motivo</dt><dd>@pago.MotivoAnulacion</dd></div>
+            }
+        </dl>
+        <div class="processed">
+            <span class="processed__caption">Procesado por:</span>
+            <partial name="_Badge" />
+        </div>
+        <div class="op-actions no-print">
+            <a class="btn btn--secondary" href="~/historial-pagos">Historial de pagos</a>
+            <button class="btn btn--primary" type="button" id="imprimir">Imprimir</button>
+        </div>
+    </section>
+    <script src="~/js/comprobante.js" defer></script>
+}

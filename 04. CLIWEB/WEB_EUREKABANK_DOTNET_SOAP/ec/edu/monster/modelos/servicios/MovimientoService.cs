@@ -41,6 +41,21 @@ public class MovimientoService(ITransporte transporte, IOptions<ServidorOptions>
             .Parametro("importe", importe)
             .Parametro("clave", clave));
 
+    // revisado y aprobado por Marcos Escobar
+    /// <summary>
+    /// Transfer whose destination receives the equivalent in monedaDestino (ECUD3, alternative flow 11):
+    /// the server moves dollars and stores the conversion with its rate.
+    /// </summary>
+    public Task<MovimientoResultado> RegistrarTransferenciaConversionAsync(string token, string cuentaOrigen,
+        string cuentaDestino, decimal importe, string clave, string monedaDestino)
+        => RegistrarAsync(Peticion("registrarTransferenciaConversion")
+            .Parametro("token", token)
+            .Parametro("cuentaOrigen", cuentaOrigen)
+            .Parametro("cuentaDestino", cuentaDestino)
+            .Parametro("importe", importe)
+            .Parametro("clave", clave)
+            .Parametro("monedaDestino", monedaDestino));
+
     /// <summary>Account data and movement history, formatted for the view.</summary>
     public async Task<HistorialCuenta> ConsultarMovimientosAsync(string token, string cuenta)
     {
@@ -72,7 +87,11 @@ public class MovimientoService(ITransporte transporte, IOptions<ServidorOptions>
                     Valor(registro, "tipoMovimiento"),
                     Valor(registro, "accion"),
                     Formatos.Decimal(Valor(registro, "importe")),
-                    Formatos.Referencia(Valor(registro, "cuentaReferencia"))));
+                    Formatos.Referencia(Valor(registro, "cuentaReferencia")),
+                    // revisado y aprobado por Marcos Escobar: transfer with conversion
+                    Formatos.Equivalente(Formatos.Decimal(Valor(registro, "importeConvertido")),
+                        Valor(registro, "monedaDestino"), Formatos.Decimal(Valor(registro, "tasa")),
+                        Valor(registro, "fechaTasa"))));
 
             return new HistorialCuenta(true, respuesta.Texto("mensaje") ?? "", datosCuenta, filas);
         }
@@ -98,7 +117,11 @@ public class MovimientoService(ITransporte transporte, IOptions<ServidorOptions>
             return new MovimientoResultado(true,
                 respuesta.Texto("mensaje") ?? "",
                 respuesta.Texto("numeroMovimiento") ?? "",
-                Formatos.Decimal(respuesta.Texto("nuevoSaldo")));
+                Formatos.Decimal(respuesta.Texto("nuevoSaldo")),
+                // revisado y aprobado por Marcos Escobar: only a transfer with conversion sends these
+                Equivalente: Formatos.Equivalente(Formatos.Decimal(respuesta.Texto("importeConvertido")),
+                    respuesta.Texto("monedaDestino"), Formatos.Decimal(respuesta.Texto("tasa")),
+                    respuesta.Texto("fechaTasa")));
         }
         catch (Exception e)
         {

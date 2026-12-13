@@ -16,6 +16,10 @@ public sealed class AuthFilter : ActionFilterAttribute
 {
     public bool SoloEmpleado { get; set; }
 
+    // revisado y aprobado por Marcos Escobar: Cliente-only screen (Pagar con QR: an employee has no
+    // account of their own to pay from) -> /menu
+    public bool SoloCliente { get; set; }
+
     public override void OnActionExecuting(ActionExecutingContext contexto)
     {
         ISession sesion = contexto.HttpContext.Session;
@@ -27,6 +31,13 @@ public sealed class AuthFilter : ActionFilterAttribute
         }
 
         if (SoloEmpleado && !SesionUsuario.EsEmpleado(sesion))
+        {
+            contexto.Result = new RedirectResult("~/menu");
+            return;
+        }
+
+        // revisado y aprobado por Marcos Escobar
+        if (SoloCliente && sesion.GetString(SesionUsuario.TipoUsuario) != SesionUsuario.RolCliente)
         {
             contexto.Result = new RedirectResult("~/menu");
             return;

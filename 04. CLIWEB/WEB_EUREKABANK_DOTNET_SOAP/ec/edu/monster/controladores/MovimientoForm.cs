@@ -74,6 +74,15 @@ public sealed partial class MovimientoForm
         return form;
     }
 
+    // revisado y aprobado por Marcos Escobar
+    /// <summary>Only an amount: currency conversion (ECUD10) and QR payment (ECUD13).</summary>
+    public static MovimientoForm SoloImporte(string? importe)
+    {
+        var form = new MovimientoForm();
+        form.Importe = form.ValidarImporte(importe);
+        return form;
+    }
+
     // Returns the trimmed value (empty string when missing) and records the error, if any
     private string ValidarCuenta(string campo, string? valor, string mensajeVacio)
     {

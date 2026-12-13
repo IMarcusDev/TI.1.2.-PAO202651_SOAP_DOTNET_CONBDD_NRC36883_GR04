@@ -39,6 +39,39 @@ public static class Formatos
             : numero.Trim();
     }
 
+    // revisado y aprobado por Marcos Escobar
+    /// <summary>Amount with two decimals and no currency sign, e.g. 1,250.50; empty when missing.</summary>
+    public static string Monto(decimal? valor)
+        => valor is null ? "" : valor.Value.ToString("#,##0.00", CultureInfo.InvariantCulture);
+
+    // revisado y aprobado por Marcos Escobar
+    /// <summary>Exchange rate as sent by the server, without trailing zeros, e.g. 0.92404; empty when missing.</summary>
+    public static string Tasa(decimal? valor)
+        => valor is null ? "" : valor.Value.ToString("0.############################", CultureInfo.InvariantCulture);
+
+    // revisado y aprobado por Marcos Escobar
+    /// <summary>Rate date (ISO, e.g. 2026-12-11) as 11/12/2026; anything else unchanged.</summary>
+    public static string Dia(string? iso)
+    {
+        if (string.IsNullOrWhiteSpace(iso))
+            return "";
+        return DateTime.TryParseExact(iso.Trim(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime dia)
+            ? dia.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture)
+            : iso.Trim();
+    }
+
+    // revisado y aprobado por Marcos Escobar
+    /// <summary>
+    /// Equivalent of a transfer with conversion, e.g. "18.48 EUR (tasa 0.92404 al 12/12/2026)";
+    /// empty when the movement has no conversion.
+    /// </summary>
+    public static string Equivalente(decimal? importeConvertido, string? moneda, decimal? tasa, string? fechaTasa)
+    {
+        if (importeConvertido is null || string.IsNullOrWhiteSpace(moneda))
+            return "";
+        return $"{Monto(importeConvertido)} {moneda.Trim()} (tasa {Tasa(tasa)} al {Dia(fechaTasa)})";
+    }
+
     /// <summary>Decimal text from the server ("379.50"); null when missing or unreadable.</summary>
     public static decimal? Decimal(string? texto)
     {

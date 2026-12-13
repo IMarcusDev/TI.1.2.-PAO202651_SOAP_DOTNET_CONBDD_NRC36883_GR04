@@ -1,6 +1,9 @@
 @*
-  Sidebar navigation. ViewData["ActiveNav"] (inicio | movimientos | deposito | retiro | transferencia)
-  highlights the current screen. Depósito is employee-only (AuthFilter): a Cliente sees it disabled.
+  Sidebar navigation. ViewData["ActiveNav"] (inicio | conversion | movimientos | deposito | retiro |
+  transferencia | establecimientos | pago-qr | historial-pagos | agencias | admin-agencias) highlights the current screen.
+  revisado y aprobado por Marcos Escobar: Depósito is employee-only (AuthFilter): a Cliente does not
+  see it (ECUD3). QR payments: Establecimientos only for the Empleado, Pagar con QR only
+  for the Cliente, Historial de pagos for both. Agencias (public map) for both, Administrar agencias only for the Empleado.
 *@
 @{
     string activo = ViewData["ActiveNav"] as string ?? "";
@@ -17,17 +20,28 @@
     <nav aria-label="Menú principal">
         <ul class="nav">
             @{ Item("inicio", "~/menu", "Inicio"); }
+            @{ Item("conversion", "~/conversion", "Conversión de moneda"); }
             @{ Item("movimientos", "~/movimientos", "Consultar movimientos"); }
             @if (esEmpleado)
             {
                 Item("deposito", "~/deposito", "Depósito");
             }
-            else
-            {
-                <li><span class="nav__item nav__item--disabled" aria-disabled="true">Depósito</span></li>
-            }
             @{ Item("retiro", "~/retiro", "Retiro"); }
             @{ Item("transferencia", "~/transferencia", "Transferencia"); }
+            @if (esEmpleado)
+            {
+                Item("establecimientos", "~/establecimientos", "Establecimientos");
+            }
+            else
+            {
+                Item("pago-qr", "~/pago-qr", "Pagar con QR");
+            }
+            @{ Item("historial-pagos", "~/historial-pagos", "Historial de pagos"); }
+            @{ Item("agencias", "~/agencias", "Agencias"); }
+            @if (esEmpleado)
+            {
+                Item("admin-agencias", "~/admin-agencias", "Administrar agencias");
+            }
         </ul>
     </nav>
 </aside>

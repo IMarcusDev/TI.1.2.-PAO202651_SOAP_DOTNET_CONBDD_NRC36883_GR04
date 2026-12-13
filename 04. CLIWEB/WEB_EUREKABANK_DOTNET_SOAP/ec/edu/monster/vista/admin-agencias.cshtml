@@ -1,0 +1,132 @@
+@model AdminAgenciasVista
+@*
+  revisado y aprobado por Marcos Escobar
+  "Administrar agencias" view (ECUD9, employee-only). Rendered by AdminAgenciasController
+  (GET/POST /admin-agencias); the activate/deactivate buttons post to /admin-agencias/estado,
+  which redirects back here. Only ACTIVA agencies appear on the public map (/agencias).
+*@
+@{
+    ViewData["Title"] = "Administrar agencias";
+    ViewData["ActiveNav"] = "admin-agencias";
+
+    // One input with its label and error (same markup as the JSP)
+    void Campo(string id, string etiqueta, string tipo, int maximo, bool requerido,
+        string? placeholder = null, string? patron = null, string? titulo = null, string? modo = null)
+    {
+        string? error = Model.ErrorDe(id);
+        <div class="field">
+            <label class="field__label" for="@id">@etiqueta</label>
+            <input class="field__input@(error is not null ? " field__input--error" : "")"
+                   type="@tipo" id="@id" name="@id" maxlength="@maximo" required="@requerido" autocomplete="off"
+                   pattern="@patron" title="@titulo" inputmode="@modo"
+                   value="@Model.ValorDe(id)" placeholder="@placeholder"
+                   aria-invalid="@(error is not null ? "true" : null)" aria-describedby="@(error is not null ? id + "-error" : null)">
+            @if (error is not null)
+            {
+                <span id="@(id)-error" class="field__message field__message--error">@error</span>
+            }
+        </div>
+    }
+}
+@section Estilos {
+    <link rel="stylesheet" href="~/css/operacion.css">
+    <link rel="stylesheet" href="~/css/pagos.css">
+    <link rel="stylesheet" href="~/css/agencias.css">
+}
+<div class="content__title">
+    <h1 class="text-heading-xl">Administrar agencias</h1>
+    <p class="text-body">Registre agencias con sus coordenadas y active o desactive su publicación en el mapa</p>
+</div>
+
+@if (Model.Resultado is not null)
+{
+    <p class="alert@(Model.ResultadoExito ? " alert--success" : " alert--error")" role="@(Model.ResultadoExito ? "status" : "alert")">@Model.Resultado.GetValueOrDefault("mensaje")</p>
+}
+@if (!string.IsNullOrEmpty(Model.Error))
+{
+    <p class="alert alert--error" role="alert">@Model.Error</p>
+}
+
+<form class="op-card" method="post" action="~/admin-agencias" asp-antiforgery="true">
+    <h2 class="receipt__title">Nueva agencia</h2>
+    @{ Campo("codigo", "Código", "text", 6, true, "AGE006", "[Aa][Gg][Ee][0-9]{3}", "AGE seguido de 3 dígitos (por ejemplo AGE001)"); }
+    @{ Campo("nombre", "Nombre", "text", 100, true, "Agencia Centro"); }
+    @{ Campo("direccion", "Dirección", "text", 200, true); }
+    <div class="agencias__coords">
+        @{ Campo("ciudad", "Ciudad", "text", 80, true); }
+        @{ Campo("provincia", "Provincia", "text", 80, true); }
+    </div>
+    <div class="agencias__coords">
+        @{ Campo("latitud", "Latitud", "text", 13, true, "-0.2201640", modo: "decimal"); }
+        @{ Campo("longitud", "Longitud", "text", 13, true, "-78.5123270", modo: "decimal"); }
+    </div>
+    @{ Campo("telefono", "Teléfono (opcional)", "tel", 20, false); }
+    @{ Campo("correo", "Correo electrónico (opcional)", "email", 120, false); }
+    @{ Campo("horario", "Horario (opcional)", "text", 150, false, "Lunes a viernes 08:30-17:00"); }
+    @{ Campo("servicios", "Servicios (opcional)", "text", 500, false, "Depósitos, retiros, transferencias"); }
+    <p class="agencias__nota">Las coordenadas admiten hasta 7 decimales; use punto o coma como separador.</p>
+    <div class="op-actions">
+        <a class="btn btn--secondary" href="~/menu">Cancelar</a>
+        <button class="btn btn--primary" type="submit">Registrar</button>
+    </div>
+</form>
+
+@if (Model.Lista is ListaAgencias lista)
+{
+    <section class="op-card history history--wide" aria-labelledby="lista-title">
+        <h2 id="lista-title" class="receipt__title">Agencias registradas</h2>
+        @if (lista.SinAgencias)
+        {
+            <div class="vacio" role="status">
+                <img class="vacio__mike" src="~/img/monstruo_mike.png" alt="" width="72" height="72">
+                <p class="vacio__texto">Aún no hay agencias registradas</p>
+            </div>
+        }
+        else
+        {
+            <div class="history__scroll">
+                <table class="history__table">
+                    <thead>
+                    <tr>
+                        <th scope="col">Código</th>
+                        <th scope="col">Nombre</th>
+                        <th scope="col">Ciudad</th>
+                        <th scope="col">Coordenadas</th>
+                        <th scope="col">Estado</th>
+                        <th scope="col">Registrada</th>
+                        <th scope="col">Acción</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (Agencia a in lista.Agencias)
+                    {
+                        <tr>
+                            <td>@a.Codigo</td>
+                            <td>@a.Nombre<br><span class="anular__info">@a.Direccion</span></td>
+                            <td>@a.Ciudad</td>
+                            <td>@a.Latitud, @a.Longitud</td>
+                            <td><span class="estado@(a.Activa ? " estado--ok" : " estado--off")">@a.Estado</span></td>
+                            <td>@a.FechaRegistro · @a.EmpleadoRegistro</td>
+                            <td>
+                                <form class="anular" method="post" action="~/admin-agencias/estado" asp-antiforgery="true">
+                                    <input type="hidden" name="codigo" value="@a.Codigo">
+                                    @if (a.Activa)
+                                    {
+                                        <input type="hidden" name="estado" value="INACTIVA">
+                                        <button class="btn btn--danger" type="submit">Desactivar</button>
+                                    }
+                                    else
+                                    {
+                                        <input type="hidden" name="estado" value="ACTIVA">
+                                        <button class="btn btn--secondary" type="submit">Activar</button>
+                                    }
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+}

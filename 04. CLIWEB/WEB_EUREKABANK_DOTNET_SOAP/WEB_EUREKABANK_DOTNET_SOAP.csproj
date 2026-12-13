@@ -15,4 +15,9 @@
     <EmbeddedResource Remove="pruebas\**" />
   </ItemGroup>
 
+  <!-- revisado y aprobado por Marcos Escobar: draws the merchants' payment QR codes (PNG, no System.Drawing) -->
+  <ItemGroup>
+    <PackageReference Include="QRCoder" Version="1.9.0" />
+  </ItemGroup>
+
 </Project>

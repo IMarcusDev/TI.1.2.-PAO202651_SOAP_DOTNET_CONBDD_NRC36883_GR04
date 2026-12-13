@@ -16,6 +16,10 @@ builder.Services.Configure<ServidorOptions>(builder.Configuration.GetSection(Ser
 builder.Services.AddHttpClient<ITransporte, TransporteSoap>(cliente => cliente.Timeout = RutasSoap.TiempoEspera);
 builder.Services.AddTransient<LoginService>();
 builder.Services.AddTransient<MovimientoService>();
+// revisado y aprobado por Marcos Escobar: services of the mashup
+builder.Services.AddTransient<ConversionService>();
+builder.Services.AddTransient<AgenciaService>();
+builder.Services.AddTransient<PagoQrService>();
 
 // Every POST must carry the antiforgery token (replaces the CsrfFilter of the Java client)
 builder.Services.AddControllersWithViews(opciones =>

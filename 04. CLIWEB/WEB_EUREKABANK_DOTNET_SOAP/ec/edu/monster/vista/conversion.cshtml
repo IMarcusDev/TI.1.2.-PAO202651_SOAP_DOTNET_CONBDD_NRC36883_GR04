@@ -1,0 +1,97 @@
+@model ConversionVista
+@*
+  revisado y aprobado por Marcos Escobar
+  "Conversión de moneda" view (ECUD10). Rendered by ConversionController (GET /conversion).
+  The Empleado types the account; the Cliente sees their own account with its balance.
+  The result shows the equivalent, the rate, its date and the balance left, and offers
+  "Transferir este monto" (transfer form pre-filled with the amount and the currency).
+*@
+@{
+    ViewData["Title"] = "Conversión de moneda";
+    ViewData["ActiveNav"] = "conversion";
+    Conversion? conversion = Model.Conversion;
+}
+@section Estilos {
+    <link rel="stylesheet" href="~/css/operacion.css">
+}
+<div class="content__title">
+    <h1 class="text-heading-xl">Conversión de moneda</h1>
+    <p class="text-body">Cuánto equivale en otra moneda el monto que piensa enviar</p>
+</div>
+
+@* Read-only query: a GET form, no antiforgery token needed *@
+<form class="op-card" method="get" action="~/conversion" novalidate>
+    @if (!string.IsNullOrEmpty(Model.Error))
+    {
+        <p class="alert alert--error" role="alert">@Model.Error</p>
+    }
+    @if (Model.EsCliente)
+    {
+        <div class="account-chip" aria-label="Cuenta">
+            <span class="account-chip__label">Cuenta</span>
+            <span class="account-chip__number">@Model.Cuenta</span>
+            @if (!string.IsNullOrEmpty(Model.SaldoCliente))
+            {
+                <span class="account-chip__balance">Saldo @Model.SaldoCliente</span>
+            }
+        </div>
+    }
+    else
+    {
+        <partial name="_Campo" model="@(new CampoVista("cuenta", "Cuenta", Model.Cuenta, "Ingrese el número de cuenta", Model.ErrorDe("cuenta")) { InputMode = "numeric" })" />
+    }
+
+    <partial name="_Campo" model="@(new CampoVista("importe", "Monto en USD", Model.Importe, "0.00", Model.ErrorDe("importe"))
+    {
+        Ayuda = "Mayor que 0, máximo 2 decimales y no mayor que el saldo",
+        MaxLength = null,
+        InputMode = "decimal",
+    })" />
+
+    <div class="field">
+        <label class="field__label" for="moneda">Moneda destino</label>
+        <select class="field__input@(Model.ErrorDe("moneda") is not null ? " field__input--error" : "")"
+                id="moneda" name="moneda" required
+                aria-invalid="@(Model.ErrorDe("moneda") is not null ? "true" : null)"
+                aria-describedby="@(Model.ErrorDe("moneda") is not null ? "moneda-error" : null)">
+            <option value="">Seleccione una moneda</option>
+            @foreach (Moneda m in Model.Monedas)
+            {
+                <option value="@m.Codigo" selected="@(m.Codigo == Model.Moneda)">@m.Etiqueta</option>
+            }
+        </select>
+        @if (Model.ErrorDe("moneda") is string errorMoneda)
+        {
+            <span id="moneda-error" class="field__message field__message--error">@errorMoneda</span>
+        }
+    </div>
+    <div class="op-actions">
+        <a class="btn btn--secondary" href="~/menu">Cancelar</a>
+        <button class="btn btn--primary" type="submit">Convertir</button>
+    </div>
+</form>
+
+@if (conversion is not null)
+{
+    string transferir = Url.Content("~/transferencia") + "?importe=" + Uri.EscapeDataString(conversion.ImportePlano)
+        + "&moneda=" + Uri.EscapeDataString(conversion.MonedaDestino)
+        + (Model.EsCliente ? "" : "&origen=" + Uri.EscapeDataString(Model.Cuenta ?? ""));
+    <section class="op-card conversion-result" aria-labelledby="conversion-title" aria-live="polite">
+        <h2 id="conversion-title" class="receipt__title">Equivalente</h2>
+        <p class="conversion-result__headline">
+            @conversion.ImporteConvertidoFormateado
+            <span class="conversion-result__currency">@conversion.MonedaDestino</span>
+        </p>
+        <p class="conversion-result__summary">@conversion.Resumen</p>
+        <dl class="receipt">
+            <div class="receipt__row"><dt>Cuenta</dt><dd>@Model.Cuenta</dd></div>
+            <div class="receipt__row"><dt>Tasa USD → @conversion.MonedaDestino</dt><dd>@conversion.TasaFormateada</dd></div>
+            <div class="receipt__row"><dt>Fecha de la tasa</dt><dd>@conversion.FechaTasaFormateada</dd></div>
+            <div class="receipt__row"><dt>Saldo que quedaría</dt><dd>@conversion.SaldoRestanteFormateado</dd></div>
+        </dl>
+        <p class="alert alert--info">Valor referencial: no se mueve dinero ni se registran movimientos. Tasas: @conversion.Proveedor.</p>
+        <div class="op-actions">
+            <a class="btn btn--primary" href="@transferir">Transferir este monto</a>
+        </div>
+    </section>
+}

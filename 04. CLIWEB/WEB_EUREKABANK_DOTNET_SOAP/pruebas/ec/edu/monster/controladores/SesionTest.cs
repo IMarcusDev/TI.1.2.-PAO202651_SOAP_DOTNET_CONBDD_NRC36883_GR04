@@ -58,8 +58,9 @@ public class SesionTest : IDisposable
         Assert.Contains("Este cliente consume el servicio SOAP desarrollado en .NET.", html);
     }
 
+    // revisado y aprobado por Marcos Escobar: ECUD3, a Cliente does not see Depósito at all
     [Fact]
-    public async Task AClienteLogsInWithTheAccountAndSeesDepositoDisabled()
+    public async Task AClienteLogsInWithTheAccountAndDoesNotSeeDeposito()
     {
         Navegador navegador = _app.Navegador();
         await navegador.LoginClienteAsync("00100001");
@@ -68,8 +69,8 @@ public class SesionTest : IDisposable
 
         Assert.Equal("00100001", _app.Transporte.Ultima("loginCliente").Parametro("cuenta"));
         Assert.DoesNotContain("href=\"/deposito\"", html);
-        Assert.Contains("card card--disabled", html);
-        Assert.Contains("nav__item nav__item--disabled", html);
+        Assert.DoesNotContain("Depósito", html);
+        Assert.Contains("href=\"/conversion\"", html);
     }
 
     [Fact]

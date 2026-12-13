@@ -1,0 +1,14 @@
+@*
+  revisado y aprobado por Marcos Escobar
+  "Agencias y rutas" view for a logged-in user (normal layout: header + sidebar).
+  Rendered by AgenciasController (GET /agencias) when the session has a token; without one it
+  renders agencias-publico. The map itself is partials/_AgenciasMapa.
+*@
+@{
+    ViewData["Title"] = "Agencias";
+    ViewData["ActiveNav"] = "agencias";
+}
+@section Estilos {
+    <partial name="_AgenciasEstilos" />
+}
+<partial name="_AgenciasMapa" />

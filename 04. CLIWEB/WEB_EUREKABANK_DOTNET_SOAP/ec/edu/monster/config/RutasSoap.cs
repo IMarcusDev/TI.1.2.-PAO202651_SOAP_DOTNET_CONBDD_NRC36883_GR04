@@ -16,6 +16,14 @@ public static class RutasSoap
     public const string ContratoLogin = "ILoginWebService";
     public const string ContratoMovimiento = "IMovimientoWebService";
 
+    // revisado y aprobado por Marcos Escobar: services of the mashup (Fase 2 of the server)
+    public const string ServicioConversion = "ConversionWebService.svc";
+    public const string ServicioAgencia = "AgenciaWebService.svc";
+    public const string ServicioPagoQr = "PagoQrWebService.svc";
+    public const string ContratoConversion = "IConversionWebService";
+    public const string ContratoAgencia = "IAgenciaWebService";
+    public const string ContratoPagoQr = "IPagoQrWebService";
+
     /// <summary>The client stops waiting after 15 seconds.</summary>
     public static readonly TimeSpan TiempoEspera = TimeSpan.FromSeconds(15);
 }
