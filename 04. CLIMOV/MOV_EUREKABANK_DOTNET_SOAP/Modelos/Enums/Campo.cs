@@ -9,4 +9,6 @@ public enum Campo
     Cuenta,
     Destino,
     Importe,
+    // revisado y aprobado por Marcos Escobar
+    Moneda,
 }

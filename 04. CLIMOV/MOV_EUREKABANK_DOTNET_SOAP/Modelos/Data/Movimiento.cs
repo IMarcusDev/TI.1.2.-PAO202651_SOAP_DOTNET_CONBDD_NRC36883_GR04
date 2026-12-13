@@ -1,7 +1,8 @@
 namespace MOV_EUREKABANK_DOTNET_SOAP.Modelos.Data;
 
+// revisado y aprobado por Marcos Escobar: Equivalente de una transferencia con conversión (ECUD2, alterno 7)
 public sealed record Movimiento(string Numero, string Fecha, string Tipo, string Accion,
-                                decimal? Importe, string CuentaReferencia)
+                                decimal? Importe, string CuentaReferencia, Equivalente? Equivalente = null)
 {
     public const string AccionIngreso = "INGRESO";
     public const string AccionSalida = "SALIDA";

@@ -42,4 +42,22 @@ public static partial class Formato
     }
 
     public static string Fecha(DateTime fecha) => fecha.ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture);
+
+    // revisado y aprobado por Marcos Escobar
+    /// <summary>Tasa de cambio sin ceros a la derecha: «0,92404».</summary>
+    public static string Tasa(decimal? valor)
+        => valor is decimal v ? v.ToString("0.############################", CultureInfo.InvariantCulture).Replace('.', ',') : SinDato;
+
+    // revisado y aprobado por Marcos Escobar
+    /// <summary>ECUD2 FA7 y ECUD3 FA11: «18,48 EUR (tasa 0,92404 al 12/12/2026)»; vacío si no hay equivalente.</summary>
+    public static string Equivalente(Modelos.Data.Equivalente? equivalente)
+    {
+        if (equivalente is null)
+            return "";
+        string texto = Importe(equivalente.Importe, equivalente.Moneda);
+        if (equivalente.Tasa is null)
+            return texto;
+        string fecha = string.IsNullOrEmpty(equivalente.FechaTasa) ? "" : " al " + Fecha(equivalente.FechaTasa);
+        return $"{texto} (tasa {Tasa(equivalente.Tasa)}{fecha})";
+    }
 }

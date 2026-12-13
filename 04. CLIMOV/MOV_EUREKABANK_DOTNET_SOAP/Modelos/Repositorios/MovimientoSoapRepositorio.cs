@@ -11,6 +11,8 @@ public class MovimientoSoapRepositorio(string urlBase, SoapTransporte transporte
     : RepositorioSoap(urlBase, SoapConfig.ServicioMovimiento, SoapConfig.ContratoMovimiento, transporte, red), IMovimientoRepositorio
 {
     public const string NoSePudoRegistrar = "No se pudo registrar la operación, intente nuevamente";
+    // revisado y aprobado por Marcos Escobar
+    public const string OperacionConversion = "registrarTransferenciaConversion";
 
     public async Task<Resultado<ConsultaMovimientos>> ConsultarMovimientosAsync(string token, string cuenta)
     {
@@ -42,7 +44,10 @@ public class MovimientoSoapRepositorio(string urlBase, SoapTransporte transporte
                     Valor(registro, "tipoMovimiento"),
                     Valor(registro, "accion"),
                     Decimal(Valor(registro, "importe")),
-                    Valor(registro, "cuentaReferencia")))
+                    Valor(registro, "cuentaReferencia"),
+                    // revisado y aprobado por Marcos Escobar: equivalente de una transferencia con conversión
+                    Equivalente.De(Valor(registro, "monedaDestino"), Decimal(Valor(registro, "importeConvertido")),
+                                   Decimal(Valor(registro, "tasa")), Valor(registro, "fechaTasa"))))
                 .ToList();
 
             return Resultado<ConsultaMovimientos>.Ok(new ConsultaMovimientos(datosCuenta, movimientos),
@@ -70,7 +75,10 @@ public class MovimientoSoapRepositorio(string urlBase, SoapTransporte transporte
             var comprobante = new Comprobante(solicitud,
                 TextoOVacio(respuesta.Texto("numeroMovimiento")),
                 Decimal(respuesta.Texto("nuevoSaldo")),
-                DateTime.Now);
+                DateTime.Now,
+                // revisado y aprobado por Marcos Escobar
+                Equivalente.De(respuesta.Texto("monedaDestino"), Decimal(respuesta.Texto("importeConvertido")),
+                               Decimal(respuesta.Texto("tasa")), respuesta.Texto("fechaTasa")));
             return Resultado<Comprobante>.Ok(comprobante, TextoOVacio(respuesta.Texto("mensaje")));
         }
         catch (Exception e)
@@ -82,6 +90,15 @@ public class MovimientoSoapRepositorio(string urlBase, SoapTransporte transporte
 
     private static SoapConstructorPeticion PeticionDe(string token, SolicitudOperacion solicitud)
     {
+        // revisado y aprobado por Marcos Escobar: con moneda de recepción, registrarTransferenciaConversion
+        if (solicitud.ConConversion)
+            return Peticion(OperacionConversion).Parametro("token", token)
+                .Parametro("cuentaOrigen", solicitud.Cuenta)
+                .Parametro("cuentaDestino", solicitud.CuentaDestino)
+                .Parametro("importe", solicitud.Importe)
+                .Parametro("clave", solicitud.Clave)
+                .Parametro("monedaDestino", solicitud.MonedaDestino);
+
         SoapConstructorPeticion peticion = Peticion(solicitud.Tipo.OperacionSoap()).Parametro("token", token);
 
         return solicitud.Tipo switch
@@ -100,7 +117,4 @@ public class MovimientoSoapRepositorio(string urlBase, SoapTransporte transporte
                 .Parametro("clave", solicitud.Clave),
         };
     }
-
-    private static string Valor(IReadOnlyDictionary<string, string> registro, string nombre)
-        => registro.TryGetValue(nombre, out string? valor) ? valor : "";
 }

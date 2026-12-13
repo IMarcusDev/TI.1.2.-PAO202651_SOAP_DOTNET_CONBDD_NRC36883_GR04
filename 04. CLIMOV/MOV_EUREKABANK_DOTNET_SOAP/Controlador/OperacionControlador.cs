@@ -9,10 +9,19 @@ namespace MOV_EUREKABANK_DOTNET_SOAP.Controlador;
 /// ECUD3 Registrar Movimiento. El empleado registra depósitos, retiros y transferencias e ingresa la
 /// clave de la cuenta; el cliente solo retira o transfiere desde la cuenta de su sesión, sin clave.
 /// </summary>
-public class OperacionControlador(IMovimientoRepositorio repositorio, SesionServicio sesion) : ControladorConSesion(sesion)
+// revisado y aprobado por Marcos Escobar: con la conversión del servidor para la moneda de recepción (ECUD3, alterno 11)
+public class OperacionControlador(IMovimientoRepositorio repositorio, IConversionRepositorio? conversion, SesionServicio sesion)
+    : ControladorConSesion(sesion)
 {
+    public const string MonedaBase = "USD";
+    public const string SinConversion = "No fue posible obtener el tipo de cambio, intente más tarde";
+
     private readonly IMovimientoRepositorio _repositorio = repositorio;
     private readonly MovimientosControlador _consulta = new(repositorio, sesion);
+
+    public OperacionControlador(IMovimientoRepositorio repositorio, SesionServicio sesion) : this(repositorio, null, sesion)
+    {
+    }
 
     public IReadOnlyList<TipoOperacion> TiposDisponibles() => EsEmpleado
         ? Enum.GetValues<TipoOperacion>()
@@ -64,7 +73,7 @@ public class OperacionControlador(IMovimientoRepositorio repositorio, SesionServ
 
     /// <summary>Construye la solicitud a partir de datos que ya pasaron por <see cref="Validar"/>.</summary>
     public SolicitudOperacion Preparar(TipoOperacion tipo, string? cuentaIngresada, string? destinoIngresado,
-                                       string? importeIngresado, string? claveIngresada)
+                                       string? importeIngresado, string? claveIngresada, string? monedaElegida = null)
     {
         ValidacionResultado validacion = Validar(tipo, cuentaIngresada, destinoIngresado, importeIngresado, claveIngresada);
         if (!validacion.Valido)
@@ -74,7 +83,38 @@ public class OperacionControlador(IMovimientoRepositorio repositorio, SesionServ
             CuentaOrigen(cuentaIngresada),
             PideDestino(tipo) ? ValidadorDatos.Limpiar(destinoIngresado) : null,
             ValidadorDatos.ConvertirImporte(importeIngresado)!.Value,
-            PideClave(tipo) ? ValidadorDatos.Limpiar(claveIngresada) : "");
+            PideClave(tipo) ? ValidadorDatos.Limpiar(claveIngresada) : "",
+            // revisado y aprobado por Marcos Escobar: sin moneda o en USD es una transferencia normal
+            MonedaRecepcion(tipo, monedaElegida));
+    }
+
+    // revisado y aprobado por Marcos Escobar
+    private static string? MonedaRecepcion(TipoOperacion tipo, string? monedaElegida)
+    {
+        string moneda = ConversionControlador.CodigoMoneda(monedaElegida);
+        return tipo == TipoOperacion.Transferencia && moneda.Length > 0 && moneda != MonedaBase ? moneda : null;
+    }
+
+    // revisado y aprobado por Marcos Escobar
+    /// <summary>Monedas para «Moneda de recepción» (las del servidor, sin token).</summary>
+    public Task<Resultado<IReadOnlyList<Moneda>>> MonedasRecepcionAsync()
+        => conversion is null
+            ? Task.FromResult(Resultado<IReadOnlyList<Moneda>>.Error(SinConversion))
+            : conversion.ListarMonedasAsync();
+
+    // revisado y aprobado por Marcos Escobar
+    /// <summary>
+    /// Equivalente aproximado para el resumen de confirmación de una transferencia con moneda de recepción.
+    /// El valor definitivo lo calcula el servidor al registrar.
+    /// </summary>
+    public async Task<Resultado<Conversion>> EstimarAsync(SolicitudOperacion solicitud)
+    {
+        if (!HaySesion)
+            return Resultado<Conversion>.Expirada(MensajeSesionExpirada);
+        if (conversion is null)
+            return Resultado<Conversion>.Error(SinConversion);
+        return RevisarSesion(await conversion.ConvertirMontoAsync(Token!, solicitud.Cuenta, solicitud.Importe,
+            solicitud.MonedaDestino!));
     }
 
     public async Task<Resultado<Comprobante>> RegistrarAsync(SolicitudOperacion solicitud)

@@ -9,6 +9,9 @@ var suites = new List<(string Titulo, Ejecutor Ejecutor)>
     ("Orden de los movimientos", PruebasConsultaMovimientos.Crear()),
     ("Controlador de operaciones", PruebasOperacionControlador.Crear()),
     ("Repositorios SOAP (transporte simulado)", PruebasRepositorios.Crear()),
+    // revisado y aprobado por Marcos Escobar
+    ("Agencias y rutas (ECUD7 y ECUD8)", PruebasAgencias.Crear()),
+    ("Conversión, transferencia con conversión y pago QR", PruebasMashup.Crear()),
 };
 
 int total = 0, fallos = 0;

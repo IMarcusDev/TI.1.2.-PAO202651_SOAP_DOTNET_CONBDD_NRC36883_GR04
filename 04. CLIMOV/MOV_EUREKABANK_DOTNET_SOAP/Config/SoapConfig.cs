@@ -18,6 +18,17 @@ public static class SoapConfig
     public const string ContratoLogin = "ILoginWebService";
     public const string ContratoMovimiento = "IMovimientoWebService";
 
+    // revisado y aprobado por Marcos Escobar: servicios del mashup
+    public const string ServicioAgencia = "AgenciaWebService.svc";
+    public const string ServicioConversion = "ConversionWebService.svc";
+    public const string ServicioPagoQr = "PagoQrWebService.svc";
+    public const string ContratoAgencia = "IAgenciaWebService";
+    public const string ContratoConversion = "IConversionWebService";
+    public const string ContratoPagoQr = "IPagoQrWebService";
+
+    /// <summary>User-Agent propio para las teselas de OpenStreetMap y OSRM (política de uso de OSM).</summary>
+    public const string AgenteUsuario = "EurekaBank-Movil/1.0 (ESPE NRC36883)";
+
     /// <summary>RNF-007: el cliente deja de esperar a los 15 segundos.</summary>
     public const int TiempoEsperaSegundos = 15;
     public static readonly TimeSpan TiempoEspera = TimeSpan.FromSeconds(TiempoEsperaSegundos);

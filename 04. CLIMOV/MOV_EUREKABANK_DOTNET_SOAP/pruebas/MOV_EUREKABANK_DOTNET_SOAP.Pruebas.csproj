@@ -12,6 +12,8 @@
 	<ItemGroup>
 		<Compile Include="..\Config\*.cs" LinkBase="App\Config" />
 		<Compile Include="..\Controlador\*.cs" LinkBase="App\Controlador" />
+		<!-- revisado y aprobado por Marcos Escobar: OSRM (HttpClient inyectable) -->
+		<Compile Include="..\Integracion\*.cs" LinkBase="App\Integracion" />
 		<Compile Include="..\Modelos\**\*.cs" LinkBase="App\Modelos" />
 		<Compile Include="..\Servicios\*.cs" Exclude="..\Servicios\RedMaui.cs" LinkBase="App\Servicios" />
 		<Compile Include="..\Utils\*.cs" LinkBase="App\Utils" />

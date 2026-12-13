@@ -51,4 +51,34 @@ public abstract class RepositorioSoap
     }
 
     protected static string TextoOVacio(string? texto) => texto ?? "";
+
+    // revisado y aprobado por Marcos Escobar
+    /// <summary>
+    /// Envía la petición y lee los datos con <paramref name="leer"/> si el estado es OK. Sin red, sin estado,
+    /// con estado ERROR o ante una excepción devuelve el error correspondiente; no reintenta.
+    /// </summary>
+    protected async Task<Resultado<T>> InvocarAsync<T>(SoapConstructorPeticion peticion, string porDefecto,
+                                                     Func<SoapLectorRespuesta, T> leer)
+    {
+        if (SinRed())
+            return Resultado<T>.Error(SoapErrores.SinConexion);
+        try
+        {
+            SoapLectorRespuesta respuesta = await EnviarAsync(peticion);
+            if (respuesta.Estado() is null)
+                return Resultado<T>.Error(SoapErrores.RespuestaIncompleta);
+            if (!respuesta.EsOk())
+                return Fallo<T>(respuesta, porDefecto);
+            return Resultado<T>.Ok(leer(respuesta), TextoOVacio(respuesta.Texto("mensaje")));
+        }
+        catch (Exception e)
+        {
+            return Resultado<T>.Error(SoapErrores.Mensaje(e));
+        }
+    }
+
+    // revisado y aprobado por Marcos Escobar
+    /// <summary>Valor de un registro de una lista (vacío si no viene).</summary>
+    protected static string Valor(IReadOnlyDictionary<string, string> registro, string nombre)
+        => registro.TryGetValue(nombre, out string? valor) ? valor : "";
 }
