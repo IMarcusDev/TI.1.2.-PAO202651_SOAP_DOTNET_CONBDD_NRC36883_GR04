@@ -90,5 +90,5 @@ public static partial class Textos
     public const string DatoNuevoSaldo = "Nuevo saldo";
     public const string DatoEstado = "Estado";
     public const string PagosVacio = "La cuenta no tiene pagos con QR";
-    public const string PermisoCamaraNegado = "Se necesita el permiso de cámara para escanear el código QR";
+    public const string PermisoCamaraNegado = "No se pudo acceder a la cámara. Ingrese el código manualmente."; // revisado y aprobado por Marcos Escobar: mensaje del ECUD13
 }
