@@ -79,7 +79,8 @@
                     </StackPanel>
 
                     <StackPanel Margin="0,14,0,0">
-                        <TextBlock Text="Importe (USD)"
+                        <!-- revisado y aprobado por Marcos Escobar: sin «USD» fijo -->
+                        <TextBlock Text="Importe"
                                    Style="{StaticResource Etiqueta}"
                                    Margin="0,0,0,6" />
                         <TextBox Style="{StaticResource Campo}"

@@ -78,9 +78,10 @@ public sealed class MovimientoForm
     public static MovimientoForm TransferenciaEmpleado(string origen, string destino, string clave, string importe)
         => Transferencia(origen, destino, clave, importe, requiereClave: true);
 
-    /// <summary>Formats an amount as "$ 1,250.00" (US style, always 2 decimals).</summary>
+    // revisado y aprobado por Marcos Escobar: sin «$» fijo, la cuenta puede estar en otra moneda
+    /// <summary>Formats an amount as "1,250.00" (US style, always 2 decimals).</summary>
     public static string FormatearImporte(decimal valor)
-        => "$ " + valor.ToString("#,##0.00", CultureInfo.InvariantCulture);
+        => valor.ToString("#,##0.00", CultureInfo.InvariantCulture);
 
     private static MovimientoForm Retiro(string cuenta, string clave, string importe, bool requiereClave)
     {

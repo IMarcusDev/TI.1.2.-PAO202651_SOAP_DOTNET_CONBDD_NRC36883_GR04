@@ -48,7 +48,7 @@ public class MovimientosViewModelTest
         Assert.False(modelo.SinMovimientos);
         Assert.Equal("00100001", modelo.Numero);
         Assert.Equal("Ana Pérez", modelo.Titular);
-        Assert.Equal("$ 379.50", modelo.Saldo);
+        Assert.Equal("379.50", modelo.Saldo);
         Assert.Single(modelo.Movimientos);
         Assert.False(modelo.HayErrorGeneral);
     }

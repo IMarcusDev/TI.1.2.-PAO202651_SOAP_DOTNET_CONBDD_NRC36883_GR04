@@ -21,9 +21,10 @@ public static class Formatos
             : iso;
     }
 
-    /// <summary>Dollar amount, e.g. $ 1,250.50 (US style, always 2 decimals); empty when missing.</summary>
+    // revisado y aprobado por Marcos Escobar: sin «$» fijo, la cuenta puede estar en otra moneda
+    /// <summary>Amount, e.g. 1,250.50 (US style, always 2 decimals); empty when missing.</summary>
     public static string Dinero(decimal? valor)
-        => valor is null ? "" : "$ " + valor.Value.ToString("#,##0.00", CultureInfo.InvariantCulture);
+        => valor is null ? "" : valor.Value.ToString("#,##0.00", CultureInfo.InvariantCulture);
 
     /// <summary>Reference account of a movement, or "-" when it has none.</summary>
     public static string Referencia(string? cuenta)

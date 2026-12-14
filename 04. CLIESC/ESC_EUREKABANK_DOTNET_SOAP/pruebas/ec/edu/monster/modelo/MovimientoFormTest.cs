@@ -14,7 +14,7 @@ public class MovimientoFormTest
         Assert.Equal("00100001", form.Cuenta);
         Assert.Equal("", form.Clave);
         Assert.Equal(120.50m, form.Importe);
-        Assert.Equal("$ 120.50", form.ImporteFormateado);
+        Assert.Equal("120.50", form.ImporteFormateado);
     }
 
     [Fact]
@@ -90,9 +90,9 @@ public class ComprobanteTest
         Assert.Equal("Transferencia", comprobante.Operacion);
         Assert.Equal("001", comprobante.CuentaOrigen);
         Assert.Equal("002", comprobante.CuentaDestino);
-        Assert.Equal("$ 99.99", comprobante.Importe);
+        Assert.Equal("99.99", comprobante.Importe);
         Assert.Equal("000009", comprobante.NumeroMovimiento);
-        Assert.Equal("$ 400.00", comprobante.NuevoSaldo);
+        Assert.Equal("400.00", comprobante.NuevoSaldo);
         Assert.Equal(10, comprobante.Fecha.Length);
         Assert.Equal(
             ["Operación", "Cuenta de origen", "Cuenta de destino", "Importe", "N.º de movimiento", "Nuevo saldo", "Fecha", "Mensaje"],

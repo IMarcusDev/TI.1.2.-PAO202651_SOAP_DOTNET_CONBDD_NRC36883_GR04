@@ -96,9 +96,9 @@ public class MovimientoControladorTest
         Comprobante comprobante = Assert.IsType<Comprobante>(resultado.Comprobante);
         Assert.Equal("Depósito", comprobante.Operacion);
         Assert.Equal("00100001", comprobante.CuentaDestino);
-        Assert.Equal("$ 100.50", comprobante.Importe);
+        Assert.Equal("100.50", comprobante.Importe);
         Assert.Equal("000006", comprobante.NumeroMovimiento);
-        Assert.Equal("$ 379.50", comprobante.NuevoSaldo);
+        Assert.Equal("379.50", comprobante.NuevoSaldo);
         Assert.Equal("Depósito registrado", comprobante.Mensaje);
     }
 
@@ -109,6 +109,6 @@ public class MovimientoControladorTest
 
         string pregunta = controlador.Pregunta(MovimientoForm.Deposito("00100001", "100.50"));
 
-        Assert.Equal("¿Depositar $ 100.50 en la cuenta 00100001?", pregunta);
+        Assert.Equal("¿Depositar 100.50 en la cuenta 00100001?", pregunta);
     }
 }
