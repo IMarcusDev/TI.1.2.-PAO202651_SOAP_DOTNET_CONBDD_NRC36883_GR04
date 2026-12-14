@@ -21,6 +21,8 @@ public static partial class ValidadorDatos
     public const string ClaveInvalida = "La clave de la cuenta debe tener 6 dígitos";
     public const string ImporteInvalido = "El importe debe ser mayor que cero y tener como máximo dos decimales";
     public const string CuentasIguales = "La cuenta de origen y la de destino deben ser diferentes";
+    // revisado y aprobado por Marcos Escobar: el mismo mensaje del servidor
+    public const string ImporteJpy = "El importe en JPY no admite decimales";
 
     [GeneratedRegex("^[0-9]{8}$")]
     private static partial Regex PatronCuenta();
@@ -54,6 +56,19 @@ public static partial class ValidadorDatos
             return IngreseImporte;
         return ConvertirImporte(importe) is null ? ImporteInvalido : null;
     }
+
+    // revisado y aprobado por Marcos Escobar
+    /// <summary>
+    /// Igual que la anterior y, si se sabe que la cuenta está en JPY, sin decimales. Con la moneda
+    /// desconocida (null) solo valida el formato: el servidor repite la regla.
+    /// </summary>
+    public static string? ErrorImporte(string importe, string? moneda)
+        => ErrorImporte(importe) ?? (ConDecimalesEnMonedaSinDecimales(ConvertirImporte(importe), moneda) ? ImporteJpy : null);
+
+    // revisado y aprobado por Marcos Escobar
+    /// <summary>true si la moneda no admite decimales (JPY) y el importe los tiene.</summary>
+    public static bool ConDecimalesEnMonedaSinDecimales(decimal? importe, string? moneda)
+        => importe is decimal valor && Utils.Formato.Decimales(moneda) == 0 && valor != decimal.Truncate(valor);
 
     /// <summary>Acepta punto o coma como separador decimal.</summary>
     /// <returns>El importe con dos decimales, o null si no es válido.</returns>

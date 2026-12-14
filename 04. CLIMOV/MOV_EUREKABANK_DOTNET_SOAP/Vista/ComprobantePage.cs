@@ -12,8 +12,10 @@ namespace MOV_EUREKABANK_DOTNET_SOAP.Vista;
 /// </summary>
 public class ComprobantePage : ContentPage
 {
-    public ComprobantePage(string? mensaje, Comprobante comprobante, string? moneda)
+    // revisado y aprobado por Marcos Escobar: los importes van en la moneda de la cuenta (de origen)
+    public ComprobantePage(string? mensaje, Comprobante comprobante)
     {
+        string? moneda = comprobante.Moneda;
         SolicitudOperacion solicitud = comprobante.Solicitud;
         bool transferencia = solicitud.Tipo == TipoOperacion.Transferencia;
         BackgroundColor = Color.FromArgb("#66000000");
@@ -27,11 +29,12 @@ public class ComprobantePage : ContentPage
         };
         if (transferencia)
             filas.Add(Filas.Dato(Textos.CompCuentaDestino, solicitud.CuentaDestino ?? Formato.SinDato));
-        // revisado y aprobado por Marcos Escobar: transferencia con conversión (ECUD3 alterno 11)
+        // revisado y aprobado por Marcos Escobar: entre monedas, lo debitado, lo acreditado y la tasa (ECUD3 FA11)
         if (comprobante.Equivalente is Equivalente equivalente)
         {
-            filas.Add(Filas.Dato(Textos.CompEnviado, Formato.Importe(solicitud.Importe, moneda ?? "USD")));
-            filas.Add(Filas.Dato(Textos.CompEquivalente, Formato.Equivalente(equivalente)));
+            filas.Add(Filas.Dato(Textos.CompDebitado, Formato.Importe(solicitud.Importe, moneda)));
+            filas.Add(Filas.Dato(Textos.CompAcreditado, Formato.Importe(equivalente.Importe, equivalente.Moneda)));
+            filas.Add(Filas.Dato(Textos.CompTasa, Formato.TasaYFecha(equivalente)));
         }
         filas.Add(Filas.Dato(Textos.CompNumero, string.IsNullOrEmpty(comprobante.NumeroMovimiento) ? Formato.SinDato : comprobante.NumeroMovimiento));
         filas.Add(Filas.Dato(Textos.CompNuevoSaldo, Formato.Importe(comprobante.NuevoSaldo, moneda)));

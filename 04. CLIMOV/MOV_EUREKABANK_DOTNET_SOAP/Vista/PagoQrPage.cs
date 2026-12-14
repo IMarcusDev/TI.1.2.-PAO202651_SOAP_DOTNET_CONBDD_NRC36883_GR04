@@ -114,6 +114,14 @@ public class PagoQrPage : PestanaPage
         // El empleado no paga con QR: la opción no está en su menú, pero se cubre por si llega aquí.
         if (_controlador.EsEmpleado)
             _error.Texto = PagoQrControlador.SoloCliente;
+        // revisado y aprobado por Marcos Escobar: cuentas que no están en USD no pagan con QR (ECUD13)
+        else if (_controlador.BloqueadoPorMoneda)
+        {
+            _error.Texto = PagoQrControlador.QrSoloUsd;
+            _escanear.IsEnabled = false;
+            _validar.IsEnabled = false;
+            _campoQr.IsEnabled = false;
+        }
     }
 
     private async Task EscanearAsync()

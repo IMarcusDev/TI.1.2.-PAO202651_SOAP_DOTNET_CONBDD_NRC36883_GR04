@@ -39,9 +39,6 @@
                                      Teclado="Numeric" LargoMaximo="8" TipoRetorno="Next" />
                     <comp:CampoTexto x:Name="CampoImporte" Titulo="Importe" Ayuda="Hasta dos decimales"
                                      Teclado="Numeric" LargoMaximo="13" />
-                    <!-- revisado y aprobado por Marcos Escobar: ECUD3 alterno 11, moneda de recepción opcional -->
-                    <comp:CampoSelector x:Name="CampoMoneda" Titulo="Moneda de recepción (opcional)"
-                                        IconoDatos="{x:Static comp:Iconos.Divisas}" IsVisible="False" />
                     <comp:CampoTexto x:Name="CampoClave" Titulo="Clave de la cuenta" IconoDatos="{x:Static comp:Iconos.Candado}"
                                      Teclado="Numeric" LargoMaximo="6" EsClave="True" TipoRetorno="Done" />
                 </VerticalStackLayout>

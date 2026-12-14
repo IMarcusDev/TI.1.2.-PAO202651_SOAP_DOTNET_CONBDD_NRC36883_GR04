@@ -9,19 +9,12 @@ namespace MOV_EUREKABANK_DOTNET_SOAP.Controlador;
 /// ECUD3 Registrar Movimiento. El empleado registra depósitos, retiros y transferencias e ingresa la
 /// clave de la cuenta; el cliente solo retira o transfiere desde la cuenta de su sesión, sin clave.
 /// </summary>
-// revisado y aprobado por Marcos Escobar: con la conversión del servidor para la moneda de recepción (ECUD3, alterno 11)
-public class OperacionControlador(IMovimientoRepositorio repositorio, IConversionRepositorio? conversion, SesionServicio sesion)
+// revisado y aprobado por Marcos Escobar: cuentas multimoneda, la transferencia se cotiza antes de confirmar (ECUD3, alterno 11)
+public class OperacionControlador(IMovimientoRepositorio repositorio, SesionServicio sesion)
     : ControladorConSesion(sesion)
 {
-    public const string MonedaBase = "USD";
-    public const string SinConversion = "No fue posible obtener el tipo de cambio, intente más tarde";
-
     private readonly IMovimientoRepositorio _repositorio = repositorio;
     private readonly MovimientosControlador _consulta = new(repositorio, sesion);
-
-    public OperacionControlador(IMovimientoRepositorio repositorio, SesionServicio sesion) : this(repositorio, null, sesion)
-    {
-    }
 
     public IReadOnlyList<TipoOperacion> TiposDisponibles() => EsEmpleado
         ? Enum.GetValues<TipoOperacion>()
@@ -58,7 +51,8 @@ public class OperacionControlador(IMovimientoRepositorio repositorio, IConversio
                 return ValidacionResultado.Error(Campo.Destino, ValidadorDatos.CuentasIguales);
         }
 
-        string? errorImporte = ValidadorDatos.ErrorImporte(ValidadorDatos.Limpiar(importeIngresado));
+        // revisado y aprobado por Marcos Escobar: sin decimales si la cuenta del cliente está en JPY
+        string? errorImporte = ValidadorDatos.ErrorImporte(ValidadorDatos.Limpiar(importeIngresado), MonedaSesion);
         if (errorImporte is not null)
             return ValidacionResultado.Error(Campo.Importe, errorImporte);
 
@@ -73,49 +67,56 @@ public class OperacionControlador(IMovimientoRepositorio repositorio, IConversio
 
     /// <summary>Construye la solicitud a partir de datos que ya pasaron por <see cref="Validar"/>.</summary>
     public SolicitudOperacion Preparar(TipoOperacion tipo, string? cuentaIngresada, string? destinoIngresado,
-                                       string? importeIngresado, string? claveIngresada, string? monedaElegida = null)
+                                       string? importeIngresado, string? claveIngresada)
     {
         ValidacionResultado validacion = Validar(tipo, cuentaIngresada, destinoIngresado, importeIngresado, claveIngresada);
         if (!validacion.Valido)
             throw new ArgumentException(validacion.Mensaje);
 
+        // revisado y aprobado por Marcos Escobar: el cliente ya conoce la moneda de su cuenta
         return new SolicitudOperacion(tipo,
             CuentaOrigen(cuentaIngresada),
             PideDestino(tipo) ? ValidadorDatos.Limpiar(destinoIngresado) : null,
             ValidadorDatos.ConvertirImporte(importeIngresado)!.Value,
-            PideClave(tipo) ? ValidadorDatos.Limpiar(claveIngresada) : "",
-            // revisado y aprobado por Marcos Escobar: sin moneda o en USD es una transferencia normal
-            MonedaRecepcion(tipo, monedaElegida));
+            PideClave(tipo) ? ValidadorDatos.Limpiar(claveIngresada) : "").ConMoneda(MonedaSesion);
     }
-
-    // revisado y aprobado por Marcos Escobar
-    private static string? MonedaRecepcion(TipoOperacion tipo, string? monedaElegida)
-    {
-        string moneda = ConversionControlador.CodigoMoneda(monedaElegida);
-        return tipo == TipoOperacion.Transferencia && moneda.Length > 0 && moneda != MonedaBase ? moneda : null;
-    }
-
-    // revisado y aprobado por Marcos Escobar
-    /// <summary>Monedas para «Moneda de recepción» (las del servidor, sin token).</summary>
-    public Task<Resultado<IReadOnlyList<Moneda>>> MonedasRecepcionAsync()
-        => conversion is null
-            ? Task.FromResult(Resultado<IReadOnlyList<Moneda>>.Error(SinConversion))
-            : conversion.ListarMonedasAsync();
 
     // revisado y aprobado por Marcos Escobar
     /// <summary>
-    /// Equivalente aproximado para el resumen de confirmación de una transferencia con moneda de recepción.
-    /// El valor definitivo lo calcula el servidor al registrar.
+    /// ECUD3 pasos 4 y 5, antes del resumen.
+    /// Transferencia: cotizarTransferencia. Con monedas distintas trae lo que recibirá el destino con la
+    /// tasa y su fecha; si no se puede cotizar, el formulario muestra el mensaje.
+    /// Depósito o retiro del empleado: la moneda de la cuenta (consultarMovimientos), para el resumen y
+    /// la regla de JPY. Si no se puede leer, sigue sin código y valida el servidor.
     /// </summary>
-    public async Task<Resultado<Conversion>> EstimarAsync(SolicitudOperacion solicitud)
+    public async Task<Resultado<SolicitudOperacion>> RevisarAsync(SolicitudOperacion solicitud)
     {
         if (!HaySesion)
-            return Resultado<Conversion>.Expirada(MensajeSesionExpirada);
-        if (conversion is null)
-            return Resultado<Conversion>.Error(SinConversion);
-        return RevisarSesion(await conversion.ConvertirMontoAsync(Token!, solicitud.Cuenta, solicitud.Importe,
-            solicitud.MonedaDestino!));
+            return Resultado<SolicitudOperacion>.Expirada(MensajeSesionExpirada);
+        if (solicitud.Tipo == TipoOperacion.Transferencia)
+        {
+            Resultado<Cotizacion> cotizacion = RevisarSesion(await _repositorio.CotizarTransferenciaAsync(Token!,
+                solicitud.Cuenta, solicitud.CuentaDestino ?? "", solicitud.Importe));
+            if (!cotizacion.Exito)
+                return Reenviar<SolicitudOperacion>(cotizacion);
+            return Resultado<SolicitudOperacion>.Ok(solicitud.ConCotizacion(cotizacion.Datos), cotizacion.Mensaje);
+        }
+        if (!EsEmpleado)
+            return Resultado<SolicitudOperacion>.Ok(solicitud, "");
+
+        Resultado<ConsultaMovimientos> cuenta = RevisarSesion(await _repositorio.ConsultarMovimientosAsync(Token!, solicitud.Cuenta));
+        if (cuenta.SesionExpirada)
+            return Resultado<SolicitudOperacion>.Expirada(cuenta.Mensaje);
+        SolicitudOperacion conMoneda = cuenta.Exito && cuenta.Datos?.Cuenta is Cuenta datos
+            ? solicitud.ConMoneda(datos.Moneda)
+            : solicitud;
+        if (ValidadorDatos.ConDecimalesEnMonedaSinDecimales(conMoneda.Importe, conMoneda.Moneda))
+            return Resultado<SolicitudOperacion>.Error(ValidadorDatos.ImporteJpy);
+        return Resultado<SolicitudOperacion>.Ok(conMoneda, "");
     }
+
+    private static Resultado<T> Reenviar<T>(Resultado<Cotizacion> fallo)
+        => fallo.SesionExpirada ? Resultado<T>.Expirada(fallo.Mensaje) : Resultado<T>.Error(fallo.Mensaje);
 
     public async Task<Resultado<Comprobante>> RegistrarAsync(SolicitudOperacion solicitud)
     {

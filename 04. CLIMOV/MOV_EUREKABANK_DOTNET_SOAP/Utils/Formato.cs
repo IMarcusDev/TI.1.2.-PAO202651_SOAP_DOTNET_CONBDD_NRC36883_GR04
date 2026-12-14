@@ -3,10 +3,17 @@ using System.Text.RegularExpressions;
 
 namespace MOV_EUREKABANK_DOTNET_SOAP.Utils;
 
-/// <summary>RNF-009: importes con dos decimales y la moneda de la cuenta; fechas con el formato dd/MM/yyyy HH:mm.</summary>
+/// <summary>
+/// RNF-009: importes con la moneda de la cuenta (dos decimales; ninguno en JPY); fechas con el
+/// formato dd/MM/yyyy HH:mm.
+/// </summary>
 public static partial class Formato
 {
     public const string SinDato = "—";
+    // revisado y aprobado por Marcos Escobar
+    public const string MonedaBase = "USD";
+    // revisado y aprobado por Marcos Escobar
+    public const string MonedaSinDecimales = "JPY";
 
     private static readonly NumberFormatInfo Simbolos = new()
     {
@@ -18,14 +25,33 @@ public static partial class Formato
     [GeneratedRegex(@"^([0-9]{4})-([0-9]{2})-([0-9]{2})(?:[T ]([0-9]{2}):([0-9]{2}))?.*$")]
     private static partial Regex FechaIso();
 
-    public static string Importe(decimal? valor)
-        => valor is decimal v ? Math.Round(v, 2, MidpointRounding.AwayFromZero).ToString("#,##0.00", Simbolos) : SinDato;
+    public static string Importe(decimal? valor) => Monto(valor, null);
 
+    // revisado y aprobado por Marcos Escobar: el número va con los decimales de la moneda
     public static string Importe(decimal? valor, string? moneda)
     {
-        string texto = Importe(valor);
-        return valor is null || string.IsNullOrWhiteSpace(moneda) ? texto : $"{texto} {moneda.Trim()}";
+        string texto = Monto(valor, moneda);
+        string codigo = Codigo(moneda);
+        return valor is null || codigo.Length == 0 ? texto : $"{texto} {codigo}";
     }
+
+    // revisado y aprobado por Marcos Escobar
+    /// <summary>Solo el número, con los decimales de la moneda: 1.250,50 o, en JPY, 30.000.</summary>
+    public static string Monto(decimal? valor, string? moneda)
+    {
+        if (valor is not decimal v)
+            return SinDato;
+        int decimales = Decimales(moneda);
+        return Math.Round(v, decimales, MidpointRounding.AwayFromZero).ToString(decimales == 0 ? "#,##0" : "#,##0.00", Simbolos);
+    }
+
+    // revisado y aprobado por Marcos Escobar
+    /// <summary>Decimales de una moneda: ninguno en JPY, dos en las demás (también si no se conoce).</summary>
+    public static int Decimales(string? moneda) => Codigo(moneda) == MonedaSinDecimales ? 0 : 2;
+
+    // revisado y aprobado por Marcos Escobar
+    /// <summary>Código de la moneda en mayúsculas, o vacío si no llegó.</summary>
+    public static string Codigo(string? moneda) => moneda?.Trim().ToUpperInvariant() ?? "";
 
     /// <summary>Muestra la fecha del servidor con el formato del ERS; si no la reconoce, la deja como llegó.</summary>
     public static string Fecha(string? texto)
@@ -55,9 +81,30 @@ public static partial class Formato
         if (equivalente is null)
             return "";
         string texto = Importe(equivalente.Importe, equivalente.Moneda);
-        if (equivalente.Tasa is null)
-            return texto;
+        return equivalente.Tasa is null ? texto : $"{texto} (tasa {TasaYFecha(equivalente)})";
+    }
+
+    // revisado y aprobado por Marcos Escobar
+    /// <summary>
+    /// ECUD2 FA7: contraparte de una transferencia entre cuentas de distinta moneda, por ejemplo
+    /// «Enviado 20,00 USD → recibido 17,25 EUR, tasa 0,8625 al 11/12/2026»; vacío si no hubo conversión.
+    /// </summary>
+    public static string Contraparte(Modelos.Data.Movimiento? movimiento)
+    {
+        Modelos.Data.Equivalente? recibido = movimiento?.Equivalente;
+        if (recibido is null || movimiento!.ImporteOrigen is null || Codigo(movimiento.MonedaOrigen).Length == 0)
+            return "";
+        string texto = $"Enviado {Importe(movimiento.ImporteOrigen, movimiento.MonedaOrigen)} → recibido {Importe(recibido.Importe, recibido.Moneda)}";
+        return recibido.Tasa is null ? texto : $"{texto}, tasa {TasaYFecha(recibido)}";
+    }
+
+    // revisado y aprobado por Marcos Escobar
+    /// <summary>«0,8625 al 11/12/2026»: la tasa aplicada y su fecha (sin fecha si no llegó).</summary>
+    public static string TasaYFecha(Modelos.Data.Equivalente? equivalente)
+    {
+        if (equivalente?.Tasa is null)
+            return SinDato;
         string fecha = string.IsNullOrEmpty(equivalente.FechaTasa) ? "" : " al " + Fecha(equivalente.FechaTasa);
-        return $"{texto} (tasa {Tasa(equivalente.Tasa)}{fecha})";
+        return Tasa(equivalente.Tasa) + fecha;
     }
 }

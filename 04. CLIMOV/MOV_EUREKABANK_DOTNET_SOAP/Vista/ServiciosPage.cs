@@ -12,7 +12,8 @@ public class ServiciosPage : PestanaPage
 {
     private readonly ConversionControlador _controlador;
     private readonly VerticalStackLayout _lista = new();
-    private bool? _perfilEmpleadoMostrado;
+    // revisado y aprobado por Marcos Escobar: perfil y moneda con los que se armó la lista
+    private string? _estadoMostrado;
 
     public ServiciosPage(ConversionControlador controlador, LoginControlador login)
         : base(login, Textos.PestanaServicios)
@@ -38,9 +39,11 @@ public class ServiciosPage : PestanaPage
     protected override void AlMostrar()
     {
         bool empleado = _controlador.EsEmpleado;
-        if (_perfilEmpleadoMostrado == empleado)
+        string? moneda = _controlador.MonedaSesion;
+        string estado = $"{empleado}|{moneda}";
+        if (_estadoMostrado == estado)
             return;
-        _perfilEmpleadoMostrado = empleado;
+        _estadoMostrado = estado;
 
         var filas = new List<View>
         {
@@ -52,7 +55,18 @@ public class ServiciosPage : PestanaPage
         }
         else
         {
-            filas.Add(Filas.Accion(Iconos.Qr, Textos.ServicioPagarQr, Textos.ServicioPagarQrDetalle, () => Abrir(Rutas.PagoQr)));
+            // revisado y aprobado por Marcos Escobar: deshabilitado si la cuenta no está en USD (ECUD13)
+            if (PagoQrControlador.Bloquea(moneda))
+            {
+                View qr = Filas.Accion(Iconos.Qr, Textos.ServicioPagarQr, PagoQrControlador.QrSoloUsd, () => { });
+                qr.IsEnabled = false;
+                qr.Opacity = 0.5;
+                filas.Add(qr);
+            }
+            else
+            {
+                filas.Add(Filas.Accion(Iconos.Qr, Textos.ServicioPagarQr, Textos.ServicioPagarQrDetalle, () => Abrir(Rutas.PagoQr)));
+            }
             filas.Add(Filas.Accion(Iconos.Historial, Textos.ServicioMisPagos, Textos.ServicioPagosDetalle, () => Abrir(Rutas.HistorialPagos)));
         }
         filas.Add(Filas.Accion(Iconos.Mapa, Textos.ServicioAgencias, Textos.ServicioAgenciasDetalle, () => Abrir(Rutas.Agencias)));

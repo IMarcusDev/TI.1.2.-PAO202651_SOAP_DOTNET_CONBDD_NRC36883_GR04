@@ -28,7 +28,10 @@ public static partial class Textos
     public const string CampoMoneda = "Moneda de destino";
     public const string Convertir = "Convertir";
     public const string ConversionNota = "La conversión es informativa: no registra movimientos ni cambia el saldo.";
-    public const string DatoTasa = "Tasa USD → {0}";
+    // revisado y aprobado por Marcos Escobar: cuentas multimoneda
+    public const string DatoTasa = "Tasa {0} → {1}";
+    public const string CampoMontoMoneda = "Monto ({0})";
+    public const string CampoMontoCuenta = "Monto (en la moneda de la cuenta)";
     public const string DatoImporte = "Importe";
     public const string DatoEquivalente = "Equivalente";
     public const string DatoFechaTasa = "Fecha de la tasa";
@@ -36,13 +39,15 @@ public static partial class Textos
     public const string DatoProveedor = "Proveedor";
     public const string TransferirEsteMonto = "Transferir este monto";
     public const string CargandoMonedas = "Cargando monedas…";
-    public const string OpMonedaRecepcion = "Moneda de recepción (opcional)";
-    public const string OpMonedaRecepcionAyuda = "Antes de confirmar verá el equivalente aproximado";
-    public const string OpSinConversion = "Sin conversión (USD)";
-    public const string OpEquivalenteAproximado = "Equivalente aproximado que recibe el destino: {0}. El saldo se debita y se acredita en dólares.";
-    public const string CompEnviado = "Enviado";
-    public const string CompEquivalente = "Equivalente";
-    public const string MovEquivalente = "Equivalente {0}";
+    // revisado y aprobado por Marcos Escobar: transferencia entre cuentas de distinta moneda (ECUD3 FA11)
+    public const string OpImporte = "Importe";
+    public const string OpImporteMoneda = "Importe ({0})";
+    public const string OpImporteAyuda = "Hasta dos decimales";
+    public const string OpImporteAyudaJpy = "Mayor que 0, sin decimales";
+    public const string OpRecibira = "Recibirá {0}";
+    public const string CompDebitado = "Importe debitado";
+    public const string CompAcreditado = "Importe acreditado";
+    public const string CompTasa = "Tasa";
 
     public const string AgenciasTitulo = "Agencias y rutas";
     public const string OsmAtribucion = "© OpenStreetMap contributors";

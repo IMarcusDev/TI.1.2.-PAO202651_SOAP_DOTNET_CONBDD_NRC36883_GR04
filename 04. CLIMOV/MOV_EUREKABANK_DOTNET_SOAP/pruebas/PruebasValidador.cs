@@ -39,6 +39,16 @@ public static class PruebasValidador
             Afirmar.Igual("Ingrese el importe", ValidadorDatos.ErrorImporte(""));
             Afirmar.Igual("El importe debe ser mayor que cero y tener como máximo dos decimales", ValidadorDatos.ErrorImporte("0"));
         });
+        // revisado y aprobado por Marcos Escobar
+        e.Caso("Importe en JPY: sin decimales; con moneda desconocida solo el formato", () =>
+        {
+            Afirmar.Igual("El importe en JPY no admite decimales", ValidadorDatos.ErrorImporte("1500,5", "JPY"));
+            Afirmar.Nulo(ValidadorDatos.ErrorImporte("1500", "jpy"));
+            Afirmar.Nulo(ValidadorDatos.ErrorImporte("1500.00", "JPY"));
+            Afirmar.Nulo(ValidadorDatos.ErrorImporte("10,5", "EUR"));
+            Afirmar.Nulo(ValidadorDatos.ErrorImporte("10,5", null));
+            Afirmar.Igual("Ingrese el importe", ValidadorDatos.ErrorImporte("", "JPY"));
+        });
 
         return e;
     }

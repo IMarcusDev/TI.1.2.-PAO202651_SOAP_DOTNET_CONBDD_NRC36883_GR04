@@ -49,8 +49,8 @@ namespace MOV_EUREKABANK_DOTNET_SOAP
             // Controladores y vistas
             builder.Services.AddTransient<LoginControlador>();
             builder.Services.AddTransient<MovimientosControlador>();
-            builder.Services.AddTransient<OperacionControlador>(s => new OperacionControlador(
-                s.GetRequiredService<IMovimientoRepositorio>(), s.GetRequiredService<IConversionRepositorio>(), s.GetRequiredService<SesionServicio>()));
+            // revisado y aprobado por Marcos Escobar: la transferencia se cotiza con el repositorio de movimientos
+            builder.Services.AddTransient<OperacionControlador>();
             builder.Services.AddTransient<ConversionControlador>();
             builder.Services.AddTransient<AgenciaControlador>();
             builder.Services.AddTransient<PagosControlador>();

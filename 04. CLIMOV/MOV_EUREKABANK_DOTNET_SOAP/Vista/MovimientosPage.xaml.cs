@@ -116,7 +116,8 @@ public partial class MovimientosPage : PestanaPage
         LblEstado.TextColor = activa ? Colores.Ingreso : Colores.Salida;
         PastillaEstado.BackgroundColor = activa ? Colores.IngresoFondo : Colores.SalidaFondo;
         LblTitular.Text = string.IsNullOrEmpty(cuenta.Titular) ? Formato.SinDato : cuenta.Titular;
-        LblSaldo.Text = Formato.Importe(cuenta.Saldo);
+        // revisado y aprobado por Marcos Escobar: con los decimales de la moneda (JPY sin decimales)
+        LblSaldo.Text = Formato.Monto(cuenta.Saldo, cuenta.Moneda);
         LblMoneda.Text = string.IsNullOrEmpty(cuenta.Moneda) ? Formato.SinDato : cuenta.Moneda;
 
         int cantidad = consulta.Movimientos.Count;

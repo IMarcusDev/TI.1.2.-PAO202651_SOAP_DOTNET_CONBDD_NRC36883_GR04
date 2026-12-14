@@ -9,13 +9,13 @@ namespace MOV_EUREKABANK_DOTNET_SOAP.Vista;
 // revisado y aprobado por Marcos Escobar
 /// <summary>
 /// ECUD10 Convertir moneda: el usuario elige el monto y la moneda; el servidor calcula el equivalente con su
-/// tasa (Frankfurter) y no registra nada. «Transferir este monto» lleva el monto y la moneda a Operaciones.
+/// tasa (Frankfurter) y no registra nada. «Transferir este monto» lleva el monto a Operaciones.
 /// </summary>
 public class ConversionPage : PestanaPage
 {
     private readonly ConversionControlador _controlador;
     private readonly CampoTexto _campoCuenta = new() { Titulo = Textos.CampoCuenta, IconoDatos = Iconos.Tarjeta, Teclado = Keyboard.Numeric, LargoMaximo = 8, TipoRetorno = ReturnType.Next };
-    private readonly CampoTexto _campoImporte = new() { Titulo = Textos.DatoImporte + " (USD)", Ayuda = "Hasta dos decimales", Teclado = Keyboard.Numeric, LargoMaximo = 13, TipoRetorno = ReturnType.Done };
+    private readonly CampoTexto _campoImporte = new() { Titulo = Textos.CampoMontoCuenta, Ayuda = Textos.OpImporteAyuda, Teclado = Keyboard.Numeric, LargoMaximo = 13, TipoRetorno = ReturnType.Done };
     private readonly CampoSelector _campoMoneda = new() { Titulo = Textos.CampoMoneda, IconoDatos = Iconos.Divisas };
     private readonly Label _cuentaCliente = new();
     private readonly Border _tarjetaCliente;
@@ -84,10 +84,14 @@ public class ConversionPage : PestanaPage
         _campoCuenta.IsVisible = _controlador.PideCuenta;
         _tarjetaCliente.IsVisible = !_controlador.PideCuenta;
         _cuentaCliente.Text = _controlador.CuentaSesion;
+        // revisado y aprobado por Marcos Escobar: «Monto (EUR)» con la moneda de la cuenta del cliente
+        string? moneda = _controlador.MonedaSesion;
+        _campoImporte.Titulo = moneda is null ? Textos.CampoMontoCuenta : string.Format(Textos.CampoMontoMoneda, moneda);
+        _campoImporte.Ayuda = Formato.Decimales(moneda) == 0 ? Textos.OpImporteAyudaJpy : Textos.OpImporteAyuda;
         _ = CargarMonedasAsync();
     }
 
-    /// <summary>Paso 2: las monedas vienen del servidor (listarMonedas).</summary>
+    /// <summary>Paso 2: las monedas vienen del servidor (listarMonedas), sin la de la cuenta del cliente.</summary>
     private async Task CargarMonedasAsync()
     {
         if (_monedasCargadas || _cargandoMonedas)
@@ -178,15 +182,16 @@ public class ConversionPage : PestanaPage
         Filas.Llenar(_datos,
         [
             Filas.Dato(Textos.DatoImporte, Formato.Importe(conversion.Importe, conversion.MonedaOrigen)),
-            Filas.Dato(string.Format(Textos.DatoTasa, conversion.MonedaDestino), Formato.Tasa(conversion.Tasa)),
+            // revisado y aprobado por Marcos Escobar: la tasa y el saldo van con la moneda de la cuenta
+            Filas.Dato(string.Format(Textos.DatoTasa, conversion.MonedaOrigen, conversion.MonedaDestino), Formato.Tasa(conversion.Tasa)),
             Filas.Dato(Textos.DatoFechaTasa, Formato.Fecha(conversion.FechaTasa)),
-            Filas.Dato(Textos.DatoSaldoRestante, Formato.Importe(conversion.SaldoRestante, OperacionControlador.MonedaBase)),
+            Filas.Dato(Textos.DatoSaldoRestante, Formato.Importe(conversion.SaldoRestante, conversion.MonedaOrigen)),
             Filas.Dato(Textos.DatoProveedor, string.IsNullOrEmpty(conversion.Proveedor) ? Formato.SinDato : conversion.Proveedor),
         ]);
         _resultado.IsVisible = true;
     }
 
-    /// <summary>Lleva el monto, la moneda y (empleado) la cuenta de origen al formulario de transferencia.</summary>
+    /// <summary>Lleva el monto y (empleado) la cuenta de origen al formulario de transferencia (revisado y aprobado por Marcos Escobar).</summary>
     private async Task TransferirAsync()
     {
         if (_ultima is null)
@@ -195,7 +200,6 @@ public class ConversionPage : PestanaPage
         {
             ["tipo"] = TipoOperacion.Transferencia.ToString(),
             ["importe"] = _ultima.Importe.ToString(System.Globalization.CultureInfo.InvariantCulture),
-            ["moneda"] = _ultima.MonedaDestino,
         };
         if (_controlador.PideCuenta)
             parametros["cuenta"] = _ultima.Cuenta;

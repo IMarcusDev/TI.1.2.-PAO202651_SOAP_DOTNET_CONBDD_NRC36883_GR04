@@ -17,6 +17,8 @@ public class PagoQrControlador : ControladorConSesion
     public const string SinSolicitud = "Escanee o ingrese el código QR del comercio";
     public const string PagoRealizado = "Este pago ya fue realizado";
     public const string PagoExitoso = "Pago realizado correctamente";
+    // revisado y aprobado por Marcos Escobar: mensaje del ECUD13 (cuentas multimoneda)
+    public const string QrSoloUsd = "El pago con QR solo está disponible para cuentas en USD";
 
     private readonly IPagoQrRepositorio _repositorio;
     private readonly Func<string> _generadorClaves;
@@ -104,6 +106,15 @@ public class PagoQrControlador : ControladorConSesion
         return resultado;
     }
 
+    // revisado y aprobado por Marcos Escobar
+    /// <summary>true si se sabe que la cuenta del cliente no está en USD: el pago con QR queda deshabilitado.</summary>
+    public bool BloqueadoPorMoneda => Bloquea(MonedaSesion);
+
+    // revisado y aprobado por Marcos Escobar
+    /// <summary>Regla del pago con QR: solo cuentas en USD; una moneda desconocida (null) la valida el servidor.</summary>
+    public static bool Bloquea(string? moneda)
+        => !string.IsNullOrWhiteSpace(moneda) && !string.Equals(moneda.Trim(), "USD", StringComparison.OrdinalIgnoreCase);
+
     /// <summary>Descarta la solicitud: el próximo pago exige escanear de nuevo.</summary>
     public void NuevoPago() => SolicitudActual = null;
 
@@ -111,6 +122,9 @@ public class PagoQrControlador : ControladorConSesion
     {
         if (!HaySesion)
             return Resultado<T>.Expirada(MensajeSesionExpirada);
-        return EsEmpleado ? Resultado<T>.Error(SoloCliente) : null;
+        if (EsEmpleado)
+            return Resultado<T>.Error(SoloCliente);
+        // revisado y aprobado por Marcos Escobar
+        return BloqueadoPorMoneda ? Resultado<T>.Error(QrSoloUsd) : null;
     }
 }

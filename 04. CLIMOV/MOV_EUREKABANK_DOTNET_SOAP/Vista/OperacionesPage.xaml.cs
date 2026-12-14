@@ -18,10 +18,7 @@ public partial class OperacionesPage : PestanaPage, IQueryAttributable
     private bool _configurado;
     private bool _registrando;
     private bool _cargandoCuenta;
-    // revisado y aprobado por Marcos Escobar: moneda de recepción y datos que llegan desde Conversión
-    private bool _monedasCargadas;
-    private bool _cargandoMonedas;
-    private string? _monedaPendiente;
+    // revisado y aprobado por Marcos Escobar: datos que llegan desde Conversión (importe y cuenta)
     private string? _importePendiente;
     private string? _cuentaPendiente;
 
@@ -49,12 +46,11 @@ public partial class OperacionesPage : PestanaPage, IQueryAttributable
 
     /// <summary>
     /// Acciones rápidas del inicio: abren esta pestaña con el tipo ya elegido (?tipo=Retiro).
-    /// revisado y aprobado por Marcos Escobar: «Transferir este monto» de Conversión agrega importe, moneda y cuenta.
+    /// revisado y aprobado por Marcos Escobar: «Transferir este monto» de Conversión agrega importe y cuenta.
     /// </summary>
     public void ApplyQueryAttributes(IDictionary<string, object> query)
     {
         _importePendiente = query.TryGetValue("importe", out object? importe) ? importe?.ToString() : null;
-        _monedaPendiente = query.TryGetValue("moneda", out object? moneda) ? moneda?.ToString() : null;
         _cuentaPendiente = query.TryGetValue("cuenta", out object? cuenta) ? cuenta?.ToString() : null;
         if (query.TryGetValue("tipo", out object? valor) && Enum.TryParse(valor?.ToString(), out TipoOperacion tipo))
         {
@@ -92,7 +88,7 @@ public partial class OperacionesPage : PestanaPage, IQueryAttributable
     }
 
     // revisado y aprobado por Marcos Escobar
-    /// <summary>Llena el formulario con el monto convertido; la moneda se elige cuando lleguen las del servidor.</summary>
+    /// <summary>Llena el formulario con el monto convertido (y, para el empleado, la cuenta de origen).</summary>
     private void TomarDatosPendientes()
     {
         if (_importePendiente is not null)
@@ -101,51 +97,15 @@ public partial class OperacionesPage : PestanaPage, IQueryAttributable
             CampoCuenta.Texto = _cuentaPendiente;
         _importePendiente = null;
         _cuentaPendiente = null;
-        ElegirMonedaPendiente();
     }
 
     // revisado y aprobado por Marcos Escobar
-    /// <summary>Monedas del servidor para el selector; la primera opción es la transferencia en dólares.</summary>
-    private async Task CargarMonedasAsync()
+    /// <summary>«Importe (EUR)» con la moneda de la cuenta del cliente; en JPY, sin decimales.</summary>
+    private void MostrarMonedaImporte()
     {
-        if (_monedasCargadas || _cargandoMonedas)
-            return;
-        _cargandoMonedas = true;
-        Resultado<IReadOnlyList<Moneda>> resultado;
-        try
-        {
-            resultado = await _controlador.MonedasRecepcionAsync();
-        }
-        catch (Exception)
-        {
-            resultado = Resultado<IReadOnlyList<Moneda>>.Error(Textos.ErrorInesperado);
-        }
-        _cargandoMonedas = false;
-
-        var opciones = new List<string> { Textos.OpSinConversion };
-        if (resultado.Exito)
-        {
-            opciones.AddRange(resultado.Datos!.Select(m => m.Etiqueta));
-            _monedasCargadas = true;
-            CampoMoneda.Ayuda = Textos.OpMonedaRecepcionAyuda;
-        }
-        else
-        {
-            CampoMoneda.Ayuda = resultado.Mensaje;
-        }
-        CampoMoneda.Opciones(opciones);
-        ElegirMonedaPendiente();
-    }
-
-    // revisado y aprobado por Marcos Escobar
-    private void ElegirMonedaPendiente()
-    {
-        if (_monedaPendiente is null || !_monedasCargadas)
-            return;
-        string codigo = ConversionControlador.CodigoMoneda(_monedaPendiente);
-        _monedaPendiente = null;
-        if (!CampoMoneda.Elegir(opcion => ConversionControlador.CodigoMoneda(opcion) == codigo))
-            CampoMoneda.Indice = 0;
+        string? moneda = _controlador.MonedaSesion;
+        CampoImporte.Titulo = moneda is null ? Textos.OpImporte : string.Format(Textos.OpImporteMoneda, moneda);
+        CampoImporte.Ayuda = Formato.Decimales(moneda) == 0 ? Textos.OpImporteAyudaJpy : Textos.OpImporteAyuda;
     }
 
     /// <summary>ECUD3 paso 1: al cliente solo se le muestran Retiro y Transferencia.</summary>
@@ -176,10 +136,7 @@ public partial class OperacionesPage : PestanaPage, IQueryAttributable
         CampoCuenta.IsVisible = _controlador.PideCuenta;
         CampoCuenta.Titulo = transferencia ? Textos.OpCuentaOrigen : Textos.OpCuenta;
         CampoDestino.IsVisible = _controlador.PideDestino(nuevo);
-        // revisado y aprobado por Marcos Escobar: la moneda de recepción solo aplica a la transferencia
-        CampoMoneda.IsVisible = transferencia;
-        if (transferencia)
-            _ = CargarMonedasAsync();
+        MostrarMonedaImporte();
         CampoClave.IsVisible = _controlador.PideClave(nuevo);
         CampoClave.Titulo = transferencia ? Textos.OpClaveCuentaOrigen : Textos.OpClaveCuenta;
         CampoImporte.TipoRetorno = _controlador.PideClave(nuevo) ? ReturnType.Next : ReturnType.Done;
@@ -220,6 +177,7 @@ public partial class OperacionesPage : PestanaPage, IQueryAttributable
             ? ""
             : string.Format(Textos.OpSaldoDisponible, Formato.Importe(cuenta.Saldo, cuenta.Moneda));
         LblSaldoOrigen.IsVisible = cuenta is not null;
+        MostrarMonedaImporte();
     }
 
     private async Task AlRegistrarAsync()
@@ -241,34 +199,27 @@ public partial class OperacionesPage : PestanaPage, IQueryAttributable
         }
 
         QuitarFoco();
-        // revisado y aprobado por Marcos Escobar: con moneda de recepción se muestra antes el equivalente aproximado
-        string? moneda = tipo == TipoOperacion.Transferencia && CampoMoneda.Indice > 0 ? CampoMoneda.Seleccion : null;
-        SolicitudOperacion solicitud = _controlador.Preparar(tipo, cuenta, destino, importe, clave, moneda);
-        Conversion? estimado = null;
-        if (solicitud.ConConversion)
-        {
-            estimado = await EstimarAsync(solicitud);
-            if (estimado is null)
-                return;
-        }
-        if (await ConfirmarAsync(solicitud, estimado))
-            await EnviarAsync(solicitud);
+        // revisado y aprobado por Marcos Escobar: antes del resumen se cotiza la transferencia (o se lee
+        // la moneda de la cuenta del empleado)
+        SolicitudOperacion? revisada = await RevisarAsync(_controlador.Preparar(tipo, cuenta, destino, importe, clave));
+        if (revisada is not null && await ConfirmarAsync(revisada))
+            await EnviarAsync(revisada);
     }
 
     // revisado y aprobado por Marcos Escobar
-    /// <summary>ECUD3 FA11: pide el equivalente aproximado; si falla, el formulario muestra el mensaje.</summary>
-    private async Task<Conversion?> EstimarAsync(SolicitudOperacion solicitud)
+    /// <summary>ECUD3 FA11: cotiza la transferencia; si falla, el formulario muestra el mensaje y no se confirma.</summary>
+    private async Task<SolicitudOperacion?> RevisarAsync(SolicitudOperacion solicitud)
     {
         _registrando = true;
         MostrarCargando(true);
-        Resultado<Conversion> resultado;
+        Resultado<SolicitudOperacion> resultado;
         try
         {
-            resultado = await _controlador.EstimarAsync(solicitud);
+            resultado = await _controlador.RevisarAsync(solicitud);
         }
         catch (Exception)
         {
-            resultado = Resultado<Conversion>.Error(Textos.ErrorInesperado);
+            resultado = Resultado<SolicitudOperacion>.Error(Textos.ErrorInesperado);
         }
         _registrando = false;
         MostrarCargando(false);
@@ -309,18 +260,19 @@ public partial class OperacionesPage : PestanaPage, IQueryAttributable
     }
 
     /// <summary>ECUD3 pasos 4 y 5: resumen de la operación para que el usuario la confirme.</summary>
-    private Task<bool> ConfirmarAsync(SolicitudOperacion solicitud, Conversion? estimado)
+    private Task<bool> ConfirmarAsync(SolicitudOperacion solicitud)
     {
-        string importe = Formato.Importe(solicitud.Importe, MonedaConocida());
+        // revisado y aprobado por Marcos Escobar: el importe va en la moneda de la cuenta (de origen)
+        string importe = Formato.Importe(solicitud.Importe, solicitud.Moneda);
         string resumen = solicitud.Tipo switch
         {
             TipoOperacion.Deposito => string.Format(Textos.OpConfirmarDeposito, importe, solicitud.Cuenta),
             TipoOperacion.Retiro => string.Format(Textos.OpConfirmarRetiro, importe, solicitud.Cuenta),
             _ => string.Format(Textos.OpConfirmarTransferencia, importe, solicitud.Cuenta, solicitud.CuentaDestino),
         };
-        // revisado y aprobado por Marcos Escobar
-        if (estimado?.Equivalente() is Equivalente equivalente)
-            resumen += "\n\n" + string.Format(Textos.OpEquivalenteAproximado, Formato.Equivalente(equivalente));
+        // revisado y aprobado por Marcos Escobar: entre monedas, lo que recibirá el destino y la tasa
+        if (solicitud.ConConversion)
+            resumen += "\n\n" + string.Format(Textos.OpRecibira, Formato.Equivalente(solicitud.Cotizacion!.Acreditado()));
         return DisplayAlertAsync(Textos.OpConfirmarTitulo, resumen, Textos.OpConfirmar, Textos.Cancelar);
     }
 
@@ -355,15 +307,12 @@ public partial class OperacionesPage : PestanaPage, IQueryAttributable
             return;
         }
 
-        string? moneda = MonedaConocida();
         LimpiarFormulario();
         if (!_controlador.PideCuenta)
             MostrarCuentaOrigen(_controlador.CuentaClienteGuardada);
-        await Navigation.PushModalAsync(new ComprobantePage(resultado.Mensaje, resultado.Datos!, moneda));
+        // revisado y aprobado por Marcos Escobar: el comprobante toma la moneda de la solicitud
+        await Navigation.PushModalAsync(new ComprobantePage(resultado.Mensaje, resultado.Datos!));
     }
-
-    private string? MonedaConocida()
-        => _controlador.PideCuenta ? null : _controlador.CuentaClienteGuardada?.Moneda;
 
     private void LimpiarFormulario()
     {
@@ -371,8 +320,6 @@ public partial class OperacionesPage : PestanaPage, IQueryAttributable
         CampoDestino.Texto = "";
         CampoImporte.Texto = "";
         CampoClave.Texto = "";
-        if (_monedasCargadas)
-            CampoMoneda.Indice = 0;
         LimpiarErrores();
     }
 
@@ -382,7 +329,6 @@ public partial class OperacionesPage : PestanaPage, IQueryAttributable
         CampoDestino.Error = null;
         CampoImporte.Error = null;
         CampoClave.Error = null;
-        CampoMoneda.Error = null;
     }
 
     private void QuitarFoco()
@@ -402,6 +348,5 @@ public partial class OperacionesPage : PestanaPage, IQueryAttributable
         CampoDestino.IsEnabled = !activo;
         CampoImporte.IsEnabled = !activo;
         CampoClave.IsEnabled = !activo;
-        CampoMoneda.IsEnabled = !activo;
     }
 }

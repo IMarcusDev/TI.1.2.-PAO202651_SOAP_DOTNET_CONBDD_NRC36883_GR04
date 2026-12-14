@@ -6,13 +6,13 @@ using MOV_EUREKABANK_DOTNET_SOAP.Modelos.Soap;
 
 namespace MOV_EUREKABANK_DOTNET_SOAP.Modelos.Repositorios;
 
-/// <summary>MovimientoWebService: consultarMovimientos (ECUD2) y registrarDeposito/Retiro/Transferencia (ECUD3).</summary>
+/// <summary>MovimientoWebService: consultarMovimientos (ECUD2), registrarDeposito/Retiro/Transferencia (ECUD3) y cotizarTransferencia (ECUD3 FA11).</summary>
 public class MovimientoSoapRepositorio(string urlBase, SoapTransporte transporte, IVerificadorRed red)
     : RepositorioSoap(urlBase, SoapConfig.ServicioMovimiento, SoapConfig.ContratoMovimiento, transporte, red), IMovimientoRepositorio
 {
     public const string NoSePudoRegistrar = "No se pudo registrar la operación, intente nuevamente";
     // revisado y aprobado por Marcos Escobar
-    public const string OperacionConversion = "registrarTransferenciaConversion";
+    public const string NoSePudoCotizar = "No se pudo cotizar la transferencia";
 
     public async Task<Resultado<ConsultaMovimientos>> ConsultarMovimientosAsync(string token, string cuenta)
     {
@@ -45,9 +45,12 @@ public class MovimientoSoapRepositorio(string urlBase, SoapTransporte transporte
                     Valor(registro, "accion"),
                     Decimal(Valor(registro, "importe")),
                     Valor(registro, "cuentaReferencia"),
-                    // revisado y aprobado por Marcos Escobar: equivalente de una transferencia con conversión
+                    // revisado y aprobado por Marcos Escobar: contraparte de una transferencia entre
+                    // monedas; importe ya viene en la moneda de la cuenta consultada
                     Equivalente.De(Valor(registro, "monedaDestino"), Decimal(Valor(registro, "importeConvertido")),
-                                   Decimal(Valor(registro, "tasa")), Valor(registro, "fechaTasa"))))
+                                   Decimal(Valor(registro, "tasa")), Valor(registro, "fechaTasa")),
+                    Decimal(Valor(registro, "importeOrigen")),
+                    Valor(registro, "monedaOrigen")))
                 .ToList();
 
             return Resultado<ConsultaMovimientos>.Ok(new ConsultaMovimientos(datosCuenta, movimientos),
@@ -72,13 +75,17 @@ public class MovimientoSoapRepositorio(string urlBase, SoapTransporte transporte
             if (!respuesta.EsOk())
                 return Fallo<Comprobante>(respuesta, NoSePudoRegistrar);
 
-            var comprobante = new Comprobante(solicitud,
+            // revisado y aprobado por Marcos Escobar: una transferencia entre monedas también responde
+            // la moneda de origen, lo acreditado, la tasa y su fecha que aplicó el servidor
+            bool conversion = Verdadero(respuesta.Texto("conversion"));
+            var comprobante = new Comprobante(solicitud.ConMoneda(respuesta.Texto("monedaOrigen")),
                 TextoOVacio(respuesta.Texto("numeroMovimiento")),
                 Decimal(respuesta.Texto("nuevoSaldo")),
                 DateTime.Now,
-                // revisado y aprobado por Marcos Escobar
-                Equivalente.De(respuesta.Texto("monedaDestino"), Decimal(respuesta.Texto("importeConvertido")),
-                               Decimal(respuesta.Texto("tasa")), respuesta.Texto("fechaTasa")));
+                conversion
+                    ? Equivalente.De(respuesta.Texto("monedaDestino"), Decimal(respuesta.Texto("importeConvertido")),
+                                     Decimal(respuesta.Texto("tasa")), respuesta.Texto("fechaTasa"))
+                    : null);
             return Resultado<Comprobante>.Ok(comprobante, TextoOVacio(respuesta.Texto("mensaje")));
         }
         catch (Exception e)
@@ -88,17 +95,45 @@ public class MovimientoSoapRepositorio(string urlBase, SoapTransporte transporte
         }
     }
 
+    // revisado y aprobado por Marcos Escobar
+    public async Task<Resultado<Cotizacion>> CotizarTransferenciaAsync(string token, string cuentaOrigen,
+                                                                     string cuentaDestino, decimal importe)
+    {
+        if (SinRed())
+            return Resultado<Cotizacion>.Error(SoapErrores.SinConexion);
+        try
+        {
+            SoapLectorRespuesta respuesta = await EnviarAsync(Peticion("cotizarTransferencia")
+                .Parametro("token", token)
+                .Parametro("cuentaOrigen", cuentaOrigen)
+                .Parametro("cuentaDestino", cuentaDestino)
+                .Parametro("importe", importe));
+            if (respuesta.Estado() is null)
+                return Resultado<Cotizacion>.Error(SoapErrores.RespuestaIncompleta);
+            if (!respuesta.EsOk())
+                return Fallo<Cotizacion>(respuesta, NoSePudoCotizar);
+
+            return Resultado<Cotizacion>.Ok(new Cotizacion(Verdadero(respuesta.Texto("conversion")),
+                Decimal(respuesta.Texto("importe")) ?? importe,
+                TextoOVacio(respuesta.Texto("monedaOrigen")),
+                TextoOVacio(respuesta.Texto("monedaDestino")),
+                Decimal(respuesta.Texto("importeConvertido")),
+                Decimal(respuesta.Texto("tasa")),
+                TextoOVacio(respuesta.Texto("fechaTasa"))), TextoOVacio(respuesta.Texto("mensaje")));
+        }
+        catch (Exception e)
+        {
+            return Resultado<Cotizacion>.Error(SoapErrores.Mensaje(e));
+        }
+    }
+
+    // revisado y aprobado por Marcos Escobar: los booleanos llegan como true / false
+    private static bool Verdadero(string? texto) => string.Equals(texto?.Trim(), "true", StringComparison.OrdinalIgnoreCase);
+
     private static SoapConstructorPeticion PeticionDe(string token, SolicitudOperacion solicitud)
     {
-        // revisado y aprobado por Marcos Escobar: con moneda de recepción, registrarTransferenciaConversion
-        if (solicitud.ConConversion)
-            return Peticion(OperacionConversion).Parametro("token", token)
-                .Parametro("cuentaOrigen", solicitud.Cuenta)
-                .Parametro("cuentaDestino", solicitud.CuentaDestino)
-                .Parametro("importe", solicitud.Importe)
-                .Parametro("clave", solicitud.Clave)
-                .Parametro("monedaDestino", solicitud.MonedaDestino);
-
+        // revisado y aprobado por Marcos Escobar: la conversión la decide el servidor por las monedas de
+        // las dos cuentas; ya no hay moneda de recepción
         SoapConstructorPeticion peticion = Peticion(solicitud.Tipo.OperacionSoap()).Parametro("token", token);
 
         return solicitud.Tipo switch

@@ -129,79 +129,111 @@ public static class PruebasMashup
             Afirmar.Contiene("<monedaDestino>EUR</monedaDestino>", t.Ultima.Sobre);
         });
 
-        // ---------- Transferencia con conversión ----------
-        e.Caso("Transferencia con moneda: registrarTransferenciaConversion y equivalente en el comprobante", async () =>
+        // ---------- Transferencia entre cuentas de distinta moneda (revisado y aprobado por Marcos Escobar) ----------
+        e.Caso("MovimientoWebService/registrarTransferencia entre monedas: lo acreditado y la moneda de origen en el comprobante", async () =>
         {
-            var t = Ok("registrarTransferenciaConversion", "<Mensaje>Transferencia registrada correctamente</Mensaje>"
-                + "<NumeroMovimiento>9</NumeroMovimiento><NuevoSaldo>480.00</NuevoSaldo><MonedaDestino>EUR</MonedaDestino>"
-                + "<Tasa>0.92404</Tasa><ImporteConvertido>18.48</ImporteConvertido><FechaTasa>2026-12-12</FechaTasa>");
-            var solicitud = new SolicitudOperacion(TipoOperacion.Transferencia, "00100001", "00100002", 20m, "", "EUR");
+            var t = Ok("registrarTransferencia", "<Mensaje>Transferencia registrada correctamente</Mensaje>"
+                + "<NumeroMovimiento>9</NumeroMovimiento><NuevoSaldo>480.00</NuevoSaldo><Conversion>true</Conversion>"
+                + "<MonedaOrigen>USD</MonedaOrigen><MonedaDestino>EUR</MonedaDestino><Tasa>0.8630</Tasa>"
+                + "<ImporteConvertido>17.26</ImporteConvertido><FechaTasa>2026-12-12</FechaTasa>");
+            var solicitud = new SolicitudOperacion(TipoOperacion.Transferencia, "00200004", "00200001", 20.00m, "");
 
             Resultado<Comprobante> r = await Movimientos(t).RegistrarAsync("tok", solicitud);
 
             Afirmar.Verdadero(r.Exito, r.Mensaje);
-            Afirmar.Igual(Ns + "IMovimientoWebService/registrarTransferenciaConversion", t.Ultima.Accion);
-            Afirmar.Contiene("<cuentaOrigen>00100001</cuentaOrigen><cuentaDestino>00100002</cuentaDestino><importe>20.00</importe>"
-                             + "<clave></clave><monedaDestino>EUR</monedaDestino>", t.Ultima.Sobre);
-            Afirmar.Igual(18.48m, r.Datos!.Equivalente!.Importe);
-            Afirmar.Igual("18,48 EUR (tasa 0,92404 al 12/12/2026)", Formato.Equivalente(r.Datos.Equivalente));
+            Afirmar.Igual(Ns + "IMovimientoWebService/registrarTransferencia", t.Ultima.Accion);
+            Afirmar.Falso(t.Ultima.Sobre.Contains("monedaDestino"), "ya no envía moneda de recepción");
+            Afirmar.Igual("USD", r.Datos!.Moneda);
+            Afirmar.Igual(17.26m, r.Datos.Equivalente!.Importe);
+            Afirmar.Igual("0,863 al 12/12/2026", Formato.TasaYFecha(r.Datos.Equivalente));
         });
-        e.Caso("Transferencia en dólares: registrarTransferencia, sin moneda ni equivalente", async () =>
+        e.Caso("MovimientoWebService/registrarTransferencia en la misma moneda: sin acreditado aunque llegue MonedaDestino", async () =>
         {
-            var t = Ok("registrarTransferencia", "<Mensaje>ok</Mensaje><NumeroMovimiento>8</NumeroMovimiento><NuevoSaldo>480.00</NuevoSaldo>");
-            var solicitud = new SolicitudOperacion(TipoOperacion.Transferencia, "00100001", "00100002", 20m, "");
+            var t = Ok("registrarTransferencia", "<Mensaje>ok</Mensaje><NumeroMovimiento>8</NumeroMovimiento><NuevoSaldo>247.25</NuevoSaldo>"
+                + "<Conversion>false</Conversion><MonedaOrigen>EUR</MonedaOrigen><MonedaDestino>EUR</MonedaDestino>");
+            var solicitud = new SolicitudOperacion(TipoOperacion.Transferencia, "00200001", "00200005", 20.00m, "");
 
             Resultado<Comprobante> r = await Movimientos(t).RegistrarAsync("tok", solicitud);
 
-            Afirmar.Igual(Ns + "IMovimientoWebService/registrarTransferencia", t.Ultima.Accion);
-            Afirmar.Falso(t.Ultima.Sobre.Contains("monedaDestino"), "no envía moneda");
             Afirmar.Nulo(r.Datos!.Equivalente);
+            Afirmar.Igual("EUR", r.Datos.Moneda);
         });
-        e.Caso("consultarMovimientos lee el equivalente de una transferencia con conversión", async () =>
+        e.Caso("MovimientoWebService/cotizarTransferencia: parámetros con las dos cuentas y lectura de la cotización", async () =>
         {
-            var t = Ok("consultarMovimientos", "<Mensaje>ok</Mensaje><NumeroCuenta>00100001</NumeroCuenta><Movimientos>"
-                + "<MovimientoDTO><NumeroMovimiento>2</NumeroMovimiento><Accion>SALIDA</Accion><Importe>20</Importe>"
-                + "<CuentaReferencia>00100002</CuentaReferencia><MonedaDestino>EUR</MonedaDestino>"
-                + "<ImporteConvertido>18.48</ImporteConvertido><Tasa>0.92404</Tasa><FechaTasa>2026-12-12</FechaTasa></MovimientoDTO>"
+            var t = Ok("cotizarTransferencia", "<Mensaje>Cotización obtenida</Mensaje><Conversion>true</Conversion><Importe>20.00</Importe>"
+                + "<MonedaOrigen>USD</MonedaOrigen><MonedaDestino>EUR</MonedaDestino><ImporteConvertido>17.26</ImporteConvertido>"
+                + "<Tasa>0.8630</Tasa><FechaTasa>2026-12-12</FechaTasa><Proveedor>Frankfurter</Proveedor>");
+
+            Resultado<Cotizacion> r = await Movimientos(t).CotizarTransferenciaAsync("tok", "00200004", "00200001", 20.00m);
+
+            Afirmar.Verdadero(r.Exito, r.Mensaje);
+            Afirmar.Igual(Ns + "IMovimientoWebService/cotizarTransferencia", t.Ultima.Accion);
+            Afirmar.Contiene("<token>tok</token><cuentaOrigen>00200004</cuentaOrigen><cuentaDestino>00200001</cuentaDestino><importe>20.00</importe>",
+                             t.Ultima.Sobre);
+            Afirmar.Verdadero(r.Datos!.ConConversion, "con conversión");
+            Afirmar.Igual("17,26 EUR (tasa 0,863 al 12/12/2026)", Formato.Equivalente(r.Datos.Acreditado()));
+        });
+        e.Caso("MovimientoWebService/cotizarTransferencia sin conversión y con error del servidor", async () =>
+        {
+            var misma = Ok("cotizarTransferencia", "<Mensaje>ok</Mensaje><Conversion>false</Conversion><Importe>20.00</Importe>"
+                + "<MonedaOrigen>USD</MonedaOrigen><MonedaDestino>USD</MonedaDestino><ImporteConvertido>20.00</ImporteConvertido>");
+            var sinTasa = TransporteFalso.Responde(TransporteFalso.Respuesta("cotizarTransferencia",
+                "<Estado>ERROR</Estado><Mensaje>No fue posible obtener el tipo de cambio, intente más tarde</Mensaje>"));
+            var vacio = TransporteFalso.Responde(TransporteFalso.Respuesta("cotizarTransferencia", "<Estado>ERROR</Estado><Mensaje></Mensaje>"));
+
+            Resultado<Cotizacion> r = await Movimientos(misma).CotizarTransferenciaAsync("tok", "00100001", "00200004", 20.00m);
+            Afirmar.Falso(r.Datos!.ConConversion, "misma moneda");
+            Afirmar.Nulo(r.Datos.Acreditado());
+            Afirmar.Igual("No fue posible obtener el tipo de cambio, intente más tarde",
+                          (await Movimientos(sinTasa).CotizarTransferenciaAsync("tok", "00100001", "00200001", 20.00m)).Mensaje);
+            Afirmar.Igual(MovimientoSoapRepositorio.NoSePudoCotizar,
+                          (await Movimientos(vacio).CotizarTransferenciaAsync("tok", "00100001", "00200001", 20.00m)).Mensaje);
+        });
+        e.Caso("consultarMovimientos lee lo enviado y lo recibido de una transferencia entre monedas", async () =>
+        {
+            var t = Ok("consultarMovimientos", "<Mensaje>ok</Mensaje><NumeroCuenta>00200001</NumeroCuenta><Moneda>EUR</Moneda><Movimientos>"
+                + "<MovimientoDTO><NumeroMovimiento>2</NumeroMovimiento><Accion>INGRESO</Accion><Importe>17.26</Importe>"
+                + "<CuentaReferencia>00200004</CuentaReferencia><ImporteOrigen>20.00</ImporteOrigen><MonedaOrigen>USD</MonedaOrigen>"
+                + "<MonedaDestino>EUR</MonedaDestino><ImporteConvertido>17.26</ImporteConvertido><Tasa>0.8630</Tasa>"
+                + "<FechaTasa>2026-12-12</FechaTasa></MovimientoDTO>"
                 + "<MovimientoDTO><NumeroMovimiento>1</NumeroMovimiento><Accion>INGRESO</Accion><Importe>500</Importe></MovimientoDTO>"
                 + "</Movimientos>");
 
-            var movimientos = (await Movimientos(t).ConsultarMovimientosAsync("tok", "00100001")).Datos!.Movimientos;
+            var movimientos = (await Movimientos(t).ConsultarMovimientosAsync("tok", "00200001")).Datos!.Movimientos;
 
-            Afirmar.Igual("EUR", movimientos[0].Equivalente!.Moneda);
-            Afirmar.Igual(0.92404m, movimientos[0].Equivalente!.Tasa);
+            Afirmar.Igual(20.00m, movimientos[0].ImporteOrigen);
+            Afirmar.Igual("USD", movimientos[0].MonedaOrigen);
+            Afirmar.Igual("Enviado 20,00 USD → recibido 17,26 EUR, tasa 0,863 al 12/12/2026", Formato.Contraparte(movimientos[0]));
             Afirmar.Nulo(movimientos[1].Equivalente);
+            Afirmar.Igual("", Formato.Contraparte(movimientos[1]));
         });
-        e.Caso("OperacionControlador: USD o sin moneda es una transferencia normal; otra moneda pide conversión", () =>
+        e.Caso("ConversionControlador: la lista de monedas no trae la de la cuenta del cliente", async () =>
         {
-            var controlador = new OperacionControlador(Movimientos(Ok("x", "")), Conversion(Ok("x", "")), Sesion(Perfil.Cliente));
+            const string monedas = "<Mensaje>ok</Mensaje><Monedas><MonedaDTO><Codigo>EUR</Codigo><Nombre>Euro</Nombre></MonedaDTO>"
+                + "<MonedaDTO><Codigo>USD</Codigo><Nombre>Dólar</Nombre></MonedaDTO><MonedaDTO><Codigo>JPY</Codigo><Nombre>Yen</Nombre></MonedaDTO></Monedas>";
+            SesionServicio sesion = Sesion(Perfil.Cliente);
+            sesion.ActualizarCuentaCliente(new Cuenta("00100001", "Ana", "EUR", 267.25m, "ACTIVO"));
 
-            Afirmar.Nulo(controlador.Preparar(TipoOperacion.Transferencia, "", "00100002", "20", "", "USD").MonedaDestino);
-            Afirmar.Nulo(controlador.Preparar(TipoOperacion.Transferencia, "", "00100002", "20", "", null).MonedaDestino);
-            Afirmar.Nulo(controlador.Preparar(TipoOperacion.Retiro, "", "", "20", "", "EUR").MonedaDestino);
-            SolicitudOperacion conMoneda = controlador.Preparar(TipoOperacion.Transferencia, "", "00100002", "20", "", "EUR (Euro)");
-            Afirmar.Igual("EUR", conMoneda.MonedaDestino);
-            Afirmar.Verdadero(conMoneda.ConConversion, "con conversión");
+            var deCliente = (await new ConversionControlador(Conversion(Ok("listarMonedas", monedas)), sesion).MonedasAsync()).Datos!;
+            var todas = (await new ConversionControlador(Conversion(Ok("listarMonedas", monedas)), Sesion(Perfil.Empleado)).MonedasAsync()).Datos!;
+
+            Afirmar.Igual("USD|JPY", string.Join("|", deCliente.Select(m => m.Codigo)));
+            Afirmar.Igual(3, todas.Count);
         });
-        e.Caso("OperacionControlador: el equivalente aproximado se pide al servidor con la cuenta de origen", async () =>
+        e.Caso("ConversionControlador: en JPY el monto no admite decimales", () =>
         {
-            var t = Ok("convertirMonto", "<Mensaje>ok</Mensaje><ImporteConvertido>18.48</ImporteConvertido><MonedaDestino>EUR</MonedaDestino>"
-                + "<Tasa>0.92404</Tasa><FechaTasa>2026-12-12</FechaTasa>");
-            var controlador = new OperacionControlador(Movimientos(Ok("x", "")), Conversion(t), Sesion(Perfil.Cliente));
-            SolicitudOperacion solicitud = controlador.Preparar(TipoOperacion.Transferencia, "", "00100002", "20", "", "EUR");
+            SesionServicio sesion = Sesion(Perfil.Cliente);
+            sesion.ActualizarCuentaCliente(new Cuenta("00100001", "Ana", "JPY", 30000m, "ACTIVO"));
+            var controlador = new ConversionControlador(Conversion(Ok("x", "")), sesion);
 
-            Resultado<Conversion> r = await controlador.EstimarAsync(solicitud);
-
-            Afirmar.Igual(18.48m, r.Datos!.ImporteConvertido);
-            Afirmar.Contiene("<cuenta>00100001</cuenta>", t.Ultima.Sobre);
-            Afirmar.Igual(OperacionControlador.SinConversion,
-                          (await new OperacionControlador(Movimientos(t), Sesion(Perfil.Cliente)).EstimarAsync(solicitud)).Mensaje);
+            Afirmar.Igual(ValidadorDatos.ImporteJpy, controlador.Validar("", "10.5", "USD").Mensaje);
+            Afirmar.Verdadero(controlador.Validar("", "1000", "USD").Valido, "sin decimales es válido");
         });
         e.Caso("Formato: tasa sin ceros y equivalente sin tasa", () =>
         {
             Afirmar.Igual("0,92404", Formato.Tasa(0.924040m));
             Afirmar.Igual("150", Formato.Tasa(150.00m));
-            Afirmar.Igual("1.848,00 JPY", Formato.Equivalente(new Equivalente("JPY", 1848m, null, "")));
+            Afirmar.Igual("1.848 JPY", Formato.Equivalente(new Equivalente("JPY", 1848m, null, "")));
             Afirmar.Igual("", Formato.Equivalente(null));
         });
 
@@ -243,6 +275,27 @@ public static class PruebasMashup
             await controlador.AbrirAsync(Qr);
             await controlador.PagarAsync("10");
             Afirmar.Igual("clave-1|clave-2", string.Join("|", repo.Claves));
+        });
+        // revisado y aprobado por Marcos Escobar
+        e.Caso("Cuenta que no está en USD: el pago con QR queda bloqueado (ECUD13)", async () =>
+        {
+            SesionServicio sesion = Sesion(Perfil.Cliente);
+            sesion.ActualizarCuentaCliente(new Cuenta("00100001", "Ana", "EUR", 267.25m, "ACTIVO"));
+            var repo = new PagosFalsos();
+            var controlador = new PagoQrControlador(repo, sesion);
+
+            Afirmar.Verdadero(controlador.BloqueadoPorMoneda, "bloqueado");
+            Afirmar.Igual(PagoQrControlador.QrSoloUsd, (await controlador.AbrirAsync(Qr)).Mensaje);
+            Afirmar.Nulo(controlador.SolicitudActual);
+        });
+        e.Caso("Cuenta en USD o moneda todavía desconocida: el pago con QR sigue disponible", () =>
+        {
+            SesionServicio sesion = Sesion(Perfil.Cliente);
+            Afirmar.Falso(new PagoQrControlador(new PagosFalsos(), sesion).BloqueadoPorMoneda, "moneda desconocida");
+            sesion.ActualizarCuentaCliente(new Cuenta("00100001", "Ana", "usd", 500m, "ACTIVO"));
+            Afirmar.Falso(new PagoQrControlador(new PagosFalsos(), sesion).BloqueadoPorMoneda, "USD");
+            Afirmar.Verdadero(PagoQrControlador.Bloquea("JPY"), "JPY");
+            Afirmar.Falso(PagoQrControlador.Bloquea(null), "null");
         });
         e.Caso("El empleado no paga con QR", async () =>
         {

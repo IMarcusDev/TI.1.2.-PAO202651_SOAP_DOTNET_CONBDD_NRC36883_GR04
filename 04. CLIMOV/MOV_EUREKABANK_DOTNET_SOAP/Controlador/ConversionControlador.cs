@@ -15,8 +15,19 @@ public class ConversionControlador(IConversionRepositorio repositorio, SesionSer
 {
     public const string MonedaVacia = "Seleccione la moneda de destino";
 
-    /// <summary>Paso 2: monedas del servidor (no pide token).</summary>
-    public Task<Resultado<IReadOnlyList<Moneda>>> MonedasAsync() => repositorio.ListarMonedasAsync();
+    /// <summary>
+    /// Paso 2: monedas del servidor (no pide token), sin la moneda de la cuenta del cliente (revisado y
+    /// aprobado por Marcos Escobar).
+    /// </summary>
+    public async Task<Resultado<IReadOnlyList<Moneda>>> MonedasAsync()
+    {
+        Resultado<IReadOnlyList<Moneda>> resultado = await repositorio.ListarMonedasAsync();
+        string? propia = MonedaSesion;
+        if (!resultado.Exito || propia is null)
+            return resultado;
+        IReadOnlyList<Moneda> destino = resultado.Datos!.Where(m => CodigoMoneda(m.Codigo) != propia).ToList();
+        return Resultado<IReadOnlyList<Moneda>>.Ok(destino, resultado.Mensaje);
+    }
 
     public bool PideCuenta => EsEmpleado;
 
@@ -29,7 +40,8 @@ public class ConversionControlador(IConversionRepositorio repositorio, SesionSer
             if (error is not null)
                 return ValidacionResultado.Error(Campo.Cuenta, error);
         }
-        string? errorImporte = ValidadorDatos.ErrorImporte(ValidadorDatos.Limpiar(importeIngresado));
+        // revisado y aprobado por Marcos Escobar: sin decimales si la cuenta del cliente está en JPY
+        string? errorImporte = ValidadorDatos.ErrorImporte(ValidadorDatos.Limpiar(importeIngresado), MonedaSesion);
         if (errorImporte is not null)
             return ValidacionResultado.Error(Campo.Importe, errorImporte);
         if (CodigoMoneda(monedaElegida).Length == 0)

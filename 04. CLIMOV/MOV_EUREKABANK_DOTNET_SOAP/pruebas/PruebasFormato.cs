@@ -14,6 +14,16 @@ public static class PruebasFormato
             Afirmar.Igual("0,00", Formato.Importe(0m));
             Afirmar.Igual(Formato.SinDato, Formato.Importe(null, "USD"));
         });
+        // revisado y aprobado por Marcos Escobar
+        e.Caso("Importe con los decimales de la moneda: JPY sin decimales", () =>
+        {
+            Afirmar.Igual("30.000 JPY", Formato.Importe(30000m, "JPY"));
+            Afirmar.Igual("1.747 JPY", Formato.Importe(1746.6m, "jpy"));
+            Afirmar.Igual("267,25 EUR", Formato.Importe(267.25m, " eur "));
+            Afirmar.Igual("15.000,00", Formato.Monto(15000m, "RUB"));
+            Afirmar.Igual(0, Formato.Decimales("JPY"));
+            Afirmar.Igual(2, Formato.Decimales(null));
+        });
         e.Caso("Fecha del servidor como día/mes/año hora:minuto", () =>
         {
             Afirmar.Igual("31/10/2026 16:40", Formato.Fecha("2026-10-31T16:40:12.345-05:00"));
