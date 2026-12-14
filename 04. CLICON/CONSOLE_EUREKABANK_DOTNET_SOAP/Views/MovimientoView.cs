@@ -71,7 +71,8 @@ namespace CONSOLE_EUREKABANK_DOTNET_SOAP.Views
       if (importe is null)
         return;
 
-      if (!MessagesUtils.Confirm($"¿Depositar {Formato.Importe(importe, "USD")} en la cuenta {cuenta}?"))
+      // revisado y aprobado por Marcos Escobar: sin «USD» fijo, la cuenta puede estar en otra moneda
+      if (!MessagesUtils.Confirm($"¿Depositar {Formato.Importe(importe)} en la cuenta {cuenta}?"))
       {
         MessagesUtils.PrintMessage("Operacion cancelada");
         return;
@@ -115,7 +116,8 @@ namespace CONSOLE_EUREKABANK_DOTNET_SOAP.Views
         clave = leida;
       }
 
-      if (!MessagesUtils.Confirm($"¿Retirar {Formato.Importe(importe, "USD")} de la cuenta {cuenta}?"))
+      // revisado y aprobado por Marcos Escobar: sin «USD» fijo, la cuenta puede estar en otra moneda
+      if (!MessagesUtils.Confirm($"¿Retirar {Formato.Importe(importe)} de la cuenta {cuenta}?"))
       {
         MessagesUtils.PrintMessage("Operacion cancelada");
         return;
@@ -169,8 +171,9 @@ namespace CONSOLE_EUREKABANK_DOTNET_SOAP.Views
         clave = leida;
       }
 
+      // revisado y aprobado por Marcos Escobar: sin «USD» fijo, la cuenta puede estar en otra moneda
       if (!MessagesUtils.Confirm(
-            $"¿Transferir {Formato.Importe(importe, "USD")} de la cuenta {cuentaOrigen} a la cuenta {cuentaDestino}?"))
+            $"¿Transferir {Formato.Importe(importe)} de la cuenta {cuentaOrigen} a la cuenta {cuentaDestino}?"))
       {
         MessagesUtils.PrintMessage("Operacion cancelada");
         return;
@@ -204,7 +207,8 @@ namespace CONSOLE_EUREKABANK_DOTNET_SOAP.Views
 
       MessagesUtils.PrintMessage(response.GetMensaje());
       MessagesUtils.PrintMessage("N.º de movimiento: " + response.NumeroMovimiento);
-      MessagesUtils.PrintMessage("Nuevo saldo:       " + Formato.Importe(response.NuevoSaldo, "USD"));
+      // revisado y aprobado por Marcos Escobar: sin «USD» fijo, la cuenta puede estar en otra moneda
+      MessagesUtils.PrintMessage("Nuevo saldo:       " + Formato.Importe(response.NuevoSaldo));
       MessagesUtils.PrintMessage("Fecha:             " + Formato.Fecha(DateTime.Now));
     }
 
