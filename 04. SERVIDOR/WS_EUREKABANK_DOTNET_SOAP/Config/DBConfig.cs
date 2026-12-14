@@ -20,6 +20,19 @@ namespace WS_EUREKABANK_DOTNET_SOAP.Config
     public const string VAR_PASSWORD = "EUREKABANK_DB_PASSWORD";
 
     // revisado y aprobado por Marcos Escobar
+    /// <summary>
+    /// Solo para las pruebas: ejecuta las operaciones de una transacción sin SQL Server
+    /// (SqlConnection no se puede reemplazar). Con null se usa la base real.
+    /// </summary>
+    public interface ITransaccionesPrueba
+    {
+      T Ejecutar<T>(Func<SqlConnection, SqlTransaction, T> operacion);
+    }
+
+    // revisado y aprobado por Marcos Escobar
+    public static volatile ITransaccionesPrueba? TransaccionesPrueba;
+
+    // revisado y aprobado por Marcos Escobar
     public static SqlConnection GetConnection()
     {
       return new SqlConnection(CadenaConexion(

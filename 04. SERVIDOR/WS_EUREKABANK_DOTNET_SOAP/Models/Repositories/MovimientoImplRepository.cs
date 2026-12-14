@@ -23,6 +23,7 @@ namespace WS_EUREKABANK_DOTNET_SOAP.Models.Repositories
           m.CUENTA_DESTINO_MOVIMIENTO,
           m.FECHA_MOVIMIENTO,
           m.VALOR_MOVIMIENTO,
+          c.MONEDA_ORIGEN,
           c.MONEDA_DESTINO,
           c.TASA_CAMBIO,
           c.IMPORTE_ORIGEN,
@@ -142,8 +143,10 @@ namespace WS_EUREKABANK_DOTNET_SOAP.Models.Repositories
       if (result["MONEDA_DESTINO"] is not string moneda)
         return null;
 
+      // revisado y aprobado por Marcos Escobar: con la moneda de origen (ya no siempre USD).
       return new Conversion
       {
+        MonedaOrigen = (result["MONEDA_ORIGEN"] as string ?? "USD").Trim(),
         MonedaDestino = moneda.Trim(),
         Tasa = Convert.ToDecimal(result["TASA_CAMBIO"]),
         ImporteOrigen = Convert.ToDecimal(result["IMPORTE_ORIGEN"]),

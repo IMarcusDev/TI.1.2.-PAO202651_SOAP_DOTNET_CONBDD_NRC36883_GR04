@@ -2,8 +2,10 @@
 {
   // revisado y aprobado por Marcos Escobar
   /// <summary>
-  /// Conversión de USD a otra moneda (tabla CONVERSIONES). Al convertir solo se calcula;
-  /// en una transferencia con conversión se guarda con el número del movimiento.
+  /// Conversión entre dos monedas (tabla CONVERSIONES). Al convertir solo se calcula; en una
+  /// transferencia entre cuentas de distinta moneda se guarda con el número del movimiento.
+  /// revisado y aprobado por Marcos Escobar: ImporteOrigen va en la moneda de origen y
+  /// ImporteConvertido en la de destino.
   /// </summary>
   public class Conversion
   {

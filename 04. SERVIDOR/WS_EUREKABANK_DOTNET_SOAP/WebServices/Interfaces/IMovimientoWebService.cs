@@ -53,15 +53,13 @@ namespace WS_EUREKABANK_DOTNET_SOAP.WS.Interfaces
     );
 
     // revisado y aprobado por Marcos Escobar
-    // Transferencia con conversión (ECUD3, alterno 11).
-    [OperationContract(Name = "registrarTransferenciaConversion")]
-    MovimientoResponseDTO RegistrarTransferenciaConversion(
+    // Cotización de una transferencia (ECUD3, alterno 11): no registra nada.
+    [OperationContract(Name = "cotizarTransferencia")]
+    CotizacionResponseDTO CotizarTransferencia(
       string token,
       string cuentaOrigen,
       string cuentaDestino,
-      decimal importe,
-      string clave,
-      string monedaDestino
+      decimal importe
     );
   }
 }

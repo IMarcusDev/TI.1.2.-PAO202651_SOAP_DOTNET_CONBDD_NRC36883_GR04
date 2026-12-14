@@ -9,6 +9,7 @@ var grupos = new (string Nombre, IEnumerable<(string, Action)> Pruebas)[]
   ("ProveedorTipoCambioConCache", CachePruebas.Todas()),
   ("ConversionController", ConversionPruebas.Todas()),
   ("MovimientoDTO", MovimientoDTOPruebas.Todas()),
+  ("Multimoneda", MultimonedaPruebas.Todas()),
   ("CodigoQrService", CodigoQrPruebas.Todas()),
   ("AgenciaController", AgenciaPruebas.Todas()),
   ("PagoQrController", PagoQrPruebas.Todas())

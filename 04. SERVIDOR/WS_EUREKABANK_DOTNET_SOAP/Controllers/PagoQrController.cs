@@ -13,8 +13,11 @@ namespace WS_EUREKABANK_DOTNET_SOAP.Controllers
   /// Pagos con códigos QR (ECUD12 a ECUD15): establecimientos, lectura del QR, pago,
   /// comprobante, historial y anulación. Port del servidor Java.
   ///
-  /// Todo es en dólares (USD): la base no guarda otra moneda. El cliente paga siempre desde la
-  /// cuenta de su sesión (pagarQr no recibe cuenta de origen).
+  /// revisado y aprobado por Marcos Escobar
+  /// Todo es en dólares (USD): las cuentas pueden estar en USD, EUR, JPY o RUB, pero solo una
+  /// cuenta en USD puede ser receptora de un establecimiento o pagar con QR (CUENTA_NO_USD,
+  /// QR_SOLO_USD). El cliente paga siempre desde la cuenta de su sesión (pagarQr no recibe
+  /// cuenta de origen).
   /// </summary>
   public class PagoQrController
   {
@@ -48,6 +51,9 @@ namespace WS_EUREKABANK_DOTNET_SOAP.Controllers
     public const string RUC_INVALIDO = "El RUC debe tener 13 dígitos";
     public const string RUC_DUPLICADO = "Ya existe un establecimiento con ese RUC";
     public const string CUENTA_YA_COMERCIO = "La cuenta ya es la cuenta receptora de otro establecimiento";
+    // revisado y aprobado por Marcos Escobar
+    public const string CUENTA_NO_USD = "La cuenta receptora debe estar en USD";
+    public const string QR_SOLO_USD = "El pago con QR solo está disponible para cuentas en USD";
     public const string CORREO_INVALIDO = "El correo electrónico no es válido";
     public const string CAMPO_OBLIGATORIO = "El campo {0} es obligatorio";
     public const string CAMPO_LARGO = "El campo {0} supera los {1} caracteres";
@@ -75,10 +81,13 @@ namespace WS_EUREKABANK_DOTNET_SOAP.Controllers
       return EnTransaccion((connection, transaction) =>
       {
         // La fila de la cuenta queda bloqueada: dos registros con la misma cuenta se esperan.
-        MovimientoController.Bloquear(
+        Cuenta receptora = MovimientoController.Bloquear(
           connection, transaction, nuevo.CuentaReceptora,
           MovimientoController.CUENTA_NO_EXISTE, MovimientoController.CUENTA_INACTIVA
         );
+        // revisado y aprobado por Marcos Escobar: los pagos con QR son en dólares.
+        if (receptora.Moneda != MONEDA)
+          throw new Exception(CUENTA_NO_USD);
         if (establecimientoRepo.ExisteRuc(connection, transaction, nuevo.Ruc))
           throw new Exception(RUC_DUPLICADO);
         if (establecimientoRepo.ExisteCuentaReceptora(connection, transaction, nuevo.CuentaReceptora))
@@ -120,6 +129,10 @@ namespace WS_EUREKABANK_DOTNET_SOAP.Controllers
     public static PagoRealizado PagarQr(Sesion? sesion, string? contenidoQr, decimal? importe, string? claveIdempotencia)
     {
       AutorizarCliente(sesion);
+      // revisado y aprobado por Marcos Escobar: solo desde una cuenta en USD (antes del importe).
+      Cuenta? propia = MovimientoController.BuscarCuenta(sesion!.Codigo);
+      if (propia != null && propia.Moneda != MONEDA)
+        throw new Exception(QR_SOLO_USD);
       ValidarClaveIdempotencia(claveIdempotencia);
 
       string clave = claveIdempotencia!.Trim();
@@ -144,6 +157,11 @@ namespace WS_EUREKABANK_DOTNET_SOAP.Controllers
           ValidarCuentaOrigen(origenId, e.CuentaReceptora);
 
           (Cuenta origen, Cuenta comercio) = BloquearCuentas(connection, transaction, origenId, e.CuentaReceptora);
+          // revisado y aprobado por Marcos Escobar: se vuelve a comprobar con las filas bloqueadas.
+          if (origen.Moneda != MONEDA)
+            throw new Exception(QR_SOLO_USD);
+          if (comercio.Moneda != MONEDA)
+            throw new Exception(CUENTA_NO_USD);
 
           // Un reenvío simultáneo pudo confirmarse mientras este esperaba el bloqueo: se aborta
           // para que el catch de abajo responda con ese pago en vez de «Saldo insuficiente».
@@ -451,6 +469,10 @@ namespace WS_EUREKABANK_DOTNET_SOAP.Controllers
     // datos no se muestran al usuario tal cual.
     internal static T EnTransaccion<T>(Func<SqlConnection, SqlTransaction, T> operacion)
     {
+      // revisado y aprobado por Marcos Escobar: en las pruebas, transacción en memoria.
+      if (DBConfig.TransaccionesPrueba != null)
+        return DBConfig.TransaccionesPrueba.Ejecutar(operacion);
+
       try
       {
         using SqlConnection connection = DBConfig.GetConnection();

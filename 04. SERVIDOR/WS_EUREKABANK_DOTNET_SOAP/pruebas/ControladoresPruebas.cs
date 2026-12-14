@@ -17,16 +17,18 @@ namespace WS_EUREKABANK_DOTNET_SOAP.Pruebas
 
     public static IEnumerable<(string, Action)> Todas()
     {
-      yield return ("lista las 8 monedas del ERS en orden", () =>
+      // revisado y aprobado por Marcos Escobar: USD y RUB se agregan con el mantenimiento multimoneda.
+      yield return ("lista las 10 monedas en orden", () =>
       {
-        Igual("EUR,GBP,JPY,CAD,MXN,BRL,CHF,CNY", string.Join(",", ConversionController.ListarMonedas().Select(m => m.Key)));
-        Igual("Yen japonés", ConversionController.ListarMonedas()[2].Value);
+        Igual("USD,EUR,GBP,JPY,CAD,MXN,BRL,CHF,CNY,RUB", string.Join(",", ConversionController.ListarMonedas().Select(m => m.Key)));
+        Igual("Dólar estadounidense", ConversionController.ListarMonedas()[0].Value);
+        Igual("Yen japonés", ConversionController.ListarMonedas()[3].Value);
+        Igual("Rublo ruso", ConversionController.ListarMonedas()[9].Value);
       });
       yield return ("valida la moneda sin importar mayúsculas ni espacios", () =>
         Igual("EUR", ConversionController.ValidarMoneda(" eur ")));
-      yield return ("USD, una moneda fuera de la lista o vacía no se admiten", () =>
+      yield return ("una moneda fuera de la lista o vacía no se admite", () =>
       {
-        Lanza(NO_ADMITIDA, () => ConversionController.ValidarMoneda("USD"));
         Lanza(NO_ADMITIDA, () => ConversionController.ValidarMoneda("XYZ"));
         Lanza(NO_ADMITIDA, () => ConversionController.ValidarMoneda(null));
       });
@@ -37,36 +39,47 @@ namespace WS_EUREKABANK_DOTNET_SOAP.Pruebas
       });
       yield return ("calcula y redondea a dos decimales (mitad hacia arriba)", () =>
       {
-        var tasa = new TasaCambio("EUR", 0.92404m, new DateOnly(2026, 12, 12), "Frankfurter");
+        var tasa = new TasaCambio("USD", "EUR", 0.92404m, new DateOnly(2026, 12, 12), "Frankfurter");
         Conversion c = ConversionController.Calcular(20m, tasa);
         Igual(18.48m, c.ImporteConvertido);
         Igual("USD", c.MonedaOrigen);
         Igual("EUR", c.MonedaDestino);
-        Igual(1694.18m, ConversionController.Calcular(10.50m, new TasaCambio("JPY", 161.35m, new DateOnly(2026, 12, 12), "Frankfurter")).ImporteConvertido);
       });
+      // revisado y aprobado por Marcos Escobar: el equivalente lleva los decimales de la moneda de destino.
+      yield return ("el yen se redondea sin decimales", () =>
+        Igual(1694m, ConversionController.Calcular(10.50m, new TasaCambio("USD", "JPY", 161.35m, new DateOnly(2026, 12, 12), "Frankfurter")).ImporteConvertido));
+      yield return ("desde yen el importe de origen no lleva decimales", () =>
+      {
+        Conversion c = ConversionController.Calcular(1000m, new TasaCambio("JPY", "USD", 0.0064m, new DateOnly(2026, 12, 12), "Frankfurter"));
+        Igual("JPY", c.MonedaOrigen);
+        Igual(1000m, c.ImporteOrigen);
+        Igual(6.40m, c.ImporteConvertido);
+      });
+      yield return ("la tasa se redondea a ocho decimales", () =>
+        Igual(0.01210412m, ConversionController.Calcular(100m, new TasaCambio("RUB", "USD", 0.0121041234567m, new DateOnly(2026, 12, 12), "Frankfurter")).Tasa));
       yield return ("la tasa viene del proveedor inyectado", () =>
       {
         var falso = ProveedorFalso.Fijo(1.25m);
         ConversionController.SetProveedor(falso);
-        Igual(1.25m, ConversionController.ObtenerTasa("GBP").Tasa);
+        Igual(1.25m, ConversionController.ObtenerTasa("USD", "GBP").Tasa);
         Igual(1, falso.Llamadas);
       });
       yield return ("cualquier falla del proveedor es el mensaje del ECUD11", () =>
       {
         ConversionController.SetProveedor(ProveedorFalso.Falla("Connection refused"));
-        Lanza(NO_DISPONIBLE, () => ConversionController.ObtenerTasa("EUR"));
+        Lanza(NO_DISPONIBLE, () => ConversionController.ObtenerTasa("USD", "EUR"));
       });
       yield return ("«Moneda no admitida» del proveedor se conserva", () =>
       {
         ConversionController.SetProveedor(ProveedorFalso.Falla(NO_ADMITIDA));
-        Lanza(NO_ADMITIDA, () => ConversionController.ObtenerTasa("EUR"));
+        Lanza(NO_ADMITIDA, () => ConversionController.ObtenerTasa("USD", "EUR"));
       });
       yield return ("una tasa nula o cero no se usa", () =>
       {
-        ConversionController.SetProveedor(new ProveedorFalso(_ => null!));
-        Lanza(NO_DISPONIBLE, () => ConversionController.ObtenerTasa("EUR"));
+        ConversionController.SetProveedor(new ProveedorFalso((_, _) => null!));
+        Lanza(NO_DISPONIBLE, () => ConversionController.ObtenerTasa("USD", "EUR"));
         ConversionController.SetProveedor(ProveedorFalso.Fijo(0m));
-        Lanza(NO_DISPONIBLE, () => ConversionController.ObtenerTasa("EUR"));
+        Lanza(NO_DISPONIBLE, () => ConversionController.ObtenerTasa("USD", "EUR"));
       });
       yield return ("convertirMonto sin sesión", () =>
         Lanza(MovimientoController.TOKEN_INVALIDO, () => ConversionController.ConvertirMonto(null, "00100001", 10m, "EUR")));
@@ -77,31 +90,39 @@ namespace WS_EUREKABANK_DOTNET_SOAP.Pruebas
         Lanza(MovimientoController.IMPORTE_INVALIDO, () => ConversionController.ConvertirMonto(CLIENTE, "00100001", 0m, "EUR"));
         Lanza(MovimientoController.IMPORTE_INVALIDO, () => ConversionController.ConvertirMonto(EMPLEADO, "00100001", 1.005m, "EUR"));
       });
-      yield return ("transferencia con conversión sin sesión o en cuenta ajena", () =>
+      // revisado y aprobado por Marcos Escobar: convertirMonto con la moneda de la cuenta (banco en memoria).
+      yield return ("convertirMonto: la moneda destino debe ser distinta de la de la cuenta", () =>
       {
-        Lanza(MovimientoController.TOKEN_INVALIDO,
-          () => MovimientoController.RegistrarConConversion(null, "00100001", "00100002", 10m, null, "EUR"));
-        Lanza(MovimientoController.NO_PERMITIDA,
-          () => MovimientoController.RegistrarConConversion(CLIENTE, "00100002", "00100001", 10m, null, "EUR"));
-      });
-      yield return ("transferencia con conversión: destino vacío o igual al origen", () =>
-      {
-        Lanza(MovimientoController.DESTINO_NO_EXISTE,
-          () => MovimientoController.RegistrarConConversion(CLIENTE, "00100001", " ", 10m, null, "EUR"));
-        Lanza(MovimientoController.CUENTAS_IGUALES,
-          () => MovimientoController.RegistrarConConversion(CLIENTE, "00100001", "00100001", 10m, null, "EUR"));
-      });
-      yield return ("transferencia con conversión: moneda no admitida sin llamar al proveedor", () =>
-      {
+        using var banco = new BancoEnMemoria();
         var falso = ProveedorFalso.Fijo(0.9m);
         ConversionController.SetProveedor(falso);
-        Lanza(NO_ADMITIDA, () => MovimientoController.RegistrarConConversion(CLIENTE, "00100001", "00100002", 10m, null, "USD"));
+        Lanza(ConversionController.MONEDA_IGUAL,
+          () => ConversionController.ConvertirMonto(new Sesion(Sesion.CLIENTE, BancoEnMemoria.EUR), BancoEnMemoria.EUR, 10m, "eur"));
         Igual(0, falso.Llamadas);
       });
-      yield return ("transferencia con conversión: sin tasa no se registra nada", () =>
+      yield return ("convertirMonto: convierte desde la moneda de la cuenta", () =>
       {
-        ConversionController.SetProveedor(ProveedorFalso.Falla("timeout"));
-        Lanza(NO_DISPONIBLE, () => MovimientoController.RegistrarConConversion(CLIENTE, "00100001", "00100002", 10m, null, "EUR"));
+        using var banco = new BancoEnMemoria();
+        ConversionController.SetProveedor(BancoEnMemoria.Tasas());
+        var r = ConversionController.ConvertirMonto(new Sesion(Sesion.CLIENTE, BancoEnMemoria.EUR), BancoEnMemoria.EUR, 10.55m, "JPY");
+        Igual("EUR", r.Conversion.MonedaOrigen);
+        Igual("JPY", r.Conversion.MonedaDestino);
+        Igual(1841m, r.Conversion.ImporteConvertido);
+        Igual(256.70m, r.SaldoRestante);
+      });
+      yield return ("convertirMonto: JPY con decimales se rechaza", () =>
+      {
+        using var banco = new BancoEnMemoria();
+        Lanza(MovimientoController.IMPORTE_JPY, () => ConversionController.ConvertirMonto(EMPLEADO, BancoEnMemoria.JPY, 100.5m, "USD"));
+      });
+      yield return ("convertirMonto: saldo antes de la tasa y moneda antes del saldo", () =>
+      {
+        using var banco = new BancoEnMemoria();
+        var falso = ProveedorFalso.Fijo(0.9m);
+        ConversionController.SetProveedor(falso);
+        Lanza(ConversionController.IMPORTE_SUPERA_SALDO, () => ConversionController.ConvertirMonto(EMPLEADO, BancoEnMemoria.USD, 480.01m, "EUR"));
+        Lanza(NO_ADMITIDA, () => ConversionController.ConvertirMonto(EMPLEADO, BancoEnMemoria.USD, 9999m, "XYZ"));
+        Igual(0, falso.Llamadas);
       });
     }
   }
@@ -300,7 +321,31 @@ namespace WS_EUREKABANK_DOTNET_SOAP.Pruebas
         Lanza(PagoQrController.MOTIVO_INVALIDO, () => PagoQrController.ValidarMotivo(null));
       });
       yield return ("el pago con QR de formato inválido no llega a la base", () =>
-        Lanza(CodigoQrService.FORMATO_INVALIDO, () => PagoQrController.PagarQr(CLIENTE, "hola", 10m, "clave-1")));
+      {
+        // revisado y aprobado por Marcos Escobar: la moneda de la cuenta se lee antes (banco en memoria).
+        using var banco = new BancoEnMemoria();
+        Lanza(CodigoQrService.FORMATO_INVALIDO, () => PagoQrController.PagarQr(CLIENTE, "hola", 10m, "clave-1"));
+      });
+      // revisado y aprobado por Marcos Escobar: solo USD (mantenimiento multimoneda).
+      yield return ("el pago con QR desde una cuenta en EUR se rechaza", () =>
+      {
+        using var banco = new BancoEnMemoria();
+        Lanza(PagoQrController.QR_SOLO_USD, () => PagoQrController.PagarQr(
+          new Sesion(Sesion.CLIENTE, BancoEnMemoria.EUR), "EUREKABANK|PAY|a3f15d8e-9a21-4e72-8d51-3c7f6b2a91d0", 5m, "clave-eur"));
+      });
+      yield return ("la regla de USD va antes que el importe", () =>
+      {
+        using var banco = new BancoEnMemoria();
+        Lanza(PagoQrController.QR_SOLO_USD, () => PagoQrController.PagarQr(
+          new Sesion(Sesion.CLIENTE, BancoEnMemoria.JPY), "EUREKABANK|PAY|a3f15d8e-9a21-4e72-8d51-3c7f6b2a91d0", -1m, null));
+      });
+      yield return ("un establecimiento con cuenta receptora en EUR se rechaza", () =>
+      {
+        using var banco = new BancoEnMemoria();
+        Lanza(PagoQrController.CUENTA_NO_USD, () => PagoQrController.RegistrarEstablecimiento(
+          EMPLEADO, "Panadería Monstruo", "1790012345999", "Sangolquí", null, null, BancoEnMemoria.EUR));
+        Igual(1, banco.Rollbacks);
+      });
       yield return ("no se paga a la propia cuenta", () =>
         Lanza(PagoQrController.CUENTA_PROPIA, () => PagoQrController.ValidarCuentaOrigen("00100002", "00100002")));
       yield return ("historial: el cliente ve su cuenta; el empleado la indicada o todas", () =>

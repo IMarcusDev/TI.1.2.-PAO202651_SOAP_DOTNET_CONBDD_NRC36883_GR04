@@ -15,7 +15,10 @@ namespace WS_EUREKABANK_DOTNET_SOAP.Models.DTO
     public string CuentaReferencia { get; set; } = "";
     // revisado y aprobado por Marcos Escobar
     // Solo en transferencias con conversión (ECUD2, alterno 7). Sin conversión no se envían en SOAP,
-    // para que las respuestas de siempre no cambien.
+    // para que las respuestas de siempre no cambien. MonedaOrigen e ImporteOrigen: lo debitado;
+    // MonedaDestino e ImporteConvertido: lo acreditado.
+    public string? MonedaOrigen { get; set; }
+    public decimal? ImporteOrigen { get; set; }
     public string? MonedaDestino { get; set; }
     public decimal? ImporteConvertido { get; set; }
     public decimal? Tasa { get; set; }
@@ -25,6 +28,7 @@ namespace WS_EUREKABANK_DOTNET_SOAP.Models.DTO
     // XmlSerializer (SOAP) solo escribe estos campos cuando tienen valor.
     public bool ShouldSerializeTasa() => Tasa != null;
     public bool ShouldSerializeImporteConvertido() => ImporteConvertido != null;
+    public bool ShouldSerializeImporteOrigen() => ImporteOrigen != null;
 
     /// <summary>
     /// La base guarda una transferencia en una sola fila (origen → destino). Para la
@@ -68,8 +72,14 @@ namespace WS_EUREKABANK_DOTNET_SOAP.Models.DTO
       }
 
       // revisado y aprobado por Marcos Escobar
+      // El importe va en la moneda de la cuenta consultada: la de destino de una transferencia
+      // con conversión ve lo acreditado (IMPORTE_CONVERTIDO); la de origen, lo debitado.
       if (m.Conversion != null)
       {
+        if (cuenta == m.CuentaDestino && cuenta != m.CuentaOrigen)
+          dto.Importe = m.Conversion.ImporteConvertido;
+        dto.MonedaOrigen = m.Conversion.MonedaOrigen;
+        dto.ImporteOrigen = m.Conversion.ImporteOrigen;
         dto.MonedaDestino = m.Conversion.MonedaDestino;
         dto.ImporteConvertido = m.Conversion.ImporteConvertido;
         dto.Tasa = m.Conversion.Tasa;

@@ -44,28 +44,37 @@ namespace WS_EUREKABANK_DOTNET_SOAP.Pruebas
   /// <summary>Proveedor de tipo de cambio falso: nunca se llama a Frankfurter en las pruebas.</summary>
   public class ProveedorFalso : IProveedorTipoCambio
   {
-    private readonly Func<string, TasaCambio> respuesta;
+    // revisado y aprobado por Marcos Escobar: la tasa se pide por par (origen, destino).
+    private readonly Func<string, string, TasaCambio> respuesta;
     public int Llamadas { get; private set; }
 
-    public ProveedorFalso(Func<string, TasaCambio> respuesta)
+    public ProveedorFalso(Func<string, string, TasaCambio> respuesta)
     {
       this.respuesta = respuesta;
     }
 
     public static ProveedorFalso Fijo(decimal tasa, string fecha = "2026-12-12")
     {
-      return new ProveedorFalso(m => new TasaCambio(m, tasa, DateOnly.Parse(fecha), IProveedorTipoCambio.PROVEEDOR));
+      return new ProveedorFalso((o, d) => new TasaCambio(o, d, tasa, DateOnly.Parse(fecha), IProveedorTipoCambio.PROVEEDOR));
     }
 
     public static ProveedorFalso Falla(string mensaje)
     {
-      return new ProveedorFalso(_ => throw new Exception(mensaje));
+      return new ProveedorFalso((_, _) => throw new Exception(mensaje));
     }
 
-    public TasaCambio ObtenerTasa(string moneda)
+    /// <summary>Tasas fijas por par «ORIGEN/DESTINO»; un par desconocido es «Moneda no admitida».</summary>
+    public static ProveedorFalso PorPar(Dictionary<string, decimal> tasas)
+    {
+      return new ProveedorFalso((o, d) => tasas.TryGetValue(o + "/" + d, out decimal t)
+        ? new TasaCambio(o, d, t, new DateOnly(2026, 12, 13), IProveedorTipoCambio.PROVEEDOR)
+        : throw new Exception(IProveedorTipoCambio.MONEDA_NO_ADMITIDA));
+    }
+
+    public TasaCambio ObtenerTasa(string origen, string destino)
     {
       Llamadas++;
-      return respuesta(moneda);
+      return respuesta(origen, destino);
     }
   }
 }

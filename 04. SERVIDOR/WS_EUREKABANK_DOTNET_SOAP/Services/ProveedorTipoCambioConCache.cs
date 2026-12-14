@@ -4,7 +4,7 @@ namespace WS_EUREKABANK_DOTNET_SOAP.Services
 {
   // revisado y aprobado por Marcos Escobar
   /// <summary>
-  /// Guarda en memoria cada tasa durante 60 minutos (ECUD11, pasos 2 y 4). Si la tasa venció
+  /// Guarda en memoria cada tasa (por par de monedas) durante 60 minutos (ECUD11, pasos 2 y 4). Si la tasa venció
   /// y el proveedor falla, el error sube tal cual: nunca se usa una tasa vencida.
   /// </summary>
   public class ProveedorTipoCambioConCache : IProveedorTipoCambio
@@ -29,16 +29,19 @@ namespace WS_EUREKABANK_DOTNET_SOAP.Services
       this.reloj = reloj;
     }
 
-    public TasaCambio ObtenerTasa(string moneda)
+    // revisado y aprobado por Marcos Escobar: la clave es el par ORIGEN/DESTINO.
+    public TasaCambio ObtenerTasa(string origen, string destino)
     {
-      string clave = (moneda ?? "").Trim().ToUpperInvariant();
+      string desde = Monedas.Normalizar(origen);
+      string hacia = Monedas.Normalizar(destino);
+      string clave = desde + "/" + hacia;
       DateTime ahora = reloj();
 
       if (cache.TryGetValue(clave, out var entrada) && ahora < entrada.Obtenida + vigencia)
         return entrada.Tasa;
 
       cache.TryRemove(clave, out _);
-      TasaCambio tasa = proveedor.ObtenerTasa(clave);
+      TasaCambio tasa = proveedor.ObtenerTasa(desde, hacia);
       cache[clave] = (tasa, ahora);
       return tasa;
     }

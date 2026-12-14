@@ -169,7 +169,9 @@ namespace WS_EUREKABANK_DOTNET_SOAP.WS.Services
             NumeroCuenta = datos.Id,
             Titular = titular.Nombre,
             Saldo = MovimientoDTO.Monto(datos.Saldo),
-            EstadoCuenta = datos.Estado
+            EstadoCuenta = datos.Estado,
+            // revisado y aprobado por Marcos Escobar: con la moneda de la cuenta.
+            Moneda = datos.Moneda
           },
           Movimientos = MovimientoController.GetMovimientosByUserId(cuenta)
             .Select(m => MovimientoDTO.Desde(m, cuenta))
@@ -218,39 +220,24 @@ namespace WS_EUREKABANK_DOTNET_SOAP.WS.Services
     }
 
     // revisado y aprobado por Marcos Escobar
-    // La respuesta agrega la moneda, la tasa, el equivalente y la fecha de la tasa.
-    public MovimientoResponseDTO RegistrarTransferenciaConversion(
+    // Cotización de una transferencia (ECUD3, alterno 11): mismos datos que registrarTransferencia
+    // sin la clave. No registra nada.
+    public CotizacionResponseDTO CotizarTransferencia(
       string token,
       string cuentaOrigen,
       string cuentaDestino,
-      decimal importe,
-      string clave,
-      string monedaDestino
+      decimal importe
     )
     {
       try
       {
-        Movimiento movimiento = MovimientoController.RegistrarConConversion(
-          TokenService.GetSesion(token), cuentaOrigen, cuentaDestino, importe, clave, monedaDestino
-        );
-        int numero = int.Parse(movimiento.Id);
-
-        return new MovimientoResponseDTO
-        {
-          Estado = EstadosEnum.OK,
-          Mensaje = "Transferencia registrada correctamente",
-          IdMovimiento = numero,
-          NumeroMovimiento = numero,
-          NuevoSaldo = MovimientoDTO.Monto(movimiento.NuevoSaldo),
-          MonedaDestino = movimiento.Conversion!.MonedaDestino,
-          Tasa = movimiento.Conversion.Tasa,
-          ImporteConvertido = movimiento.Conversion.ImporteConvertido,
-          FechaTasa = ConversionResponseDTO.FechaTasaTexto(movimiento.Conversion.FechaTasa)
-        };
+        return CotizacionResponseDTO.Desde(MovimientoController.Cotizar(
+          TokenService.GetSesion(token), cuentaOrigen, cuentaDestino, importe
+        ));
       }
       catch (Exception e)
       {
-        return new MovimientoResponseDTO { Estado = EstadosEnum.ERROR, Mensaje = e.Message };
+        return new CotizacionResponseDTO { Estado = EstadosEnum.ERROR, Mensaje = e.Message };
       }
     }
 
@@ -270,16 +257,8 @@ namespace WS_EUREKABANK_DOTNET_SOAP.WS.Services
         Movimiento movimiento = MovimientoController.Registrar(
           TokenService.GetSesion(token), tipo, cuentaOrigen, cuentaDestino, importe, clave
         );
-        int numero = int.Parse(movimiento.Id);
-
-        return new MovimientoResponseDTO
-        {
-          Estado = EstadosEnum.OK,
-          Mensaje = mensajeOk,
-          IdMovimiento = numero,
-          NumeroMovimiento = numero,
-          NuevoSaldo = MovimientoDTO.Monto(movimiento.NuevoSaldo)
-        };
+        // revisado y aprobado por Marcos Escobar: misma respuesta que antes más la conversión.
+        return MovimientoResponseDTO.Desde(movimiento, mensajeOk);
       }
       catch (Exception e)
       {

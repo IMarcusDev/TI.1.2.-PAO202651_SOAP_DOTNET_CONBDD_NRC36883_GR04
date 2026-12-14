@@ -7,7 +7,7 @@ namespace WS_EUREKABANK_DOTNET_SOAP.Services
 {
   // revisado y aprobado por Marcos Escobar
   /// <summary>
-  /// Consulta GET https://api.frankfurter.dev/v2/rate/USD/{moneda} (ECUD11, paso 3) con un
+  /// Consulta GET https://api.frankfurter.dev/v2/rate/{origen}/{destino} (ECUD11, paso 3) con un
   /// tiempo máximo de 5 segundos y un solo intento. Lee los campos rate y date. No guarda
   /// nada: la caché está en ProveedorTipoCambioConCache.
   /// </summary>
@@ -32,10 +32,12 @@ namespace WS_EUREKABANK_DOTNET_SOAP.Services
       cliente = new HttpClient { Timeout = tiempoMaximo };
     }
 
-    public TasaCambio ObtenerTasa(string moneda)
+    // revisado y aprobado por Marcos Escobar: la tasa se pide por par de monedas.
+    public TasaCambio ObtenerTasa(string origen, string destino)
     {
-      string codigo = (moneda ?? "").Trim().ToUpperInvariant();
-      if (!CODIGO.IsMatch(codigo))
+      string desde = Monedas.Normalizar(origen);
+      string hacia = Monedas.Normalizar(destino);
+      if (!CODIGO.IsMatch(desde) || !CODIGO.IsMatch(hacia))
         throw new Exception(IProveedorTipoCambio.MONEDA_NO_ADMITIDA);
 
       HttpResponseMessage respuesta;
@@ -43,7 +45,7 @@ namespace WS_EUREKABANK_DOTNET_SOAP.Services
       try
       {
         using HttpRequestMessage peticion = new HttpRequestMessage(
-          HttpMethod.Get, urlBase + "/rate/" + IProveedorTipoCambio.MONEDA_BASE + "/" + codigo
+          HttpMethod.Get, urlBase + "/rate/" + desde + "/" + hacia
         );
         peticion.Headers.Accept.ParseAdd("application/json");
         respuesta = cliente.Send(peticion);
@@ -61,11 +63,11 @@ namespace WS_EUREKABANK_DOTNET_SOAP.Services
       if (respuesta.StatusCode != HttpStatusCode.OK)
         throw new Exception(IProveedorTipoCambio.TASA_NO_DISPONIBLE);
 
-      return Leer(cuerpo, codigo);
+      return Leer(cuerpo, desde, hacia);
     }
 
     /// <summary>Lee rate y date; una tasa ausente, no numérica o no positiva no se usa.</summary>
-    public static TasaCambio Leer(string? cuerpo, string moneda)
+    public static TasaCambio Leer(string? cuerpo, string origen, string destino)
     {
       try
       {
@@ -80,7 +82,7 @@ namespace WS_EUREKABANK_DOTNET_SOAP.Services
           throw new Exception(IProveedorTipoCambio.TASA_NO_DISPONIBLE);
 
         DateOnly fecha = DateOnly.ParseExact(date.GetString()!, "yyyy-MM-dd", CultureInfo.InvariantCulture);
-        return new TasaCambio(moneda, tasa, fecha, IProveedorTipoCambio.PROVEEDOR);
+        return new TasaCambio(origen, destino, tasa, fecha, IProveedorTipoCambio.PROVEEDOR);
       }
       catch (Exception e) when (e is JsonException || e is FormatException || e is OverflowException)
       {

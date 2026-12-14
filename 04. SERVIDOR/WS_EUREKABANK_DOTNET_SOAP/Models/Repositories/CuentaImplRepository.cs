@@ -15,7 +15,8 @@ namespace WS_EUREKABANK_DOTNET_SOAP.Models.Repositories
         SELECT
           c.ID_CUENTA,
           c.SALDO_CUENTA,
-          c.ESTADO_CUENTA
+          c.ESTADO_CUENTA,
+          c.MONEDA_CUENTA
         FROM CUENTAS c
         WHERE c.ID_CUENTA = @id;
       """;
@@ -35,7 +36,9 @@ namespace WS_EUREKABANK_DOTNET_SOAP.Models.Repositories
           return new Cuenta {
             Id = result.GetString(result.GetOrdinal("ID_CUENTA")),
             Saldo = Convert.ToDouble(result["SALDO_CUENTA"]), // revisado y aprobado por Marcos Escobar: la columna es DECIMAL(15,2)
-            Estado = result.GetString(result.GetOrdinal("ESTADO_CUENTA"))
+            Estado = result.GetString(result.GetOrdinal("ESTADO_CUENTA")),
+            // revisado y aprobado por Marcos Escobar: moneda de la cuenta (char(3)).
+            Moneda = result["MONEDA_CUENTA"] as string ?? ""
           };
         }
       }
@@ -48,7 +51,8 @@ namespace WS_EUREKABANK_DOTNET_SOAP.Models.Repositories
         SELECT
           c.ID_CUENTA,
           c.SALDO_CUENTA,
-          c.ESTADO_CUENTA
+          c.ESTADO_CUENTA,
+          c.MONEDA_CUENTA
         FROM CUENTAS c WITH (UPDLOCK, ROWLOCK)
         WHERE c.ID_CUENTA = @id;
       """;
@@ -65,7 +69,9 @@ namespace WS_EUREKABANK_DOTNET_SOAP.Models.Repositories
           return new Cuenta {
             Id = result.GetString(result.GetOrdinal("ID_CUENTA")),
             Saldo = Convert.ToDouble(result["SALDO_CUENTA"]), // revisado y aprobado por Marcos Escobar: la columna es DECIMAL(15,2)
-            Estado = result.GetString(result.GetOrdinal("ESTADO_CUENTA"))
+            Estado = result.GetString(result.GetOrdinal("ESTADO_CUENTA")),
+            // revisado y aprobado por Marcos Escobar: moneda de la cuenta (char(3)).
+            Moneda = result["MONEDA_CUENTA"] as string ?? ""
           };
         }
       }
