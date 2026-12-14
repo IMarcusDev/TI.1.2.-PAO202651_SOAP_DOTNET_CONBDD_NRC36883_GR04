@@ -4,9 +4,10 @@
       <registrarTransferenciaResult>
         <Estado>OK</Estado>
         <Mensaje>Transferencia registrada correctamente</Mensaje>
-        <IdMovimiento>12</IdMovimiento>
-        <NumeroMovimiento>12</NumeroMovimiento>
+        <IdMovimiento>17</IdMovimiento>
+        <NumeroMovimiento>17</NumeroMovimiento>
         <NuevoSaldo>515</NuevoSaldo>
+        <Conversion>false</Conversion>
       </registrarTransferenciaResult>
     </registrarTransferenciaResponse>
   </s:Body>

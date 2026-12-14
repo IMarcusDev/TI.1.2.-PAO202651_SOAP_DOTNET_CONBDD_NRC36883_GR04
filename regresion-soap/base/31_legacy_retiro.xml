@@ -4,7 +4,7 @@
       <retiroResult>
         <Estado>OK</Estado>
         <Mensaje>Retiro registrado exitosamente</Mensaje>
-        <IdMovimiento>13</IdMovimiento>
+        <IdMovimiento>18</IdMovimiento>
         <NumeroMovimiento>0</NumeroMovimiento>
         <NuevoSaldo xsi:nil="true" />
       </retiroResult>

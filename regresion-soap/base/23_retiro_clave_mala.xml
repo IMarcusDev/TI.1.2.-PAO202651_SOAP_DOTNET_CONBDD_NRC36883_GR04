@@ -4,8 +4,8 @@
       <registrarRetiroResult>
         <Estado>OK</Estado>
         <Mensaje>Retiro registrado correctamente</Mensaje>
-        <IdMovimiento>11</IdMovimiento>
-        <NumeroMovimiento>11</NumeroMovimiento>
+        <IdMovimiento>16</IdMovimiento>
+        <NumeroMovimiento>16</NumeroMovimiento>
         <NuevoSaldo>540</NuevoSaldo>
       </registrarRetiroResult>
     </registrarRetiroResponse>

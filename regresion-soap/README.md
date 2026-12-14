@@ -35,6 +35,18 @@ Only when an existing operation is meant to change: check out the version that d
 expected behaviour, start that server on a free port, reset the database and run
 `./capturar.sh http://localhost:<port> base`.
 
+## Reference regenerated for the multicurrency maintenance (feature/multimoneda)
+
+<!-- revisado y aprobado por Marcos Escobar -->
+`base/` was captured again with the multicurrency server. Compared with the previous reference
+only two things changed, both on purpose:
+
+- Movement numbers are 5 higher: the seed of migration 005 adds 5 movements of the EUR, JPY and
+  RUB accounts.
+- `26_transf_ok`: `registrarTransferencia` now always says whether there was a conversion
+  (`<Conversion>false</Conversion>` between two USD accounts). Deposits, withdrawals and the
+  legacy operations don't send it.
+
 ## Behaviour recorded as it was (not fixed here)
 
 - `23_retiro_clave_mala`: `registrarRetiro` registers the withdrawal even with a wrong password.

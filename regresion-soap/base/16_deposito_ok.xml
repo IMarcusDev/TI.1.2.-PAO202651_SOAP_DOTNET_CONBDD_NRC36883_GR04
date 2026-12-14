@@ -4,8 +4,8 @@
       <registrarDepositoResult>
         <Estado>OK</Estado>
         <Mensaje>Depósito registrado correctamente</Mensaje>
-        <IdMovimiento>9</IdMovimiento>
-        <NumeroMovimiento>9</NumeroMovimiento>
+        <IdMovimiento>14</IdMovimiento>
+        <NumeroMovimiento>14</NumeroMovimiento>
         <NuevoSaldo>600</NuevoSaldo>
       </registrarDepositoResult>
     </registrarDepositoResponse>

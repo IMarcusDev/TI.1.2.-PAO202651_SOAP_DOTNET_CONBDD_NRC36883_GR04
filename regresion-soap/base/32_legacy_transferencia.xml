@@ -4,7 +4,7 @@
       <transferenciaResult>
         <Estado>OK</Estado>
         <Mensaje>Transferencia registrada exitosamente</Mensaje>
-        <IdMovimiento>14</IdMovimiento>
+        <IdMovimiento>19</IdMovimiento>
         <NumeroMovimiento>0</NumeroMovimiento>
         <NuevoSaldo xsi:nil="true" />
       </transferenciaResult>
