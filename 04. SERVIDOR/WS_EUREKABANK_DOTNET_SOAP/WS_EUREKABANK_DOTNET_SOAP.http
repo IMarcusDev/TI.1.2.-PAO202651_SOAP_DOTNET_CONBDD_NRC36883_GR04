@@ -45,11 +45,20 @@ SOAPAction: "http://tempuri.org/IConversionWebService/convertirMonto"
 <soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><convertirMonto xmlns="http://tempuri.org/"><token>{{tokenCliente}}</token><cuenta>00100001</cuenta><importe>20.00</importe><monedaDestino>EUR</monedaDestino></convertirMonto></soap:Body></soap:Envelope>
 
 ###
+# revisado y aprobado por Marcos Escobar
+# Multimoneda (Fase 6): cotizar de USD a la cuenta EUR 00200001 (no registra nada) y luego transferir
 POST {{host}}/MovimientoWebService.svc
 Content-Type: text/xml; charset=utf-8
-SOAPAction: "http://tempuri.org/IMovimientoWebService/registrarTransferenciaConversion"
+SOAPAction: "http://tempuri.org/IMovimientoWebService/cotizarTransferencia"
 
-<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><registrarTransferenciaConversion xmlns="http://tempuri.org/"><token>{{tokenCliente}}</token><cuentaOrigen>00100001</cuentaOrigen><cuentaDestino>00100002</cuentaDestino><importe>20.00</importe><clave></clave><monedaDestino>EUR</monedaDestino></registrarTransferenciaConversion></soap:Body></soap:Envelope>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><cotizarTransferencia xmlns="http://tempuri.org/"><token>{{tokenCliente}}</token><cuentaOrigen>00100001</cuentaOrigen><cuentaDestino>00200001</cuentaDestino><importe>20.00</importe></cotizarTransferencia></soap:Body></soap:Envelope>
+
+###
+POST {{host}}/MovimientoWebService.svc
+Content-Type: text/xml; charset=utf-8
+SOAPAction: "http://tempuri.org/IMovimientoWebService/registrarTransferencia"
+
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><registrarTransferencia xmlns="http://tempuri.org/"><token>{{tokenCliente}}</token><cuentaOrigen>00100001</cuentaOrigen><cuentaDestino>00200001</cuentaDestino><importe>20.00</importe><clave></clave></registrarTransferencia></soap:Body></soap:Envelope>
 
 ###
 POST {{host}}/MovimientoWebService.svc

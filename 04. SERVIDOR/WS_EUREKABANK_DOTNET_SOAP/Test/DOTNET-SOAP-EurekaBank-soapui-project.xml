@@ -320,22 +320,20 @@
           </xsd:sequence>
         </xsd:complexType>
       </xsd:element>
-      <xsd:element name="registrarTransferenciaConversion">
+      <xsd:element name="cotizarTransferencia">
         <xsd:complexType>
           <xsd:sequence>
             <xsd:element minOccurs="0" maxOccurs="1" name="token" type="xsd:string" />
             <xsd:element minOccurs="0" maxOccurs="1" name="cuentaOrigen" type="xsd:string" />
             <xsd:element minOccurs="0" maxOccurs="1" name="cuentaDestino" type="xsd:string" />
             <xsd:element minOccurs="1" maxOccurs="1" name="importe" type="xsd:decimal" />
-            <xsd:element minOccurs="0" maxOccurs="1" name="clave" type="xsd:string" />
-            <xsd:element minOccurs="0" maxOccurs="1" name="monedaDestino" type="xsd:string" />
           </xsd:sequence>
         </xsd:complexType>
       </xsd:element>
-      <xsd:element name="registrarTransferenciaConversionResponse">
+      <xsd:element name="cotizarTransferenciaResponse">
         <xsd:complexType>
           <xsd:sequence>
-            <xsd:element minOccurs="0" maxOccurs="1" name="registrarTransferenciaConversionResult" type="tns:MovimientoResponseDTO" />
+            <xsd:element minOccurs="0" maxOccurs="1" name="cotizarTransferenciaResult" type="tns:CotizacionResponseDTO" />
           </xsd:sequence>
         </xsd:complexType>
       </xsd:element>
@@ -346,6 +344,8 @@
               <xsd:element minOccurs="1" maxOccurs="1" name="IdMovimiento" type="xsd:int" />
               <xsd:element minOccurs="1" maxOccurs="1" name="NumeroMovimiento" type="xsd:int" />
               <xsd:element nillable="true" minOccurs="1" maxOccurs="1" name="NuevoSaldo" type="xsd:decimal" />
+              <xsd:element nillable="true" minOccurs="0" maxOccurs="1" name="Conversion" type="xsd:boolean" />
+              <xsd:element minOccurs="0" maxOccurs="1" name="MonedaOrigen" type="xsd:string" />
               <xsd:element minOccurs="0" maxOccurs="1" name="MonedaDestino" type="xsd:string" />
               <xsd:element nillable="true" minOccurs="0" maxOccurs="1" name="Tasa" type="xsd:decimal" />
               <xsd:element nillable="true" minOccurs="0" maxOccurs="1" name="ImporteConvertido" type="xsd:decimal" />
@@ -364,6 +364,22 @@
           </xsd:extension>
         </xsd:complexContent>
       </xsd:complexType>
+      <xsd:complexType name="CotizacionResponseDTO">
+        <xsd:complexContent mixed="false">
+          <xsd:extension base="tns:ResponseDTO">
+            <xsd:sequence>
+              <xsd:element nillable="true" minOccurs="0" maxOccurs="1" name="Conversion" type="xsd:boolean" />
+              <xsd:element nillable="true" minOccurs="0" maxOccurs="1" name="Importe" type="xsd:decimal" />
+              <xsd:element minOccurs="0" maxOccurs="1" name="MonedaOrigen" type="xsd:string" />
+              <xsd:element minOccurs="0" maxOccurs="1" name="MonedaDestino" type="xsd:string" />
+              <xsd:element nillable="true" minOccurs="0" maxOccurs="1" name="Tasa" type="xsd:decimal" />
+              <xsd:element minOccurs="0" maxOccurs="1" name="FechaTasa" type="xsd:string" />
+              <xsd:element nillable="true" minOccurs="0" maxOccurs="1" name="ImporteConvertido" type="xsd:decimal" />
+              <xsd:element minOccurs="0" maxOccurs="1" name="Proveedor" type="xsd:string" />
+            </xsd:sequence>
+          </xsd:extension>
+        </xsd:complexContent>
+      </xsd:complexType>
       <xsd:complexType name="ResponseDTO">
         <xsd:sequence>
           <xsd:element minOccurs="1" maxOccurs="1" name="Estado" type="tns:EstadosEnum" />
@@ -372,7 +388,6 @@
       </xsd:complexType>
       <xsd:complexType name="CuentaDTO">
         <xsd:sequence>
-          <xsd:element minOccurs="0" maxOccurs="1" name="MONEDA" type="xsd:string" />
           <xsd:element minOccurs="0" maxOccurs="1" name="NumeroCuenta" type="xsd:string" />
           <xsd:element minOccurs="0" maxOccurs="1" name="Titular" type="xsd:string" />
           <xsd:element minOccurs="0" maxOccurs="1" name="Moneda" type="xsd:string" />
@@ -393,6 +408,8 @@
           <xsd:element minOccurs="0" maxOccurs="1" name="Accion" type="xsd:string" />
           <xsd:element minOccurs="1" maxOccurs="1" name="Importe" type="xsd:decimal" />
           <xsd:element minOccurs="0" maxOccurs="1" name="CuentaReferencia" type="xsd:string" />
+          <xsd:element minOccurs="0" maxOccurs="1" name="MonedaOrigen" type="xsd:string" />
+          <xsd:element nillable="true" minOccurs="0" maxOccurs="1" name="ImporteOrigen" type="xsd:decimal" />
           <xsd:element minOccurs="0" maxOccurs="1" name="MonedaDestino" type="xsd:string" />
           <xsd:element nillable="true" minOccurs="0" maxOccurs="1" name="ImporteConvertido" type="xsd:decimal" />
           <xsd:element nillable="true" minOccurs="0" maxOccurs="1" name="Tasa" type="xsd:decimal" />
@@ -449,11 +466,11 @@
   <wsdl:message name="IMovimientoWebService_registrarTransferencia_OutputMessage">
     <wsdl:part name="parameters" element="tns:registrarTransferenciaResponse" />
   </wsdl:message>
-  <wsdl:message name="IMovimientoWebService_registrarTransferenciaConversion_InputMessage">
-    <wsdl:part name="parameters" element="tns:registrarTransferenciaConversion" />
+  <wsdl:message name="IMovimientoWebService_cotizarTransferencia_InputMessage">
+    <wsdl:part name="parameters" element="tns:cotizarTransferencia" />
   </wsdl:message>
-  <wsdl:message name="IMovimientoWebService_registrarTransferenciaConversion_OutputMessage">
-    <wsdl:part name="parameters" element="tns:registrarTransferenciaConversionResponse" />
+  <wsdl:message name="IMovimientoWebService_cotizarTransferencia_OutputMessage">
+    <wsdl:part name="parameters" element="tns:cotizarTransferenciaResponse" />
   </wsdl:message>
   <wsdl:portType name="IMovimientoWebService">
     <wsdl:operation name="deposito">
@@ -484,9 +501,9 @@
       <wsdl:input message="tns:IMovimientoWebService_registrarTransferencia_InputMessage" />
       <wsdl:output message="tns:IMovimientoWebService_registrarTransferencia_OutputMessage" />
     </wsdl:operation>
-    <wsdl:operation name="registrarTransferenciaConversion">
-      <wsdl:input message="tns:IMovimientoWebService_registrarTransferenciaConversion_InputMessage" />
-      <wsdl:output message="tns:IMovimientoWebService_registrarTransferenciaConversion_OutputMessage" />
+    <wsdl:operation name="cotizarTransferencia">
+      <wsdl:input message="tns:IMovimientoWebService_cotizarTransferencia_InputMessage" />
+      <wsdl:output message="tns:IMovimientoWebService_cotizarTransferencia_OutputMessage" />
     </wsdl:operation>
   </wsdl:portType>
   <wsdl:binding name="BasicHttpBinding_IMovimientoWebService_soap" type="tns:IMovimientoWebService">
@@ -554,8 +571,8 @@
         <soap:body use="literal" />
       </wsdl:output>
     </wsdl:operation>
-    <wsdl:operation name="registrarTransferenciaConversion">
-      <soap:operation soapAction="http://tempuri.org/IMovimientoWebService/registrarTransferenciaConversion" style="document" />
+    <wsdl:operation name="cotizarTransferencia">
+      <soap:operation soapAction="http://tempuri.org/IMovimientoWebService/cotizarTransferencia" style="document" />
       <wsdl:input>
         <soap:body use="literal" />
       </wsdl:input>
@@ -616,19 +633,27 @@
          <tem:cuenta>00100001</tem:cuenta>
       </tem:consultarMovimientos>
    </soapenv:Body>
-</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="http://tempuri.org/IMovimientoWebService/consultarMovimientos"/><con:wsrmConfig version="1.2"/></con:call></con:operation><con:operation id="d650bd98-7955-46c7-a4a8-d5e1da49b7ac" isOneWay="false" action="http://tempuri.org/IMovimientoWebService/registrarTransferenciaConversion" name="registrarTransferenciaConversion" bindingOperationName="registrarTransferenciaConversion" type="Request-Response" inputName="" receivesAttachments="false" sendsAttachments="false" anonymous="optional"><con:settings/><con:call id="4777ed79-4860-4304-9b0c-0343321cae59" name="Request 1"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:5171/MovimientoWebService.svc</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tem="http://tempuri.org/">
+</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="http://tempuri.org/IMovimientoWebService/consultarMovimientos"/><con:wsrmConfig version="1.2"/></con:call></con:operation><con:operation id="018c08e0-837f-4dd4-80a6-9ec67cffea46" isOneWay="false" action="http://tempuri.org/IMovimientoWebService/cotizarTransferencia" name="cotizarTransferencia" bindingOperationName="cotizarTransferencia" type="Request-Response" inputName="" receivesAttachments="false" sendsAttachments="false" anonymous="optional"><con:settings/><con:call id="a253239b-a7d8-4e8a-8e8f-520ae5b213a5" name="USD a EUR (Fase 6)"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:5171/MovimientoWebService.svc</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tem="http://tempuri.org/">
    <soapenv:Header/>
    <soapenv:Body>
-      <tem:registrarTransferenciaConversion>
+      <tem:cotizarTransferencia>
          <tem:token>${#Project#tokenCliente}</tem:token>
          <tem:cuentaOrigen>00100001</tem:cuentaOrigen>
-         <tem:cuentaDestino>00100002</tem:cuentaDestino>
+         <tem:cuentaDestino>00200001</tem:cuentaDestino>
          <tem:importe>20.00</tem:importe>
-         <tem:clave></tem:clave>
-         <tem:monedaDestino>EUR</tem:monedaDestino>
-      </tem:registrarTransferenciaConversion>
+      </tem:cotizarTransferencia>
    </soapenv:Body>
-</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="http://tempuri.org/IMovimientoWebService/registrarTransferenciaConversion"/><con:wsrmConfig version="1.2"/></con:call></con:operation></con:interface><con:interface xsi:type="con:WsdlInterface" id="9f17dd4a-ad19-465f-a6ac-19828187f7a3" wsaVersion="NONE" name="BasicHttpBinding_IAgenciaWebService_soap" type="wsdl" bindingName="{http://tempuri.org/}BasicHttpBinding_IAgenciaWebService_soap" soapVersion="1_1" anonymous="optional" definition="http://localhost:5171/AgenciaWebService.svc?wsdl" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><con:settings/><con:definitionCache type="TEXT" rootPart="http://localhost:5171/AgenciaWebService.svc?wsdl"><con:part><con:url>http://localhost:5171/AgenciaWebService.svc?wsdl</con:url><con:content><![CDATA[<wsdl:definitions xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:tns="http://tempuri.org/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:http="http://schemas.microsoft.com/ws/06/2004/policy/http" xmlns:msc="http://schemas.microsoft.com/ws/2005/12/wsdl/contract" xmlns:wsp="http://schemas.xmlsoap.org/ws/2004/09/policy" xmlns:wsu="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-utility-1.0.xsd" xmlns:wsam="http://www.w3.org/2007/05/addressing/metadata" targetNamespace="http://tempuri.org/" name="IAgenciaWebService" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
+</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="http://tempuri.org/IMovimientoWebService/cotizarTransferencia"/><con:wsrmConfig version="1.2"/></con:call><con:call id="7abc1fb5-6473-4ec1-ab52-e5ef30a1c716" name="JPY con decimales"><con:settings><con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/></con:setting></con:settings><con:encoding>UTF-8</con:encoding><con:endpoint>http://localhost:5171/MovimientoWebService.svc</con:endpoint><con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tem="http://tempuri.org/">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <tem:cotizarTransferencia>
+         <tem:token>${#Project#tokenEmpleado}</tem:token>
+         <tem:cuentaOrigen>00200002</tem:cuentaOrigen>
+         <tem:cuentaDestino>00200004</tem:cuentaDestino>
+         <tem:importe>100.50</tem:importe>
+      </tem:cotizarTransferencia>
+   </soapenv:Body>
+</soapenv:Envelope>]]></con:request><con:credentials><con:authType>No Authorization</con:authType></con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/><con:wsaConfig mustUnderstand="NONE" version="200508" action="http://tempuri.org/IMovimientoWebService/cotizarTransferencia"/><con:wsrmConfig version="1.2"/></con:call></con:operation></con:interface><con:interface xsi:type="con:WsdlInterface" id="9f17dd4a-ad19-465f-a6ac-19828187f7a3" wsaVersion="NONE" name="BasicHttpBinding_IAgenciaWebService_soap" type="wsdl" bindingName="{http://tempuri.org/}BasicHttpBinding_IAgenciaWebService_soap" soapVersion="1_1" anonymous="optional" definition="http://localhost:5171/AgenciaWebService.svc?wsdl" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><con:settings/><con:definitionCache type="TEXT" rootPart="http://localhost:5171/AgenciaWebService.svc?wsdl"><con:part><con:url>http://localhost:5171/AgenciaWebService.svc?wsdl</con:url><con:content><![CDATA[<wsdl:definitions xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:tns="http://tempuri.org/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:http="http://schemas.microsoft.com/ws/06/2004/policy/http" xmlns:msc="http://schemas.microsoft.com/ws/2005/12/wsdl/contract" xmlns:wsp="http://schemas.xmlsoap.org/ws/2004/09/policy" xmlns:wsu="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-utility-1.0.xsd" xmlns:wsam="http://www.w3.org/2007/05/addressing/metadata" targetNamespace="http://tempuri.org/" name="IAgenciaWebService" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
   <wsdl:types>
     <xsd:schema elementFormDefault="qualified" targetNamespace="http://tempuri.org/">
       <xsd:element name="listarAgenciasActivas">
