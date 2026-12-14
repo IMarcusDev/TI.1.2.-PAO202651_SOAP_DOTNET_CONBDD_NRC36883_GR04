@@ -14,6 +14,8 @@ namespace ec.edu.monster.controladores;
 /// Empleado: any account; the account key is asked on the confirmation step.
 /// Cliente: always the account stored in session at login, no key (sent as "").
 /// The key is only read on confirm: it is never put in the view or the session.
+/// revisado y aprobado por Marcos Escobar: amounts in the currency of the account (the one of the
+/// session for a Cliente; read with consultarMovimientos for an employee), without decimals in JPY.
 /// </summary>
 [Route("retiro")]
 [AuthFilter]
@@ -32,7 +34,13 @@ public class RetiroController(MovimientoService movimientoService) : Controlador
             return View(Vista, new OperacionVista { Vista = OperacionVista.Comprobante, Recibo = recibo });
 
         string? cuentaCliente = CuentaCliente;
-        return View(Vista, new OperacionVista { Cuenta = cuentaCliente, EsCliente = cuentaCliente is not null });
+        // revisado y aprobado por Marcos Escobar: the amount label shows the currency of the session
+        return View(Vista, new OperacionVista
+        {
+            Cuenta = cuentaCliente,
+            EsCliente = cuentaCliente is not null,
+            MonedaCuenta = MonedaSesion,
+        });
     }
 
     [HttpPost("")]
@@ -49,6 +57,9 @@ public class RetiroController(MovimientoService movimientoService) : Controlador
 
         // Always validated, also on confirm: hidden fields can be tampered with
         MovimientoForm form = MovimientoForm.Retiro(cuenta, importe);
+        // revisado y aprobado por Marcos Escobar: JPY without decimals and the code in the summary
+        if (form.EsValido)
+            form.EnMoneda(esCliente ? MonedaSesion : await movimientoService.MonedaDeCuentaAsync(Token, form.Cuenta));
         if (!form.EsValido)
             return Formulario(cuenta, importe, esCliente, errores: form.Errores);
 
@@ -72,7 +83,8 @@ public class RetiroController(MovimientoService movimientoService) : Controlador
             return Formulario(cuenta, importe, esCliente, error: resultado.Mensaje);
 
         // Never the key
-        Dictionary<string, string> recibo = Recibo("Retiro", resultado, form.ImporteFormateado);
+        // revisado y aprobado por Marcos Escobar: the new balance in the currency of the account
+        Dictionary<string, string> recibo = Recibo("Retiro", resultado, form.ImporteFormateado, form.Moneda);
         recibo["cuenta"] = form.Cuenta;
         GuardarFlash(Flash, recibo);
 
@@ -81,10 +93,12 @@ public class RetiroController(MovimientoService movimientoService) : Controlador
     }
 
     // Form state keeping what the user typed
+    // revisado y aprobado por Marcos Escobar: the amount label shows the currency of the session
     private ViewResult Formulario(string? cuenta, string? importe, bool esCliente,
         IReadOnlyDictionary<string, string>? errores = null, string? error = null)
         => View(Vista, new OperacionVista
         {
+            MonedaCuenta = MonedaSesion,
             Cuenta = cuenta,
             Importe = importe,
             EsCliente = esCliente,

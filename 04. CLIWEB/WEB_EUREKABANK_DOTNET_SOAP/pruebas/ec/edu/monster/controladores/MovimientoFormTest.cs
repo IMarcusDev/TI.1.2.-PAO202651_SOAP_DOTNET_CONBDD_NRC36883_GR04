@@ -51,6 +51,44 @@ public class MovimientoFormTest
     {
         MovimientoForm form = MovimientoForm.Transferencia(" 001 ", "002", "1250.5");
 
-        Assert.Equal(("001", "002", "$ 1,250.50", "1250.5"), (form.Origen, form.Destino, form.ImporteFormateado, form.ImporteTexto));
+        // revisado y aprobado por Marcos Escobar: without a known currency only the number is shown
+        Assert.Equal(("001", "002", "1,250.50", "1250.5"), (form.Origen, form.Destino, form.ImporteFormateado, form.ImporteTexto));
+    }
+
+    // ---------- revisado y aprobado por Marcos Escobar: currency of the account (Fase 6) ----------
+
+    [Fact]
+    public void WithTheCurrencyTheAmountCarriesItsCode()
+        => Assert.Equal("1,250.50 EUR", MovimientoForm.Retiro("00200001", "1250.5").EnMoneda("eur").ImporteFormateado);
+
+    [Fact]
+    public void JpyAcceptsWholeAmountsWithoutDecimals()
+    {
+        MovimientoForm form = MovimientoForm.Retiro("00200002", "30000").EnMoneda("JPY");
+
+        Assert.True(form.EsValido);
+        Assert.Equal("30,000 JPY", form.ImporteFormateado);
+    }
+
+    [Theory]
+    [InlineData("100.50")]
+    [InlineData("0.5")]
+    public void JpyRejectsDecimals(string importe)
+    {
+        MovimientoForm form = MovimientoForm.Retiro("00200002", importe).EnMoneda("JPY");
+
+        Assert.Equal(MovimientoForm.ImporteJpy, form.Errores["importe"]);
+        Assert.Null(form.Importe);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    public void AnUnknownCurrencyLeavesTheValidationToTheServer(string? moneda)
+    {
+        MovimientoForm form = MovimientoForm.Retiro("00200002", "100.50").EnMoneda(moneda);
+
+        Assert.True(form.EsValido);
+        Assert.Equal("100.50", form.ImporteFormateado);
     }
 }

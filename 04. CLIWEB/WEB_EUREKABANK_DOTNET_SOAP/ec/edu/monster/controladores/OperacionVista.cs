@@ -30,15 +30,15 @@ public class OperacionVista
     /// <summary>A Cliente works on their own account: the account field is read-only and no key is asked.</summary>
     public bool EsCliente { get; init; }
 
-    // revisado y aprobado por Marcos Escobar: optional receiving currency of a transfer (ECUD3, alt. 11)
-    /// <summary>Currencies of the server for the "Moneda de recepción" selector.</summary>
-    public IReadOnlyList<Moneda> Monedas { get; init; } = [];
+    // revisado y aprobado por Marcos Escobar: accounts in different currencies (Fase 6)
+    /// <summary>Currency of the Cliente account of the session (labels the amount), or null.</summary>
+    public string? MonedaCuenta { get; init; }
 
-    /// <summary>Receiving currency; empty means a plain transfer in dollars.</summary>
-    public string Moneda { get; init; } = "";
+    /// <summary>Quote of the transfer shown on the confirmation (cotizarTransferencia).</summary>
+    public Cotizacion? Cotizacion { get; init; }
 
-    /// <summary>Approximate equivalent shown on the confirmation.</summary>
-    public Conversion? Conversion { get; init; }
+    /// <summary>Currency of the source account the quote answered, kept hidden for the receipt.</summary>
+    public string MonedaOrigen { get; init; } = "";
 
     public string? ErrorDe(string campo) => Errores.TryGetValue(campo, out string? mensaje) ? mensaje : null;
 
@@ -49,6 +49,8 @@ public class OperacionVista
 public record CampoVista(string Id, string Etiqueta, string? Valor, string Placeholder, string? Error)
 {
     public const string AyudaImporte = "Mayor que 0, máximo 2 decimales";
+    // revisado y aprobado por Marcos Escobar
+    public const string AyudaImporteJpy = "Mayor que 0, sin decimales";
 
     public string? Ayuda { get; init; }
     public bool SoloLectura { get; init; }
@@ -56,10 +58,12 @@ public record CampoVista(string Id, string Etiqueta, string? Valor, string Place
     public string? InputMode { get; init; }
 
     /// <summary>The amount input: decimal keyboard, no length limit, hint under it.</summary>
+    /// <remarks>revisado y aprobado por Marcos Escobar: "Importe (EUR)" with the currency of the session; none in JPY.</remarks>
     public static CampoVista ImporteDe(OperacionVista vista)
-        => new("importe", "Importe", vista.Importe, "0.00", vista.ErrorDe("importe"))
+        => new("importe", string.IsNullOrEmpty(vista.MonedaCuenta) ? "Importe" : $"Importe ({vista.MonedaCuenta})",
+            vista.Importe, "0.00", vista.ErrorDe("importe"))
         {
-            Ayuda = AyudaImporte,
+            Ayuda = vista.MonedaCuenta == "JPY" ? AyudaImporteJpy : AyudaImporte,
             MaxLength = null,
             InputMode = "decimal",
         };

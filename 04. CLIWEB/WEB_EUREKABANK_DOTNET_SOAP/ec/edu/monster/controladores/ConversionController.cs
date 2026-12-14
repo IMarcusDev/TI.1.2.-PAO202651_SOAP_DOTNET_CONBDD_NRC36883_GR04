@@ -12,7 +12,10 @@ namespace ec.edu.monster.controladores;
 /// GET /conversion                                   -> form with the currencies of the server
 /// GET /conversion?cuenta=X&amp;importe=20&amp;moneda=EUR -> equivalent, rate, its date and the balance left
 /// Cliente: always the account stored in session at login (shown with its balance); the parameter
-/// is ignored. The result offers "Transferir este monto", which opens the transfer with the currency.
+/// is ignored. The result offers "Transferir este monto", which opens the transfer with the amount.
+/// revisado y aprobado por Marcos Escobar: the amount is in the currency of the account ("Monto
+/// (EUR)"); for a Cliente the target list leaves that currency out and a JPY amount cannot have
+/// decimals. For an employee the account changes in every query: the server checks both rules.
 /// </summary>
 [Route("conversion")]
 [AuthFilter]
@@ -34,17 +37,23 @@ public class ConversionController(ConversionService conversionService, Movimient
         // A Cliente converts from their own account, shown with its balance
         string? cuentaCliente = CuentaCliente;
         string? saldo = null;
+        // revisado y aprobado por Marcos Escobar: currency of the Cliente account (query or session)
+        string? monedaCuenta = cuentaCliente is null ? null : MonedaSesion;
         if (cuentaCliente is not null)
         {
             HistorialCuenta datos = await movimientoService.ConsultarMovimientosAsync(Token, cuentaCliente);
             if (datos.SesionExpirada)
                 return SesionExpirada();
             saldo = datos.Cuenta?.SaldoFormateado;
+            if (Formatos.Codigo(datos.Cuenta?.Moneda) is { Length: > 0 } codigo)
+                monedaCuenta = codigo;
         }
 
         var vista = new ConversionVista
         {
-            Monedas = monedas.Monedas,
+            // revisado y aprobado por Marcos Escobar: the target list leaves the account currency out
+            Monedas = monedaCuenta is null ? monedas.Monedas : monedas.Monedas.Where(m => m.Codigo != monedaCuenta).ToList(),
+            MonedaCuenta = monedaCuenta,
             EsCliente = cuentaCliente is not null,
             Cuenta = cuentaCliente ?? cuenta?.Trim(),
             SaldoCliente = saldo,
@@ -62,6 +71,9 @@ public class ConversionController(ConversionService conversionService, Movimient
         if (string.IsNullOrEmpty(vista.Cuenta))
             errores["cuenta"] = CuentaVacia;
         MovimientoForm form = MovimientoForm.SoloImporte(importe);
+        // revisado y aprobado por Marcos Escobar: none in JPY (ECUD10 step 4)
+        if (form.EsValido && monedaCuenta is not null)
+            form.EnMoneda(monedaCuenta);
         foreach ((string campo, string mensaje) in form.Errores)
             errores[campo] = mensaje;
         if (string.IsNullOrEmpty(vista.Moneda))
@@ -88,7 +100,11 @@ public record ConversionVista
     public bool EsCliente { get; init; }
     public string? Cuenta { get; init; }
 
-    /// <summary>Balance of the Cliente's account, e.g. $ 500.00 (null if it could not be read).</summary>
+    // revisado y aprobado por Marcos Escobar
+    /// <summary>Currency of the Cliente account (the amount is in it), or null for an employee.</summary>
+    public string? MonedaCuenta { get; init; }
+
+    /// <summary>Balance of the Cliente's account, e.g. 500.00 USD (null if it could not be read).</summary>
     public string? SaldoCliente { get; init; }
 
     public string? Importe { get; init; }

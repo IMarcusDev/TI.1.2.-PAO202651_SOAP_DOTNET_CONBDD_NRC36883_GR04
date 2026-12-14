@@ -3,9 +3,11 @@
   Transfer view. Rendered by TransferenciaController (GET/POST /transferencia); Model.Vista selects
   the state: formulario, confirmacion or comprobante. A Cliente sees their own account as the
   read-only source and is not asked for the key.
-  revisado y aprobado por Marcos Escobar: optional "Moneda de recepción" (Model.Monedas, Model.Moneda);
-  the confirmation shows the approximate equivalent (Model.Conversion) and the receipt, with
-  conversion, adds enviado + equivalente.
+  revisado y aprobado por Marcos Escobar: the confirmation shows the quote of the server
+  (Model.Cotizacion: with conversion, "Recibirá 17.25 EUR (tasa 0.8625 al 11/12/2026)") and keeps
+  Model.MonedaOrigen hidden; the receipt, with conversion, shows debitado + acreditado + tasa.
+  Model.MonedaCuenta (currency of the Cliente session) labels the amount. There is no "Moneda de
+  recepción": the destination account defines it.
   Design: Figma "EurekaBank - Plantillas UI", frames "Web · Transferencia (Empleado)",
   "Web · Confirmación" and "Web · Comprobante".
 *@
@@ -28,8 +30,9 @@
         ("Cuenta de origen", "origen"),
         ("Cuenta de destino", "destino"),
         ("Importe", "importe"),
-        ("Enviado", "enviado"),
-        ("Equivalente", "equivalente"),
+        ("Importe debitado", "debitado"),
+        ("Importe acreditado", "acreditado"),
+        ("Tasa", "tasa"),
         ("N.º de movimiento", "idMovimiento"),
         ("Nuevo saldo", "nuevoSaldo"),
         ("Fecha", "fecha"),
@@ -43,14 +46,18 @@ else if (Model.Vista == OperacionVista.Confirmacion)
             ¿Transferir <strong>@Model.ImporteFormateado</strong>
             de la cuenta <strong>@Model.Origen</strong>
             a la cuenta <strong>@Model.Destino</strong>?
+            @if (Model.Cotizacion is { Conversion: true } recibe)
+            {
+                @:Recibirá <strong>@recibe.ImporteConvertidoFormateado</strong>
+                @:(tasa @recibe.TasaFormateada al @recibe.FechaTasaFormateada).
+            }
         </p>
-        @if (Model.Conversion is Conversion conversion)
+        @* revisado y aprobado por Marcos Escobar: transfer between currencies *@
+        @if (Model.Cotizacion is { Conversion: true } cotizacion)
         {
             <p class="conversion-note">
-                Equivalente aproximado que recibe el destino:
-                <strong>@conversion.ImporteConvertidoFormateado @conversion.MonedaDestino</strong>
-                (tasa @conversion.TasaFormateada al @conversion.FechaTasaFormateada).
-                El saldo se debita y se acredita en dólares.
+                Se debita en @cotizacion.MonedaOrigen y la cuenta de destino recibe @cotizacion.MonedaDestino.
+                Si la tasa cambia antes de confirmar, el comprobante muestra la que se aplicó.
             </p>
         }
         @* Hidden values are validated again by the controller *@
@@ -58,7 +65,7 @@ else if (Model.Vista == OperacionVista.Confirmacion)
             <input type="hidden" name="origen" value="@Model.Origen">
             <input type="hidden" name="destino" value="@Model.Destino">
             <input type="hidden" name="importe" value="@Model.Importe">
-            <input type="hidden" name="moneda" value="@Model.Moneda">
+            <input type="hidden" name="monedaOrigen" value="@Model.MonedaOrigen">
             @if (!Model.EsCliente)
             {
                 <partial name="_Clave" model="@(new ClaveVista("Clave de la cuenta de origen", Model.ErrorDe("clave")))" />
@@ -82,18 +89,8 @@ else
         <partial name="_Campo" model="@(new CampoVista("destino", "Cuenta de destino", Model.Destino, "Ingrese la cuenta de destino", Model.ErrorDe("destino")))" />
         <partial name="_Campo" model="@CampoVista.ImporteDe(Model)" />
 
-        @* revisado y aprobado por Marcos Escobar: optional receiving currency (ECUD3, alternative flow 11) *@
-        <div class="field">
-            <label class="field__label" for="moneda">Moneda de recepción (opcional)</label>
-            <select class="field__input" id="moneda" name="moneda" aria-describedby="moneda-message">
-                <option value="">USD (sin conversión)</option>
-                @foreach (Moneda m in Model.Monedas)
-                {
-                    <option value="@m.Codigo" selected="@(m.Codigo == Model.Moneda)">@m.Etiqueta</option>
-                }
-            </select>
-            <span id="moneda-message" class="field__message">Antes de confirmar verá el equivalente aproximado</span>
-        </div>
+        @* revisado y aprobado por Marcos Escobar: the destination account defines the currency it receives *@
+        <p class="field__message">Si la cuenta de destino tiene otra moneda, antes de confirmar verá cuánto recibirá.</p>
 
         <div class="op-actions">
             <a class="btn btn--secondary" href="~/menu">Cancelar</a>

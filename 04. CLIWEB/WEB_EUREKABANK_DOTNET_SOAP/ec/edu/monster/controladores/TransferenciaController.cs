@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using ec.edu.monster.filtros;
 using ec.edu.monster.modelos.dto;
 using ec.edu.monster.modelos.servicios;
@@ -14,21 +15,23 @@ namespace ec.edu.monster.controladores;
 /// Empleado: any source account; its key is asked on the confirmation step.
 /// Cliente: the source is always the account stored in session at login, no key (sent as "").
 /// The key is only read on confirm: it is never put in the view or the session.
-/// Optional "Moneda de recepción" (ECUD3, alternative flow 11; revisado y aprobado por Marcos
-/// Escobar): the confirmation shows the approximate equivalent (convertirMonto) and the confirm
-/// step calls registrarTransferenciaConversion; the receipt shows the equivalent, rate and date.
-/// GET /transferencia?importe=20.00&amp;moneda=EUR pre-fills the form ("Transferir este monto").
+/// Accounts in different currencies (ECUD3, alternative flow 11; revisado y aprobado por Marcos
+/// Escobar): the currency is the one of each account, the user does not choose it. Before the
+/// confirmation the controller asks cotizarTransferencia, so the summary says, for example,
+/// "¿Transferir 20.00 USD ...? Recibirá 17.25 EUR (tasa 0.8625 al 11/12/2026)"; the confirm step
+/// calls registrarTransferencia, and the receipt shows the debited and credited amounts, the rate
+/// and its date as the server applied them. A Cliente in JPY cannot type decimals.
+/// GET /transferencia?importe=20.00 (and origen for an employee) pre-fills the form ("Transferir este monto").
 /// </summary>
 [Route("transferencia")]
 [AuthFilter]
-public class TransferenciaController(MovimientoService movimientoService, ConversionService conversionService)
-    : ControladorBase
+public partial class TransferenciaController(MovimientoService movimientoService) : ControladorBase
 {
     private const string Vista = "transferencia";
     private const string Flash = "comprobanteTransferencia";
 
     [HttpGet("")]
-    public async Task<IActionResult> Index(string? origen, string? importe, string? moneda)
+    public IActionResult Index(string? origen, string? importe)
     {
         Dictionary<string, string>? recibo = TomarFlash(Flash);
         if (recibo is not null)
@@ -36,15 +39,13 @@ public class TransferenciaController(MovimientoService movimientoService, Conver
 
         // revisado y aprobado por Marcos Escobar: "Transferir este monto" from the conversion screen
         string? cuentaCliente = CuentaCliente;
-        return await Formulario(cuentaCliente ?? origen, null, importe, cuentaCliente is not null, MonedaDe(moneda));
+        return Formulario(cuentaCliente ?? origen, null, importe, cuentaCliente is not null);
     }
 
     [HttpPost("")]
     public async Task<IActionResult> Enviar(string? paso, string? origen, string? destino, string? importe, string? clave,
-        string? moneda)
+        string? monedaOrigen)
     {
-        string monedaRecepcion = MonedaDe(moneda);
-
         // A Cliente can only transfer from their own account: the form value is ignored
         string? cuentaCliente = CuentaCliente;
         bool esCliente = cuentaCliente is not null;
@@ -52,46 +53,55 @@ public class TransferenciaController(MovimientoService movimientoService, Conver
             origen = cuentaCliente;
 
         if (paso == "editar")
-            return await Formulario(origen, destino, importe, esCliente, monedaRecepcion);
+            return Formulario(origen, destino, importe, esCliente);
 
         // Always validated, also on confirm: hidden fields can be tampered with
         MovimientoForm form = MovimientoForm.Transferencia(origen, destino, importe);
+        // revisado y aprobado por Marcos Escobar: a Cliente in JPY cannot type decimals; for an
+        // employee the server checks it (and the quote answers the message)
+        if (form.EsValido && esCliente)
+            form.EnMoneda(MonedaSesion);
         if (!form.EsValido)
-            return await Formulario(origen, destino, importe, esCliente, monedaRecepcion, errores: form.Errores);
+            return Formulario(origen, destino, importe, esCliente, errores: form.Errores);
 
         if (paso != "confirmar")
-            return await Confirmacion(form, esCliente, monedaRecepcion);
+            return await Confirmacion(form, esCliente);
 
         string claveEnviada = "";
         if (!esCliente)
         {
             // Key of the source account, sent as typed (no trim)
             if (string.IsNullOrWhiteSpace(clave))
-                return await Confirmacion(form, esCliente, monedaRecepcion,
+                return await Confirmacion(form, esCliente,
                     new Dictionary<string, string> { ["clave"] = RetiroController.ClaveVacia });
             claveEnviada = clave;
         }
 
-        // revisado y aprobado por Marcos Escobar: with a receiving currency the server converts too
-        MovimientoResultado resultado = monedaRecepcion.Length == 0
-            ? await movimientoService.RegistrarTransferenciaAsync(
-                Token, form.Origen, form.Destino, form.Importe!.Value, claveEnviada)
-            : await movimientoService.RegistrarTransferenciaConversionAsync(
-                Token, form.Origen, form.Destino, form.Importe!.Value, claveEnviada, monedaRecepcion);
+        // revisado y aprobado por Marcos Escobar: the server converts by itself when the accounts
+        // have different currencies (registrarTransferenciaConversion no longer exists)
+        MovimientoResultado resultado = await movimientoService.RegistrarTransferenciaAsync(
+            Token, form.Origen, form.Destino, form.Importe!.Value, claveEnviada);
         if (resultado.SesionExpirada)
             return SesionExpirada();
         if (!resultado.Ok)
-            return await Formulario(origen, destino, importe, esCliente, monedaRecepcion, error: resultado.Mensaje);
+            return Formulario(origen, destino, importe, esCliente, error: resultado.Mensaje);
 
+        // revisado y aprobado por Marcos Escobar: debited amount in the source currency and, with
+        // conversion, the credited amount, the rate and its date the server really applied
+        string moneda = resultado.Conversion && resultado.MonedaOrigen.Length > 0
+            ? resultado.MonedaOrigen
+            : MonedaValida(monedaOrigen) ?? form.Moneda;
+        string debitado = Formatos.Dinero(form.Importe, moneda);
         // Never the key
-        Dictionary<string, string> recibo = Recibo("Transferencia", resultado, form.ImporteFormateado);
+        Dictionary<string, string> recibo = Recibo("Transferencia", resultado, debitado, moneda);
         recibo["origen"] = form.Origen;
         recibo["destino"] = form.Destino;
-        // revisado y aprobado por Marcos Escobar: "Enviado: 20.00 USD. Equivalente: 18.48 EUR (...)"
-        if (resultado.Equivalente.Length > 0)
+        if (resultado.Conversion)
         {
-            recibo["enviado"] = Formatos.Monto(form.Importe) + " USD";
-            recibo["equivalente"] = resultado.Equivalente;
+            recibo.Remove("importe");
+            recibo["debitado"] = debitado;
+            recibo["acreditado"] = resultado.Acreditado;
+            recibo["tasa"] = resultado.Tasa;
         }
         GuardarFlash(Flash, recibo);
 
@@ -99,10 +109,10 @@ public class TransferenciaController(MovimientoService movimientoService, Conver
         return Redirect("~/transferencia");
     }
 
-    // Form state keeping what the user typed; the currencies come from the server
-    // (revisado y aprobado por Marcos Escobar: without them the selector only offers USD)
-    private async Task<ViewResult> Formulario(string? origen, string? destino, string? importe, bool esCliente,
-        string moneda, IReadOnlyDictionary<string, string>? errores = null, string? error = null)
+    // Form state keeping what the user typed
+    // revisado y aprobado por Marcos Escobar: the amount label shows the currency of the session
+    private ViewResult Formulario(string? origen, string? destino, string? importe, bool esCliente,
+        IReadOnlyDictionary<string, string>? errores = null, string? error = null)
         => View(Vista, new OperacionVista
         {
             Origen = origen,
@@ -111,46 +121,44 @@ public class TransferenciaController(MovimientoService movimientoService, Conver
             EsCliente = esCliente,
             Errores = errores ?? new Dictionary<string, string>(),
             Error = error,
-            Monedas = (await conversionService.ListarMonedasAsync()).Monedas,
-            Moneda = moneda,
+            MonedaCuenta = MonedaSesion,
         });
 
     // Confirmation state with the validated values (the key input is always rendered empty).
-    // revisado y aprobado por Marcos Escobar: with a receiving currency it first asks the server
-    // for the approximate equivalent; if it cannot be calculated the form shows the message
-    private async Task<IActionResult> Confirmacion(MovimientoForm form, bool esCliente, string moneda,
+    // revisado y aprobado por Marcos Escobar: it first asks the server for the quote (validates
+    // the data and, between currencies, the amount the destination receives); on error the form
+    // keeps the data and shows the message (alternative flow 12)
+    private async Task<IActionResult> Confirmacion(MovimientoForm form, bool esCliente,
         IReadOnlyDictionary<string, string>? errores = null)
     {
-        Conversion? conversion = null;
-        if (moneda.Length > 0)
-        {
-            ResultadoConversion resultado = await conversionService.ConvertirMontoAsync(
-                Token, form.Origen, form.Importe!.Value, moneda);
-            if (resultado.SesionExpirada)
-                return SesionExpirada();
-            if (!resultado.Ok)
-                return await Formulario(form.Origen, form.Destino, form.ImporteTexto, esCliente, moneda, error: resultado.Mensaje);
-            conversion = resultado.Conversion;
-        }
+        Cotizacion cotizacion = await movimientoService.CotizarTransferenciaAsync(
+            Token, form.Origen, form.Destino, form.Importe!.Value);
+        if (cotizacion.SesionExpirada)
+            return SesionExpirada();
+        if (!cotizacion.Ok)
+            return Formulario(form.Origen, form.Destino, form.ImporteTexto, esCliente, error: cotizacion.Mensaje);
         return View(Vista, new OperacionVista
         {
             Vista = OperacionVista.Confirmacion,
             Origen = form.Origen,
             Destino = form.Destino,
             Importe = form.ImporteTexto,
-            ImporteFormateado = form.ImporteFormateado,
+            ImporteFormateado = Formatos.Dinero(form.Importe, cotizacion.MonedaOrigen),
             EsCliente = esCliente,
             Errores = errores ?? new Dictionary<string, string>(),
-            Moneda = moneda,
-            Conversion = conversion,
+            Cotizacion = cotizacion,
+            MonedaOrigen = cotizacion.MonedaOrigen,
         });
     }
 
     // revisado y aprobado por Marcos Escobar
-    // Receiving currency: "" (or USD) means a plain transfer in dollars
-    private static string MonedaDe(string? valor)
+    // Currency the quote put in the confirmation: only a well-formed code, else null
+    private static string? MonedaValida(string? valor)
     {
-        string moneda = valor?.Trim().ToUpperInvariant() ?? "";
-        return moneda == "USD" ? "" : moneda;
+        string codigo = Formatos.Codigo(valor);
+        return PatronMoneda().IsMatch(codigo) ? codigo : null;
     }
+
+    [GeneratedRegex(@"\A[A-Z]{3}\z")]
+    private static partial Regex PatronMoneda();
 }

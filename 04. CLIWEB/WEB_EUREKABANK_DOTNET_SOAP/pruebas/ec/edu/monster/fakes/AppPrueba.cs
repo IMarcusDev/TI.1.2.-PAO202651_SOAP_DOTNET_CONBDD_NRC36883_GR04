@@ -18,6 +18,16 @@ public class AppPrueba : WebApplicationFactory<Program>
 
     public FakeTransporte Transporte { get; } = new();
 
+    // revisado y aprobado por Marcos Escobar: the currency of an account is read with
+    // consultarMovimientos (login of a Cliente, withdrawal and deposit of an employee); by default
+    // the account is in USD, a test can answer something else
+    // (and cotizarTransferencia answers a transfer between USD accounts)
+    public AppPrueba()
+    {
+        Transporte.Responder("consultarMovimientos", SoapRespuestas.ConsultaOk());
+        Transporte.Responder("cotizarTransferencia", SoapRespuestas.Cotizacion());
+    }
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseSetting("Servidor:Host", Host);

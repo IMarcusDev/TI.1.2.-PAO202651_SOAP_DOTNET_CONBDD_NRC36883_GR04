@@ -21,15 +21,22 @@ public record Conversion(
 
     public string TasaFormateada => Formatos.Tasa(Tasa);
 
-    public string ImporteConvertidoFormateado => Formatos.Monto(ImporteConvertido);
+    // revisado y aprobado por Marcos Escobar: with the decimals of the target currency (JPY none)
+    public string ImporteConvertidoFormateado => Formatos.Monto(ImporteConvertido, MonedaDestino);
+
+    // revisado y aprobado por Marcos Escobar
+    /// <summary>Amount with the code of the account currency, e.g. 20.00 EUR.</summary>
+    public string ImporteFormateado => Formatos.Dinero(Importe, MonedaOrigen);
 
     /// <summary>Rate date as dd/MM/yyyy.</summary>
     public string FechaTasaFormateada => Formatos.Dia(FechaTasa);
 
-    public string SaldoRestanteFormateado => Formatos.Dinero(SaldoRestante);
+    // revisado y aprobado por Marcos Escobar: the balance is in the currency of the account
+    public string SaldoRestanteFormateado => Formatos.Dinero(SaldoRestante, MonedaOrigen);
 
-    /// <summary>ECUD10 step 9, e.g. "20.00 USD = 18.48 EUR (tasa 0.92404 al 12/12/2026). Valor referencial."</summary>
-    public string Resumen => $"{Formatos.Monto(Importe)} {MonedaOrigen} = "
+    // revisado y aprobado por Marcos Escobar: the source is the currency of the account
+    /// <summary>ECUD10 step 9, e.g. "20.00 EUR = 3,240 JPY (tasa 162 al 12/12/2026). Valor referencial."</summary>
+    public string Resumen => $"{Formatos.Dinero(Importe, MonedaOrigen)} = "
         + $"{Formatos.Equivalente(ImporteConvertido, MonedaDestino, Tasa, FechaTasa)}. Valor referencial.";
 }
 

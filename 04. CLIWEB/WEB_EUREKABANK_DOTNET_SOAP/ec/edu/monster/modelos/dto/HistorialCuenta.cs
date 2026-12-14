@@ -56,16 +56,22 @@ public class HistorialCuenta
 /// <summary>Account data shown above the table.</summary>
 public record CuentaConsultada(string Numero, string Titular, string Moneda, decimal? Saldo, string Estado)
 {
-    public string SaldoFormateado => Formatos.Dinero(Saldo);
+    // revisado y aprobado por Marcos Escobar: in the currency of the account (JPY without decimals)
+    public string SaldoFormateado => Formatos.Dinero(Saldo, Moneda);
 }
 
 /// <summary>One movement row: number, date and reference already formatted, amount as a decimal.</summary>
-/// <remarks>revisado y aprobado por Marcos Escobar: Equivalente of a transfer with conversion ("" if none).</remarks>
+/// <remarks>
+/// revisado y aprobado por Marcos Escobar: Equivalente is the counterpart of a transfer between currencies
+/// ("Enviado 20.00 USD → recibido 17.25 EUR, tasa 0.8625 al 11/12/2026", "" if none) and Moneda the
+/// currency of the queried account (Importe is in it).
+/// </remarks>
 public record MovimientoConsultado(string Numero, string Fecha, string Tipo, string Accion, decimal? Importe, string Referencia,
-    string Equivalente = "")
+    string Equivalente = "", string Moneda = "USD")
 {
     /// <summary>INGRESO is styled as a positive movement; the server sends INGRESO / SALIDA.</summary>
     public bool EsIngreso => Accion == "INGRESO";
 
-    public string ImporteFormateado => Formatos.Dinero(Importe);
+    // revisado y aprobado por Marcos Escobar: in the currency of the queried account
+    public string ImporteFormateado => Formatos.Dinero(Importe, Moneda);
 }

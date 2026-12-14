@@ -18,6 +18,8 @@ public sealed partial class MovimientoForm
     public const string ImporteInvalido = "El importe debe ser mayor que cero y tener como máximo dos decimales";
     public const string CuentaLarga = "La cuenta debe tener como máximo 30 caracteres";
     public const string CuentasIguales = "La cuenta de origen y la de destino deben ser diferentes";
+    // revisado y aprobado por Marcos Escobar: ECUD (convenciones) for an account in JPY
+    public const string ImporteJpy = "El importe en JPY no admite decimales";
 
     private readonly Dictionary<string, string> _errores = [];
 
@@ -36,7 +38,12 @@ public sealed partial class MovimientoForm
 
     public IReadOnlyDictionary<string, string> Errores => _errores;
 
-    public string ImporteFormateado => Formatos.Dinero(Importe);
+    // revisado y aprobado por Marcos Escobar
+    /// <summary>Currency of the account (USD, EUR, JPY, RUB), or "" when it is not known.</summary>
+    public string Moneda { get; private set; } = "";
+
+    // revisado y aprobado por Marcos Escobar: with the code of the currency, when it is known
+    public string ImporteFormateado => Formatos.Dinero(Importe, Moneda);
 
     /// <summary>Amount as plain text for the hidden field of the confirmation (120.5).</summary>
     public string ImporteTexto => Importe?.ToString(CultureInfo.InvariantCulture) ?? "";
@@ -81,6 +88,22 @@ public sealed partial class MovimientoForm
         var form = new MovimientoForm();
         form.Importe = form.ValidarImporte(importe);
         return form;
+    }
+
+    // revisado y aprobado por Marcos Escobar
+    /// <summary>
+    /// Sets the currency of the account: the amount is shown with its code and, in JPY, an amount with
+    /// decimals is rejected. A null or empty currency changes nothing (the server validates it).
+    /// </summary>
+    public MovimientoForm EnMoneda(string? moneda)
+    {
+        Moneda = Formatos.Codigo(moneda);
+        if (Importe is decimal valor && Formatos.Decimales(Moneda) == 0 && valor != decimal.Truncate(valor))
+        {
+            _errores["importe"] = ImporteJpy;
+            Importe = null;
+        }
+        return this;
     }
 
     // Returns the trimmed value (empty string when missing) and records the error, if any

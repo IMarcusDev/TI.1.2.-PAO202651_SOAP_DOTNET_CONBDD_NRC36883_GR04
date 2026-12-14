@@ -44,7 +44,7 @@ public class OperacionesTest : IDisposable
         string html = await navegador.PostHtmlAsync("/deposito", ("paso", "revisar"), ("cuenta", " 00100001 "), ("importe", "1250,5"));
 
         Assert.Contains("Confirmar depósito", html);
-        Assert.Contains("¿Depositar <strong>$ 1,250.50</strong>", html);
+        Assert.Contains("¿Depositar <strong>1,250.50 USD</strong>", html);
         Assert.Contains("name=\"cuenta\" value=\"00100001\"", html);
         Assert.Contains("name=\"importe\" value=\"1250.5\"", html);
         Assert.Equal(0, _app.Transporte.Llamadas("registrarDeposito"));
@@ -81,8 +81,8 @@ public class OperacionesTest : IDisposable
         Assert.Equal(("token-123", "00100001", "1250.50"), (peticion.Parametro("token"), peticion.Parametro("cuenta"), peticion.Parametro("importe")));
         Assert.Contains("Depósito registrado exitosamente", recibo);
         Assert.Contains("<dt>N.º de movimiento</dt><dd>12</dd>", recibo);
-        Assert.Contains("<dt>Nuevo saldo</dt><dd>$ 1,629.50</dd>", recibo);
-        Assert.Contains("<dt>Importe</dt><dd>$ 1,250.50</dd>", recibo);
+        Assert.Contains("<dt>Nuevo saldo</dt><dd>1,629.50 USD</dd>", recibo);
+        Assert.Contains("<dt>Importe</dt><dd>1,250.50 USD</dd>", recibo);
         Assert.Contains("badge__platform--dotnet", recibo);
         Assert.DoesNotContain("Comprobante", despues);
     }

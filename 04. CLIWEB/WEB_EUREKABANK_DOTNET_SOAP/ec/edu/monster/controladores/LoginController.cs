@@ -13,7 +13,8 @@ namespace ec.edu.monster.controladores;
 /// Anything else counts as empleado.
 /// </summary>
 [Route("login")]
-public class LoginController(LoginService loginService) : Controller
+// revisado y aprobado por Marcos Escobar: MovimientoService reads the currency of the Cliente account (D8)
+public class LoginController(LoginService loginService, MovimientoService movimientoService) : Controller
 {
     public const string TipoEmpleado = "empleado";
     public const string TipoCliente = "cliente";
@@ -61,6 +62,12 @@ public class LoginController(LoginService loginService) : Controller
             // The server ties the token to this account but does not return it:
             // operations of a Cliente always use this value, never one from the form
             sesion.SetString(SesionUsuario.Cuenta, identificador);
+            // revisado y aprobado por Marcos Escobar: loginCliente does not return the currency, so it
+            // is read once from consultarMovimientos; if it cannot be read the screens show no code
+            // and the server validates as always
+            string? moneda = await movimientoService.MonedaDeCuentaAsync(resultado.Token, identificador);
+            if (moneda is not null)
+                sesion.SetString(SesionUsuario.Moneda, moneda);
         }
 
         // Redirect (not a view): a browser refresh will not resend the password

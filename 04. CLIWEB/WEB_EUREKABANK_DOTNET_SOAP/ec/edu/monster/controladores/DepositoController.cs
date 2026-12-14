@@ -13,6 +13,8 @@ namespace ec.edu.monster.controladores;
 /// POST /deposito paso=confirmar  -> re-validates, calls the SOAP service and redirects (PRG)
 /// Employee-only (AuthFilter). The server takes the employee from the token, so the form only
 /// has the target account and the amount; a deposit needs no account key.
+/// revisado y aprobado por Marcos Escobar: amounts in the currency of the account, read with
+/// consultarMovimientos (without decimals in JPY).
 /// </summary>
 [Route("deposito")]
 [AuthFilter(SoloEmpleado = true)]
@@ -38,6 +40,10 @@ public class DepositoController(MovimientoService movimientoService) : Controlad
 
         // Always validated, also on confirm: hidden fields can be tampered with
         MovimientoForm form = MovimientoForm.Deposito(cuenta, importe);
+        // revisado y aprobado por Marcos Escobar: currency of the account (consultarMovimientos), so the
+        // summary says "30,000 JPY" and a JPY amount with decimals is not sent
+        if (form.EsValido)
+            form.EnMoneda(await movimientoService.MonedaDeCuentaAsync(Token, form.Cuenta));
         if (!form.EsValido)
             return View(Vista, new OperacionVista { Cuenta = cuenta, Importe = importe, Errores = form.Errores });
 
@@ -58,7 +64,8 @@ public class DepositoController(MovimientoService movimientoService) : Controlad
         if (!resultado.Ok)
             return View(Vista, new OperacionVista { Cuenta = cuenta, Importe = importe, Error = resultado.Mensaje });
 
-        Dictionary<string, string> recibo = Recibo("Depósito", resultado, form.ImporteFormateado);
+        // revisado y aprobado por Marcos Escobar: the new balance in the currency of the account
+        Dictionary<string, string> recibo = Recibo("Depósito", resultado, form.ImporteFormateado, form.Moneda);
         recibo["cuenta"] = form.Cuenta;
         GuardarFlash(Flash, recibo);
 

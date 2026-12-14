@@ -15,6 +15,8 @@ public class MovimientoService(ITransporte transporte, IOptions<ServidorOptions>
 {
     public const string NoSePudoRegistrar = "No se pudo registrar la operación, intente nuevamente";
     public const string NoSePudoConsultar = "No se pudieron consultar los movimientos";
+    // revisado y aprobado por Marcos Escobar
+    public const string NoSePudoCotizar = "No se pudo cotizar la transferencia";
 
     /// <summary>Deposit into any account (employee only); the server takes the employee from the token.</summary>
     public Task<MovimientoResultado> RegistrarDepositoAsync(string token, string cuenta, decimal importe)
@@ -43,18 +45,56 @@ public class MovimientoService(ITransporte transporte, IOptions<ServidorOptions>
 
     // revisado y aprobado por Marcos Escobar
     /// <summary>
-    /// Transfer whose destination receives the equivalent in monedaDestino (ECUD3, alternative flow 11):
-    /// the server moves dollars and stores the conversion with its rate.
+    /// Quote of a transfer (ECUD3, alternative flow 11): the server validates it like the transfer
+    /// (without the key) and, between accounts of different currencies, answers the rate, its date
+    /// and the amount the destination will receive. Nothing is stored.
     /// </summary>
-    public Task<MovimientoResultado> RegistrarTransferenciaConversionAsync(string token, string cuentaOrigen,
-        string cuentaDestino, decimal importe, string clave, string monedaDestino)
-        => RegistrarAsync(Peticion("registrarTransferenciaConversion")
-            .Parametro("token", token)
-            .Parametro("cuentaOrigen", cuentaOrigen)
-            .Parametro("cuentaDestino", cuentaDestino)
-            .Parametro("importe", importe)
-            .Parametro("clave", clave)
-            .Parametro("monedaDestino", monedaDestino));
+    public async Task<Cotizacion> CotizarTransferenciaAsync(string token, string cuentaOrigen,
+        string cuentaDestino, decimal importe)
+    {
+        try
+        {
+            SoapLectorRespuesta respuesta = await EnviarAsync(Peticion("cotizarTransferencia")
+                .Parametro("token", token)
+                .Parametro("cuentaOrigen", cuentaOrigen)
+                .Parametro("cuentaDestino", cuentaDestino)
+                .Parametro("importe", importe));
+            if (respuesta.Estado() is null)
+                return Cotizacion.Error(RespuestaIncompleta);
+            if (!respuesta.EsOk())
+            {
+                string mensaje = MensajeServidor(respuesta.Texto("mensaje"), NoSePudoCotizar);
+                return Cotizacion.Error(mensaje, EsTokenInvalido(mensaje));
+            }
+            return new Cotizacion(true, respuesta.Texto("mensaje") ?? "",
+                EsVerdadero(respuesta.Texto("conversion")),
+                Formatos.Decimal(respuesta.Texto("importe")),
+                Formatos.Codigo(respuesta.Texto("monedaOrigen")),
+                Formatos.Codigo(respuesta.Texto("monedaDestino")),
+                Formatos.Decimal(respuesta.Texto("tasa")),
+                respuesta.Texto("fechaTasa") ?? "",
+                Formatos.Decimal(respuesta.Texto("importeConvertido")));
+        }
+        catch (Exception e)
+        {
+            return Cotizacion.Error(Mensaje(e));
+        }
+    }
+
+    // revisado y aprobado por Marcos Escobar
+    /// <summary>
+    /// Currency of an account (USD, EUR, JPY or RUB) taken from consultarMovimientos, or null when it
+    /// cannot be read (unknown account, no connection, expired session...): the caller then shows no
+    /// code and the server validates as always.
+    /// </summary>
+    public async Task<string?> MonedaDeCuentaAsync(string token, string cuenta)
+    {
+        HistorialCuenta historial = await ConsultarMovimientosAsync(token, cuenta);
+        if (!historial.Ok || historial.Cuenta is null)
+            return null;
+        string moneda = Formatos.Codigo(historial.Cuenta.Moneda);
+        return moneda.Length == 0 ? null : moneda;
+    }
 
     /// <summary>Account data and movement history, formatted for the view.</summary>
     public async Task<HistorialCuenta> ConsultarMovimientosAsync(string token, string cuenta)
@@ -80,6 +120,8 @@ public class MovimientoService(ITransporte transporte, IOptions<ServidorOptions>
                 Formatos.Decimal(respuesta.Texto("saldo")),
                 respuesta.Texto("estadoCuenta") ?? "");
 
+            // revisado y aprobado por Marcos Escobar: every amount is in the currency of the account
+            string moneda = Formatos.Codigo(datosCuenta.Moneda);
             IEnumerable<MovimientoConsultado> filas = respuesta.Registros("numeroMovimiento")
                 .Select(registro => new MovimientoConsultado(
                     Formatos.NumeroMovimiento(Valor(registro, "numeroMovimiento")),
@@ -88,10 +130,13 @@ public class MovimientoService(ITransporte transporte, IOptions<ServidorOptions>
                     Valor(registro, "accion"),
                     Formatos.Decimal(Valor(registro, "importe")),
                     Formatos.Referencia(Valor(registro, "cuentaReferencia")),
-                    // revisado y aprobado por Marcos Escobar: transfer with conversion
-                    Formatos.Equivalente(Formatos.Decimal(Valor(registro, "importeConvertido")),
+                    // revisado y aprobado por Marcos Escobar: counterpart of a transfer between
+                    // currencies; importe is already in the currency of the queried account
+                    Formatos.Contraparte(Formatos.Decimal(Valor(registro, "importeOrigen")),
+                        Valor(registro, "monedaOrigen"), Formatos.Decimal(Valor(registro, "importeConvertido")),
                         Valor(registro, "monedaDestino"), Formatos.Decimal(Valor(registro, "tasa")),
-                        Valor(registro, "fechaTasa"))));
+                        Valor(registro, "fechaTasa")),
+                    moneda));
 
             return new HistorialCuenta(true, respuesta.Texto("mensaje") ?? "", datosCuenta, filas);
         }
@@ -114,14 +159,21 @@ public class MovimientoService(ITransporte transporte, IOptions<ServidorOptions>
                 return MovimientoResultado.Error(mensaje, EsTokenInvalido(mensaje));
             }
 
-            return new MovimientoResultado(true,
+            var resultado = new MovimientoResultado(true,
                 respuesta.Texto("mensaje") ?? "",
                 respuesta.Texto("numeroMovimiento") ?? "",
-                Formatos.Decimal(respuesta.Texto("nuevoSaldo")),
-                // revisado y aprobado por Marcos Escobar: only a transfer with conversion sends these
-                Equivalente: Formatos.Equivalente(Formatos.Decimal(respuesta.Texto("importeConvertido")),
-                    respuesta.Texto("monedaDestino"), Formatos.Decimal(respuesta.Texto("tasa")),
-                    respuesta.Texto("fechaTasa")));
+                Formatos.Decimal(respuesta.Texto("nuevoSaldo")));
+            // revisado y aprobado por Marcos Escobar: a transfer between currencies also answers the
+            // credited amount, the rate and its date the server applied
+            decimal? convertido = Formatos.Decimal(respuesta.Texto("importeConvertido"));
+            if (!EsVerdadero(respuesta.Texto("conversion")) || convertido is null)
+                return resultado;
+            return resultado with
+            {
+                MonedaOrigen = Formatos.Codigo(respuesta.Texto("monedaOrigen")),
+                Acreditado = Formatos.Dinero(convertido, respuesta.Texto("monedaDestino")),
+                Tasa = $"{Formatos.Tasa(Formatos.Decimal(respuesta.Texto("tasa")))} al {Formatos.Dia(respuesta.Texto("fechaTasa"))}",
+            };
         }
         catch (Exception e)
         {
@@ -129,6 +181,9 @@ public class MovimientoService(ITransporte transporte, IOptions<ServidorOptions>
             return MovimientoResultado.Error(Mensaje(e));
         }
     }
+
+    // revisado y aprobado por Marcos Escobar: booleans arrive as "true" / "false"
+    private static bool EsVerdadero(string? texto) => string.Equals(texto?.Trim(), "true", StringComparison.OrdinalIgnoreCase);
 
     private static string Valor(IReadOnlyDictionary<string, string> registro, string nombre)
         => registro.TryGetValue(nombre, out string? valor) ? valor : "";

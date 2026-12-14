@@ -8,6 +8,8 @@
 @{
     string activo = ViewData["ActiveNav"] as string ?? "";
     bool esEmpleado = SesionUsuario.EsEmpleado(Context.Session);
+    // revisado y aprobado por Marcos Escobar: only USD accounts pay with QR
+    bool qrBloqueado = SesionUsuario.BloqueaPagoQr(Context.Session);
 
     void Item(string clave, string ruta, string texto)
     {
@@ -31,6 +33,11 @@
             @if (esEmpleado)
             {
                 Item("establecimientos", "~/establecimientos", "Establecimientos");
+            }
+            else if (qrBloqueado)
+            {
+                <li><span class="nav__item nav__item--disabled" aria-disabled="true"
+                          title="@SesionUsuario.QrSoloUsd">Pagar con QR</span></li>
             }
             else
             {

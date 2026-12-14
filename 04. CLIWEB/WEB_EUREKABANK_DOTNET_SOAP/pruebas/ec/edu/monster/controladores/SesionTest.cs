@@ -73,6 +73,41 @@ public class SesionTest : IDisposable
         Assert.Contains("href=\"/conversion\"", html);
     }
 
+    // revisado y aprobado por Marcos Escobar: the currency of the client's account is read once after the login
+    [Fact]
+    public async Task AClienteLoginReadsTheCurrencyOfTheAccount()
+    {
+        _app.Transporte.Responder("consultarMovimientos", SoapRespuestas.ConsultaDe("00200002", "JPY", "30000"));
+        Navegador navegador = _app.Navegador();
+        await navegador.LoginClienteAsync("00200002");
+
+        string html = await navegador.HtmlAsync("/transferencia");
+
+        Assert.Equal("00200002", _app.Transporte.Ultima("consultarMovimientos").Parametro("cuenta"));
+        Assert.Contains("Importe (JPY)", html);
+    }
+
+    [Fact]
+    public async Task AnEmpleadoLoginDoesNotReadAnyCurrency()
+    {
+        Navegador navegador = _app.Navegador();
+        await navegador.LoginEmpleadoAsync();
+
+        Assert.Equal(0, _app.Transporte.Llamadas("consultarMovimientos"));
+    }
+
+    [Fact]
+    public async Task IfTheCurrencyCannotBeReadTheClienteStillLogsIn()
+    {
+        _app.Transporte.Responder("consultarMovimientos", SoapRespuestas.Error("Servicio no disponible"));
+        Navegador navegador = _app.Navegador();
+        await navegador.LoginClienteAsync();
+
+        string html = await navegador.HtmlAsync("/menu");
+
+        Assert.Contains("href=\"/pago-qr\"", html);
+    }
+
     [Fact]
     public async Task AWrongLoginShowsTheServerMessageAndKeepsTheRoleAndUser()
     {

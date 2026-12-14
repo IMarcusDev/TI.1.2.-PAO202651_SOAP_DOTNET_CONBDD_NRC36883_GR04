@@ -74,11 +74,24 @@
             <span class="card__title">Transferencia</span>
             <span class="card__text">Mover fondos desde su cuenta</span>
         </a>
-        <a class="card" href="~/pago-qr">
-            <span class="card__icon" aria-hidden="true">Q</span>
-            <span class="card__title">Pagar con QR</span>
-            <span class="card__text">Pagar en un comercio escaneando su código</span>
-        </a>
+        @* revisado y aprobado por Marcos Escobar: the QR payment only works for USD accounts
+           (ECUD13, alternative flow 5); the server checks it too *@
+        @if (SesionUsuario.BloqueaPagoQr(Context.Session))
+        {
+            <div class="card card--disabled" aria-disabled="true">
+                <span class="card__icon" aria-hidden="true">Q</span>
+                <span class="card__title">Pagar con QR</span>
+                <span class="card__text">@SesionUsuario.QrSoloUsd</span>
+            </div>
+        }
+        else
+        {
+            <a class="card" href="~/pago-qr">
+                <span class="card__icon" aria-hidden="true">Q</span>
+                <span class="card__title">Pagar con QR</span>
+                <span class="card__text">Pagar en un comercio escaneando su código</span>
+            </a>
+        }
         <a class="card" href="~/historial-pagos">
             <span class="card__icon" aria-hidden="true">H</span>
             <span class="card__title">Historial de pagos</span>

@@ -13,7 +13,7 @@ public class FormatosTest
     [Fact]
     public void DineroUsesDollarSignThousandsAndTwoDecimals()
     {
-        Assert.Equal("$ 1,250.50", Formatos.Dinero(1250.5m));
+        Assert.Equal("1,250.50 USD", Formatos.Dinero(1250.5m));
         Assert.Equal("", Formatos.Dinero(null));
     }
 

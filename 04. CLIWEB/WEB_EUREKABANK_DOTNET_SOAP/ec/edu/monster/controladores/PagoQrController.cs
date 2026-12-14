@@ -19,6 +19,8 @@ namespace ec.edu.monster.controladores;
 /// resubmitted form or a retry after an error sends the same key and the server returns the
 /// original payment; going Back after paying shows the closed request. Paying again needs a new
 /// scan. The source account is the one in session; the server takes it from the token.
+/// revisado y aprobado por Marcos Escobar: when the account of the session is not in USD only the
+/// message «El pago con QR solo está disponible para cuentas en USD» is shown (Pantalla = noDisponible).
 /// </summary>
 [Route("pago-qr")]
 [AuthFilter(SoloCliente = true)]
@@ -36,6 +38,9 @@ public partial class PagoQrController(PagoQrService pagoQrService) : Controlador
     [HttpGet("")]
     public async Task<IActionResult> Index(string? contenido, string? solicitud)
     {
+        // revisado y aprobado por Marcos Escobar: only USD accounts pay with QR (the server checks too)
+        if (SesionUsuario.BloqueaPagoQr(HttpContext.Session))
+            return NoDisponible();
         SolicitudesPagoQr solicitudes = Cargar();
         var vista = new PagoQrVista { Cuenta = CuentaCliente };
 
@@ -71,9 +76,22 @@ public partial class PagoQrController(PagoQrService pagoQrService) : Controlador
         return await ConfirmacionAsync(solicitudes, vista with { Contenido = contenido, Solicitud = solicitud, Clave = clave });
     }
 
+    // revisado y aprobado por Marcos Escobar
+    // ECUD13, alternative flow 5: only the message, no scanner and no form
+    private ViewResult NoDisponible()
+        => View(Vista, new PagoQrVista
+        {
+            Pantalla = PagoQrVista.NoDisponible,
+            Cuenta = CuentaCliente,
+            Error = SesionUsuario.QrSoloUsd,
+        });
+
     [HttpPost("")]
     public async Task<IActionResult> Pagar(string? contenido, string? solicitud, string? claveIdempotencia, string? importe)
     {
+        // revisado y aprobado por Marcos Escobar: only USD accounts pay with QR (the server checks too)
+        if (SesionUsuario.BloqueaPagoQr(HttpContext.Session))
+            return NoDisponible();
         SolicitudesPagoQr solicitudes = Cargar();
         var vista = new PagoQrVista { Cuenta = CuentaCliente };
         solicitud = solicitud?.Trim() ?? "";
@@ -146,6 +164,8 @@ public partial class PagoQrController(PagoQrService pagoQrService) : Controlador
 /// <summary>Data of the pago-qr view; Pantalla is escaner, confirmacion or pagado.</summary>
 public record PagoQrVista
 {
+    // revisado y aprobado por Marcos Escobar: the account of the session is not in USD
+    public const string NoDisponible = "noDisponible";
     public const string Escaner = "escaner";
     public const string Confirmacion = "confirmacion";
     public const string Pagado = "pagado";

@@ -96,7 +96,34 @@ public static class SoapRespuestas
             ["proveedor"] = "Frankfurter",
         });
 
-    /// <summary>registrarTransferenciaConversion: the movement plus the conversion data.</summary>
+    // ---------- revisado y aprobado por Marcos Escobar: multicurrency accounts (Fase 6) ----------
+
+    /// <summary>
+    /// cotizarTransferencia; by default between two USD accounts (no conversion). With conversion,
+    /// e.g. Cotizacion(true, "20.00", "USD", "EUR", "0.8625", "17.25").
+    /// </summary>
+    public static string Cotizacion(bool conversion = false, string importe = "20.00", string origen = "USD",
+        string destino = "USD", string? tasa = null, string? convertido = null)
+    {
+        var campos = new JsonObject
+        {
+            ["mensaje"] = "Cotización realizada correctamente",
+            ["conversion"] = conversion,
+            ["importe"] = importe,
+            ["monedaOrigen"] = origen,
+            ["monedaDestino"] = destino,
+            ["importeConvertido"] = convertido ?? importe,
+        };
+        if (conversion)
+        {
+            campos["tasa"] = tasa ?? "1";
+            campos["fechaTasa"] = "2026-12-11";
+            campos["proveedor"] = "Frankfurter";
+        }
+        return Desde(campos);
+    }
+
+    /// <summary>registrarTransferencia between a USD and an EUR account: the movement plus the conversion data.</summary>
     public static string TransferenciaConversionOk(int numero, string nuevoSaldo)
         => Desde(new JsonObject
         {
@@ -104,11 +131,21 @@ public static class SoapRespuestas
             ["idMovimiento"] = numero,
             ["numeroMovimiento"] = numero,
             ["nuevoSaldo"] = nuevoSaldo,
+            ["conversion"] = true,
+            ["monedaOrigen"] = "USD",
             ["monedaDestino"] = "EUR",
-            ["tasa"] = "0.92404",
-            ["importeConvertido"] = "18.48",
+            ["tasa"] = "0.8630",
+            ["importeConvertido"] = "17.26",
             ["fechaTasa"] = "2026-12-12",
         });
+
+    /// <summary>consultarMovimientos of an account in another currency; movimientos is raw MovimientoDTO XML.</summary>
+    public static string ConsultaDe(string cuenta, string moneda, string saldo, string movimientos = "")
+        => Sobre("consultarMovimientos",
+            "<Estado>OK</Estado><Mensaje>Consulta de movimientos exitosa</Mensaje>"
+            + $"<Cuenta><NumeroCuenta>{cuenta}</NumeroCuenta><Titular>Ana Pérez</Titular><Moneda>{moneda}</Moneda>"
+            + $"<Saldo>{saldo}</Saldo><EstadoCuenta>ACTIVO</EstadoCuenta></Cuenta>"
+            + $"<Movimientos>{movimientos}</Movimientos>");
 
     private static void Agregar(XElement padre, string nombre, JsonNode? valor)
     {

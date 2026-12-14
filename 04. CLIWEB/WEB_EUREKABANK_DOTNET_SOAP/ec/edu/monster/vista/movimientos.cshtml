@@ -102,7 +102,8 @@
                                         @* revisado y aprobado por Marcos Escobar: transfer with conversion *@
                                         @if (m.Equivalente.Length > 0)
                                         {
-                                            <span class="history__equivalent">Equivalente @m.Equivalente</span>
+                                            @* revisado y aprobado por Marcos Escobar: counterpart of a transfer between currencies *@
+                                            <span class="history__equivalent">@m.Equivalente</span>
                                         }
                                     </td>
                                     <td>@m.Referencia</td>

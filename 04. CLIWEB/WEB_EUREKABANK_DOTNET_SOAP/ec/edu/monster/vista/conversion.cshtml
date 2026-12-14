@@ -4,7 +4,9 @@
   "Conversión de moneda" view (ECUD10). Rendered by ConversionController (GET /conversion).
   The Empleado types the account; the Cliente sees their own account with its balance.
   The result shows the equivalent, the rate, its date and the balance left, and offers
-  "Transferir este monto" (transfer form pre-filled with the amount and the currency).
+  "Transferir este monto" (transfer form pre-filled with the amount).
+  revisado y aprobado por Marcos Escobar: Model.MonedaCuenta (currency of the Cliente account) labels
+  the amount, and Model.Monedas already leaves it out.
 *@
 @{
     ViewData["Title"] = "Conversión de moneda";
@@ -41,9 +43,12 @@
         <partial name="_Campo" model="@(new CampoVista("cuenta", "Cuenta", Model.Cuenta, "Ingrese el número de cuenta", Model.ErrorDe("cuenta")) { InputMode = "numeric" })" />
     }
 
-    <partial name="_Campo" model="@(new CampoVista("importe", "Monto en USD", Model.Importe, "0.00", Model.ErrorDe("importe"))
+    @* revisado y aprobado por Marcos Escobar: in the currency of the account *@
+    <partial name="_Campo" model="@(new CampoVista("importe",
+        string.IsNullOrEmpty(Model.MonedaCuenta) ? "Monto (en la moneda de la cuenta)" : $"Monto ({Model.MonedaCuenta})",
+        Model.Importe, "0.00", Model.ErrorDe("importe"))
     {
-        Ayuda = "Mayor que 0, máximo 2 decimales y no mayor que el saldo",
+        Ayuda = (Model.MonedaCuenta == "JPY" ? CampoVista.AyudaImporteJpy : CampoVista.AyudaImporte) + " y no mayor que el saldo",
         MaxLength = null,
         InputMode = "decimal",
     })" />
@@ -73,8 +78,8 @@
 
 @if (conversion is not null)
 {
+    @* revisado y aprobado por Marcos Escobar: only the amount (and the source for an employee) *@
     string transferir = Url.Content("~/transferencia") + "?importe=" + Uri.EscapeDataString(conversion.ImportePlano)
-        + "&moneda=" + Uri.EscapeDataString(conversion.MonedaDestino)
         + (Model.EsCliente ? "" : "&origen=" + Uri.EscapeDataString(Model.Cuenta ?? ""));
     <section class="op-card conversion-result" aria-labelledby="conversion-title" aria-live="polite">
         <h2 id="conversion-title" class="receipt__title">Equivalente</h2>
@@ -85,7 +90,8 @@
         <p class="conversion-result__summary">@conversion.Resumen</p>
         <dl class="receipt">
             <div class="receipt__row"><dt>Cuenta</dt><dd>@Model.Cuenta</dd></div>
-            <div class="receipt__row"><dt>Tasa USD → @conversion.MonedaDestino</dt><dd>@conversion.TasaFormateada</dd></div>
+            <div class="receipt__row"><dt>Monto</dt><dd>@conversion.ImporteFormateado</dd></div>
+            <div class="receipt__row"><dt>Tasa @conversion.MonedaOrigen → @conversion.MonedaDestino</dt><dd>@conversion.TasaFormateada</dd></div>
             <div class="receipt__row"><dt>Fecha de la tasa</dt><dd>@conversion.FechaTasaFormateada</dd></div>
             <div class="receipt__row"><dt>Saldo que quedaría</dt><dd>@conversion.SaldoRestanteFormateado</dd></div>
         </dl>

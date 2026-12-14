@@ -44,6 +44,38 @@ public partial class PagoQrTest : IDisposable
         Assert.Equal("/menu", (await navegador.GetAsync("/establecimientos")).Headers.Location?.OriginalString);
     }
 
+    // revisado y aprobado por Marcos Escobar: the QR payment only works with USD accounts (Fase 6)
+    [Fact]
+    public async Task AClienteInAnotherCurrencyCannotPayWithQr()
+    {
+        _app.Transporte.Responder("consultarMovimientos", SoapRespuestas.ConsultaDe("00200001", "EUR", "267.25"));
+        Navegador navegador = _app.Navegador();
+        await navegador.LoginClienteAsync("00200001");
+
+        string menu = await navegador.HtmlAsync("/menu");
+        string pantalla = await navegador.HtmlAsync("/pago-qr?codigo=EUREKABANK%7CPAY%7Cabc");
+        HttpResponseMessage pago = await navegador.PostAsync("/pago-qr",
+            ("contenido", "EUREKABANK|PAY|abc"), ("solicitud", "x"), ("importe", "3.15"));
+
+        Assert.Contains(SesionUsuario.QrSoloUsd, menu);
+        Assert.DoesNotContain("href=\"/pago-qr\"", menu);
+        Assert.Contains(SesionUsuario.QrSoloUsd, pantalla);
+        Assert.Contains(SesionUsuario.QrSoloUsd, await pago.Content.ReadAsStringAsync());
+        Assert.Equal(0, _app.Transporte.Llamadas("consultarQr"));
+        Assert.Equal(0, _app.Transporte.Llamadas("pagarQr"));
+    }
+
+    [Fact]
+    public async Task AClienteInUsdStillPaysWithQr()
+    {
+        Navegador navegador = _app.Navegador();
+        await navegador.LoginClienteAsync();
+
+        string menu = await navegador.HtmlAsync("/menu");
+
+        Assert.DoesNotContain(SesionUsuario.QrSoloUsd, menu);
+    }
+
     // ---------- Scanner and confirmation ----------
 
     [Fact]
@@ -148,10 +180,10 @@ public partial class PagoQrTest : IDisposable
         // The receipt shows the message and the new balance once
         string comprobante = await navegador.HtmlAsync("/comprobante?referencia=PQR-000123");
         Assert.Contains("Pago registrado correctamente", comprobante);
-        Assert.Contains("<dd>$ 444.85</dd>", comprobante);
+        Assert.Contains("<dd>444.85 USD</dd>", comprobante);
         Assert.Contains("<dd>000045</dd>", comprobante);
-        Assert.Contains("<dd>$ 3.15 USD</dd>", comprobante);
-        Assert.DoesNotContain("$ 444.85", await navegador.HtmlAsync("/comprobante?referencia=PQR-000123"));
+        Assert.Contains("<dd>3.15 USD</dd>", comprobante);
+        Assert.DoesNotContain("444.85 USD", await navegador.HtmlAsync("/comprobante?referencia=PQR-000123"));
 
         // Back after paying: the closed request shows its receipt, and the same key is refused
         string atras = await navegador.HtmlAsync(confirmacion);

@@ -47,7 +47,7 @@ public class MovimientosControllerTest : IDisposable
 
         Assert.Equal("00100001", _app.Transporte.Ultima("consultarMovimientos").Parametro("cuenta"));
         Assert.Contains("<dt>Titular</dt><dd>Ana Pérez</dd>", html);
-        Assert.Contains("<dt>Saldo</dt><dd>$ 379.50</dd>", html);
+        Assert.Contains("<dt>Saldo</dt><dd>379.50 USD</dd>", html);
         Assert.True(html.IndexOf("000006", StringComparison.Ordinal) < html.IndexOf("000001", StringComparison.Ordinal));
         Assert.Contains("<span class=\"movimiento--egreso\">SALIDA</span>", html);
         Assert.Contains("<span class=\"movimiento--ingreso\">INGRESO</span>", html);

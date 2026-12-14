@@ -40,7 +40,8 @@
             <div class="receipt__row"><dt>Comercio</dt><dd>@pago.Comercio</dd></div>
             <div class="receipt__row"><dt>RUC</dt><dd>@pago.Ruc</dd></div>
             <div class="receipt__row"><dt>Cuenta de origen</dt><dd>@pago.CuentaOrigen</dd></div>
-            <div class="receipt__row"><dt>Importe</dt><dd>@pago.ImporteFormateado @pago.Moneda</dd></div>
+            @* revisado y aprobado por Marcos Escobar: ImporteFormateado already carries the code (24.50 USD) *@
+            <div class="receipt__row"><dt>Importe</dt><dd>@pago.ImporteFormateado</dd></div>
             <div class="receipt__row"><dt>N.º de movimiento</dt><dd>@pago.NumeroMovimiento</dd></div>
             <div class="receipt__row"><dt>Estado</dt><dd><span class="estado@(pago.Pagado ? " estado--ok" : " estado--off")">@pago.Estado</span></dd></div>
             @if (!string.IsNullOrEmpty(Model.NuevoSaldo))

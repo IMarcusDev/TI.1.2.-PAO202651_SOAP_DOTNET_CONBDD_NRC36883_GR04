@@ -16,6 +16,10 @@ public abstract class ControladorBase : Controller
     /// <summary>Account stored at login for a Cliente, or null for an employee.</summary>
     protected string? CuentaCliente => SesionUsuario.CuentaCliente(HttpContext.Session);
 
+    // revisado y aprobado por Marcos Escobar
+    /// <summary>Currency of the Cliente account stored at login, or null for an employee or when it is not known.</summary>
+    protected string? MonedaSesion => SesionUsuario.MonedaDe(HttpContext.Session);
+
     /// <summary>The server rejected the token: end the local session and go back to the login.</summary>
     protected IActionResult SesionExpirada()
     {
@@ -24,7 +28,9 @@ public abstract class ControladorBase : Controller
     }
 
     /// <summary>Receipt of a successful operation, ready for the flash.</summary>
-    protected static Dictionary<string, string> Recibo(string operacion, MovimientoResultado resultado, string importe)
+    /// <remarks>revisado y aprobado por Marcos Escobar: the new balance in the currency of the account.</remarks>
+    protected static Dictionary<string, string> Recibo(string operacion, MovimientoResultado resultado, string importe,
+        string? moneda = "USD")
     {
         var recibo = new Dictionary<string, string>
         {
@@ -35,7 +41,7 @@ public abstract class ControladorBase : Controller
             ["mensaje"] = resultado.Mensaje,
         };
         if (resultado.NuevoSaldo is not null)
-            recibo["nuevoSaldo"] = Formatos.Dinero(resultado.NuevoSaldo);
+            recibo["nuevoSaldo"] = Formatos.Dinero(resultado.NuevoSaldo, moneda);
         return recibo;
     }
 
