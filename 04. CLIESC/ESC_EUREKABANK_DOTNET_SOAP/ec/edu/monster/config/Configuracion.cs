@@ -16,7 +16,7 @@ public sealed class Configuracion
         "Cuando el servidor esté en otra computadora, cambie SOLO Host (la IP) y Puerto. " +
         "No hace falta recompilar: reinicie la aplicación.";
 
-    public const string HostPorDefecto = "localhost";
+    public const string HostPorDefecto = "172.17.225.150";
     public const int PuertoPorDefecto = 5171;
 
     public Configuracion(string host = HostPorDefecto, int puerto = PuertoPorDefecto)

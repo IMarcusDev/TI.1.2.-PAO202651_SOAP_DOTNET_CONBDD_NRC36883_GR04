@@ -8,7 +8,7 @@ public class ServidorOptions
 {
     public const string Seccion = "Servidor";
 
-    public string Host { get; set; } = "localhost";
+    public string Host { get; set; } = "172.17.225.150";
 
     public int Puerto { get; set; } = 5171;
 
